@@ -78,7 +78,7 @@ function getExistingPageDirs() {
  * 组件生成器配置
  */
 export default {
-  description: '创建新组件（严格符合 unibestX 分册 4.5/5 规范：单根节点、纯展示、Props/Emits 明确）',
+  description: '创建新组件（严格符合 uni-app-vapor 分册 4.5/5 规范：单根节点、纯展示、Props/Emits 明确）',
   prompts: [
     {
       type: 'list',

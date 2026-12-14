@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useThemeStore } from '@/src/store/index.ts';
+import { useToast } from '@/src/components/AppToast/useToast.ts';
+import type { CodeLineTone, IndexCodeLine } from '@/src/pages/index/components/types.ts';
+
+type IndexCodeBlockProps = {
+  lines: Array<IndexCodeLine>;
+  copyText?: string;
+  copyLabel?: string;
+  copySuccessText?: string;
+};
+
+const props = withDefaults(defineProps<IndexCodeBlockProps>(), {
+  copyText: '',
+  copyLabel: '复制',
+  copySuccessText: '已复制到剪贴板'
+});
+
+const themeStore = useThemeStore();
+const toast = useToast();
+
+const canCopy = computed((): boolean => props.copyText != '');
+
+const containerStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: themeStore.state.isDark ? '#020617' : '#0f172a',
+    borderColor: '#334155'
+  };
+});
+
+function resolveLineColor(tone?: CodeLineTone): string {
+  if (tone == 'accent') {
+    return '#38bdf8';
+  }
+  if (tone == 'success') {
+    return '#4ade80';
+  }
+  if (tone == 'warning') {
+    return '#fbbf24';
+  }
+  if (tone == 'purple') {
+    return '#c084fc';
+  }
+  if (tone == 'pink') {
+    return '#f472b6';
+  }
+  return '#e2e8f0';
+}
+
+function handleCopy(): void {
+  if (props.copyText == '') {
+    return;
+  }
+  uni.setClipboardData({
+    data: props.copyText,
+    showToast: false,
+    success: (): void => {
+      toast.success(props.copySuccessText);
+    }
+  });
+}
+</script>
+
+<template>
+  <view
+    class="rounded-[8px] border-[1px] border-solid px-[12px] py-[10px] flex flex-row items-center justify-between"
+    :style="containerStyle"
+  >
+    <view class="flex-1 flex flex-col">
+      <text
+        v-for="(line, idx) in props.lines"
+        :key="idx"
+        class="text-[11px] leading-[18px]"
+        :class="idx > 0 ? 'mt-[2px]' : ''"
+        :style="{ color: resolveLineColor(line.tone), fontFamily: 'monospace' }"
+      >
+        {{ line.text }}
+      </text>
+    </view>
+    <view
+      v-if="canCopy"
+      class="ml-[10px] px-[10px] min-h-[36px] rounded-[6px] border-[1px] border-solid border-[#334155] bg-[#1e293b] flex flex-row items-center justify-center active:opacity-80"
+      @click="handleCopy"
+    >
+      <text class="text-[11px] font-medium text-[#cbd5e1]">
+        {{ props.copyLabel }}
+      </text>
+    </view>
+  </view>
+</template>
+
+<style scoped lang="scss"></style>

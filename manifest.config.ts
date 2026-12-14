@@ -26,7 +26,7 @@ const env = {
  * 字段官方参考文档：https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html
  */
 export default defineManifestConfig({
-  'name': 'unibestX',
+  'name': 'uni-app-vapor',
 
   // 1. DCloud / HBuilderX 应用唯一标识（可在 HBuilderX 菜单中重新获取，或通过 VITE_DCLOUD_APPID 覆盖）
   'appid': env.VITE_DCLOUD_APPID || '',
@@ -123,7 +123,7 @@ export default defineManifestConfig({
   // 5. 鸿蒙（HarmonyOS）构建与证书签名配置（通过环境变量动态注入，避免个人本地路径与密钥硬编码）
   'app-harmony': {
     distribute: {
-      bundleName: env.VITE_HARMONY_BUNDLE_NAME || 'com.example.unibestx',
+      bundleName: env.VITE_HARMONY_BUNDLE_NAME || 'com.example.uniappvapor',
       signingConfigs: {
         default: {
           certpath: env.VITE_HARMONY_CERTPATH || '',

@@ -34,7 +34,7 @@ pnpm sync:hbuilderx --dry-run
 如果要基于本项目生成新项目，优先使用：
 
 ```bash
-pnpm create unibestx my-app
+pnpm create uni-app-vapor my-app
 ```
 
 脚手架会选择 UI 库、功能和演示分包，并生成干净的 Git 仓库。

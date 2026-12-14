@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import { safeAreaInsets } from '@/src/utils/systemInfo/index.ts';
+import { useThemeStore } from '@/src/store/index.ts';
 import { useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
 
 definePage({
   layout: 'navbar',
@@ -12,15 +15,15 @@ definePage({
   }
 });
 
-// 页面生命周期、入口深链、可见性桥接、模式判断与 Android 返回键统一由 TabBar hook 处理
 useTabPageShell('ai');
 
-// AI 当前是普通页面：useTabPage() 会自动回退到原生页面生命周期；后续若加入 TabBar 配置则自动使用 Tab 语义
 const {
   onLoad: onAiLoad,
   onShow: onAiShow,
   onHide: onAiHide
 } = useTabPage();
+
+const themeStore = useThemeStore();
 
 type ChatMessage = {
   id: string;
@@ -34,12 +37,10 @@ const inputText = ref<string>('');
 const isTyping = ref<boolean>(false);
 const scrollTop = ref<number>(0);
 
-// 判断是否为 AI 消息
 function isAiMessage(sender: string): boolean {
   return sender == 'ai';
 }
 
-// 底部安全区
 const safeAreaBottom = computed<number>((): number => {
   const insets = safeAreaInsets.value;
   if (insets != null) {
@@ -48,7 +49,39 @@ const safeAreaBottom = computed<number>((): number => {
   return 0;
 });
 
-// 获取当前时间字符串
+const aiBubbleStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-card)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const userAvatarStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const footerStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-card)',
+    borderColor: 'var(--ui-border-color)',
+    paddingBottom: `${safeAreaBottom.value + 10}px`
+  };
+});
+
+const inputBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const placeholderStyle = computed((): string => {
+  return themeStore.state.isDark ? 'color: #64748b' : 'color: #94a3b8';
+});
+
 function getCurrentTime(): string {
   const date = new Date();
   const hours = date.getHours() as number;
@@ -58,20 +91,18 @@ function getCurrentTime(): string {
   return `${hStr}:${mStr}`;
 }
 
-// 自动滚动到底部
-function scrollToBottom() {
-  setTimeout(() => {
+function scrollToBottom(): void {
+  setTimeout((): void => {
     scrollTop.value = scrollTop.value + 1000;
   }, 100);
 }
 
-// 发送消息
-function sendMessage() {
+function sendMessage(): void {
   const text = inputText.value.trim();
-  if (text == '')
+  if (text == '') {
     return;
+  }
 
-  // 添加用户消息
   const userMsgId = Date.now().toString();
   messages.value.push({
     id: userMsgId,
@@ -83,21 +114,20 @@ function sendMessage() {
   inputText.value = '';
   scrollToBottom();
 
-  // 模拟 AI 回复
   isTyping.value = true;
 
-  setTimeout(() => {
+  setTimeout((): void => {
     isTyping.value = false;
-    let replyContent = '收到你的消息！目前这只是一个模拟的 AI 对话窗口，你可以在此基础上接入你自己的大语言模型（如 DeepSeek、OpenAI、Gemini等）。';
+    let replyContent = '收到你的消息！目前这只是一个模拟的 AI 对话窗口，你可以在此基础上接入你自己的大语言模型（如 DeepSeek、OpenAI、Gemini 等）。';
 
     if (text.includes('你好') || text.includes('hello')) {
       replyContent = '你好！我是你的 AI 助手，很高兴为你提供服务。有什么我可以帮你的吗？😊';
     }
     else if (text.includes('模板') || text.includes('unibest')) {
-      replyContent = 'unibestX 是基于 uni-app X 极速开发模板。它支持 TypeScript、UnoCSS、UTS 插件，并能完美编译为原生 Android/iOS App！';
+      replyContent = 'uni-app-vapor 是基于 uni-app X 的极速开发模板。它支持 TypeScript、Tailwind CSS v4、Wot UI X，并能编译为原生 Android/iOS/HarmonyOS App 与小程序！';
     }
     else if (text.includes('组件')) {
-      replyContent = '当前模板内置了许多优秀的组件与工具，例如 NavBar 导航栏、分页加载、网络请求等，你都可以直接使用。';
+      replyContent = '当前模板内置了 Wot UI X 组件库与 NavBar、AppText、AppToast、z-paging-x 等公共组件，你可以直接复用。';
     }
 
     messages.value.push({
@@ -112,12 +142,10 @@ function sendMessage() {
 }
 
 onAiLoad(() => {
-  console.log('onAiLoad', 'AI 页面挂载了👋');
-  // 初始问候语
   messages.value.push({
     id: 'welcome',
     sender: 'ai',
-    content: '你好！我是 unibestX 体验助理，已就绪为您解答问题。',
+    content: '你好！我是 uni-app-vapor 体验助理，已就绪为您解答问题。',
     time: getCurrentTime()
   } as ChatMessage);
 });
@@ -135,80 +163,107 @@ onAiHide(() => {
   <view class="page-root flex-1 flex flex-col">
     <!-- 消息滚动区 -->
     <scroll-view
-      class="flex-1 px-[15px] py-[10px]"
+      class="flex-1 px-[16px] py-[12px]"
       direction="vertical"
       :scroll-top="scrollTop"
       :scroll-with-animation="true"
     >
-      <view v-for="msg in messages" :key="msg.id" class="mb-[15px] flex-col">
+      <view v-for="msg in messages" :key="msg.id" class="mb-[16px] flex flex-col">
         <!-- AI 消息 -->
         <view v-if="isAiMessage(msg.sender)" class="msg-row-start">
-          <view class="w-[36px] h-[36px] rounded-[18px] bg-[#2563eb] items-center justify-center mr-[10px] shadow-sm">
-            <text class="text-white text-[12px] font-bold">AI</text>
+          <view
+            class="w-[36px] h-[36px] rounded-[18px] flex items-center justify-center mr-[10px]"
+            style="background-color: var(--theme-color);"
+          >
+            <text class="text-[#ffffff] text-[12px] font-semibold">AI</text>
           </view>
           <view class="msg-content-left">
-            <view class="bg-white p-[12px] rounded-r-[16px] rounded-bl-[16px] shadow-sm border border-[#e2e8f0]">
-              <text class="text-[#1e293b] text-[14px] leading-relaxed">{{ msg.content }}</text>
+            <view
+              class="p-[12px] rounded-r-[12px] rounded-bl-[12px] border-[1px] border-solid"
+              :style="aiBubbleStyle"
+            >
+              <AppText variant="body" :size="14" color="var(--ui-text-primary)">
+                {{ msg.content }}
+              </AppText>
             </view>
-            <text class="text-[#94a3b8] text-[10px] mt-[4px] ml-[4px]">{{ msg.time }}</text>
+            <text class="text-[10px] mt-[4px] ml-[4px]" style="color: var(--ui-text-muted);">{{ msg.time }}</text>
           </view>
         </view>
 
         <!-- 用户消息 -->
         <view v-else class="msg-row-end">
           <view class="msg-content-right">
-            <view class="bg-[#10b981] p-[12px] rounded-l-[16px] rounded-br-[16px] shadow-sm">
-              <text class="text-white text-[14px] leading-relaxed">{{ msg.content }}</text>
+            <view
+              class="p-[12px] rounded-l-[12px] rounded-br-[12px]"
+              style="background-color: var(--theme-color);"
+            >
+              <AppText variant="body" :size="14" color="#ffffff">
+                {{ msg.content }}
+              </AppText>
             </view>
-            <text class="text-[#94a3b8] text-[10px] mt-[4px] mr-[4px]">{{ msg.time }}</text>
+            <text class="text-[10px] mt-[4px] mr-[4px]" style="color: var(--ui-text-muted);">{{ msg.time }}</text>
           </view>
-          <view class="w-[36px] h-[36px] rounded-[18px] bg-[#e2e8f0] items-center justify-center ml-[10px] shadow-sm">
-            <text class="text-[#64748b] text-[12px] font-bold">ME</text>
+          <view
+            class="w-[36px] h-[36px] rounded-[18px] border-[1px] border-solid flex items-center justify-center ml-[10px]"
+            :style="userAvatarStyle"
+          >
+            <text class="text-[12px] font-semibold" style="color: var(--ui-text-secondary);">ME</text>
           </view>
         </view>
       </view>
 
       <!-- AI 正在输入状态 -->
-      <view v-if="isTyping" class="msg-row-start mb-[15px]">
-        <view class="w-[36px] h-[36px] rounded-[18px] bg-[#2563eb] items-center justify-center mr-[10px] shadow-sm">
-          <text class="text-white text-[12px] font-bold">AI</text>
+      <view v-if="isTyping" class="msg-row-start mb-[16px]">
+        <view
+          class="w-[36px] h-[36px] rounded-[18px] flex items-center justify-center mr-[10px]"
+          style="background-color: var(--theme-color);"
+        >
+          <text class="text-[#ffffff] text-[12px] font-semibold">AI</text>
         </view>
-        <view class="bg-white p-[12px] rounded-r-[16px] rounded-bl-[16px] shadow-sm border border-[#e2e8f0]">
-          <text class="text-[#64748b] text-[14px]">AI 正在思考中...</text>
+        <view
+          class="p-[12px] rounded-r-[12px] rounded-bl-[12px] border-[1px] border-solid"
+          :style="aiBubbleStyle"
+        >
+          <text class="text-[14px]" style="color: var(--ui-text-secondary);">AI 正在思考中...</text>
         </view>
       </view>
 
-      <!-- 底部安全间距占位（加上底部输入框的高度避免遮挡） -->
-      <view :style="{ height: `${safeAreaBottom + 70}px` }" />
+      <!-- 底部安全间距占位 -->
+      <view :style="{ height: `${safeAreaBottom + 76}px` }" />
     </scroll-view>
 
     <!-- 底部输入框区 -->
-    <view class="footer-fixed bg-white border-t border-[#e2e8f0] p-[10px] flex-col" :style="{ paddingBottom: `${safeAreaBottom + 10}px` }">
-      <view class="flex-row items-center bg-[#f1f5f9] rounded-[24px] px-[12px] py-[6px]">
+    <view class="footer-fixed border-t-[1px] border-solid p-[10px] flex flex-col" :style="footerStyle">
+      <view class="flex flex-row items-center rounded-[24px] border-[1px] border-solid px-[12px] py-[4px]" :style="inputBoxStyle">
         <input
           v-model="inputText"
           type="text"
           placeholder="和 AI 助手聊点什么吧..."
-          placeholder-style="color: #94a3b8"
+          :placeholder-style="placeholderStyle"
           class="chat-input"
           confirm-type="send"
           @confirm="sendMessage"
         />
-        <view class="w-[32px] h-[32px] rounded-[16px] bg-[#2563eb] items-center justify-center ml-[8px]" @click="sendMessage">
-          <uni-icons type="paperplane-filled" size="18" color="#ffffff"></uni-icons>
+        <view
+          class="w-[38px] h-[38px] rounded-[19px] flex items-center justify-center ml-[8px] active:opacity-80"
+          style="background-color: var(--theme-color);"
+          @click="sendMessage"
+        >
+          <uni-icons type="paperplane-filled" size="18" color="#ffffff" />
         </view>
       </view>
     </view>
   </view>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .page-root {
   position: relative;
   width: 100%;
   height: 100%;
-  background-color: #f8fafc;
+  background-color: var(--ui-bg-page);
 }
+
 .footer-fixed {
   position: absolute;
   right: 0;
@@ -216,17 +271,20 @@ onAiHide(() => {
   left: 0;
   z-index: 100;
 }
+
 .msg-row-start {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
 }
+
 .msg-row-end {
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
   align-items: flex-start;
 }
+
 .msg-content-left {
   display: flex;
   flex-direction: column;
@@ -237,6 +295,7 @@ onAiHide(() => {
   max-width: 270px;
   /* #endif */
 }
+
 .msg-content-right {
   display: flex;
   flex-direction: column;
@@ -248,29 +307,13 @@ onAiHide(() => {
   max-width: 270px;
   /* #endif */
 }
-.flex-col {
-  display: flex;
-  flex-direction: column;
-}
-.flex-row {
-  display: flex;
-  flex-direction: row;
-}
-.items-center {
-  align-items: center;
-}
-.justify-center {
-  justify-content: center;
-}
-.flex-1 {
-  flex: 1;
-}
+
 .chat-input {
   flex: 1;
-  height: 36px;
-  border-width: 0px;
-  background-color: #f1f5f9;
-  color: #1e293b;
+  height: 38px;
+  border-width: 0;
+  background-color: transparent;
+  color: var(--ui-text-primary);
   font-size: 14px;
 }
 </style>

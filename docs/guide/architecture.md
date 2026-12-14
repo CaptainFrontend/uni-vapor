@@ -1,6 +1,6 @@
 # 技术架构与目录结构
 
-`unibestX` 基于最新的前端构建工具和 uni-app 原生渲染技术，旨在提供极致的性能和开发体验。
+`uni-app-vapor` 基于最新的前端构建工具和 uni-app 原生渲染技术，旨在提供极致的性能和开发体验。
 
 ## 🛠️ 核心技术栈
 
@@ -21,7 +21,7 @@
 ## 📁 项目目录结构
 
 ```text
-unibestX/
+uni-app-vapor/
 ├── plugins/                  # Vite 构建插件
 │   ├── vite-plugin-uni-pages.ts #   自动文件路由插件（生成 pages.json / definePage 支持）
 │   ├── uni-layouts-plugin.ts #   跨端 Layout 布局插件（支持 default/empty 及自定义布局）

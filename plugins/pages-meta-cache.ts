@@ -18,13 +18,13 @@ export type PagesMetaSnapshot = {
 };
 
 type PagesMetaGlobal = typeof globalThis & {
-  __UNIBESTX_PAGES_META_STATE__?: {
+  __UNI_APP_VAPOR_PAGES_META_STATE__?: {
     root: string;
     value: PagesMetaSnapshot;
   } | null;
 };
 
-const CACHE_RELATIVE_PATH = 'unpackage/cache/unibestx-pages-meta.json';
+const CACHE_RELATIVE_PATH = 'unpackage/cache/uni-app-vapor-pages-meta.json';
 
 // Vite 配置与不同构建阶段可能拿到不同的模块实例；进程内统一通过全局槽共享。
 const pagesMetaGlobal = globalThis as PagesMetaGlobal;
@@ -45,7 +45,7 @@ function isSnapshot(value: any): value is PagesMetaSnapshot {
 
 export function setPagesMetaSnapshot(value: PagesMetaSnapshot, projectRoot: string = process.cwd()): void {
   const root = normalizeRoot(projectRoot);
-  pagesMetaGlobal.__UNIBESTX_PAGES_META_STATE__ = { root, value };
+  pagesMetaGlobal.__UNI_APP_VAPOR_PAGES_META_STATE__ = { root, value };
 
   try {
     const cachePath = getCachePath(root);
@@ -59,7 +59,7 @@ export function setPagesMetaSnapshot(value: PagesMetaSnapshot, projectRoot: stri
 
 export function getPagesMetaSnapshot(projectRoot: string = process.cwd()): PagesMetaSnapshot | null {
   const root = normalizeRoot(projectRoot);
-  const state = pagesMetaGlobal.__UNIBESTX_PAGES_META_STATE__ ?? null;
+  const state = pagesMetaGlobal.__UNI_APP_VAPOR_PAGES_META_STATE__ ?? null;
   if (state != null && state.root == root) {
     return state.value;
   }
@@ -73,7 +73,7 @@ export function getPagesMetaSnapshot(projectRoot: string = process.cwd()): Pages
     if (!isSnapshot(parsed)) {
       return null;
     }
-    pagesMetaGlobal.__UNIBESTX_PAGES_META_STATE__ = { root, value: parsed };
+    pagesMetaGlobal.__UNI_APP_VAPOR_PAGES_META_STATE__ = { root, value: parsed };
     return parsed;
   }
   catch {

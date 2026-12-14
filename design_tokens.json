@@ -1,0 +1,91 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "name": "uni-app-vapor Design Tokens",
+    "version": "1.0.0",
+    "sourceOfTruth": [
+      "src/ui/tokens.ts",
+      "theme.json",
+      "src/theme/index.ts",
+      "src/config/font/font.ts",
+      "DESIGN.md"
+    ]
+  },
+  "color": {
+    "brand": {
+      "primary": { "$value": "#37c2bc", "$type": "color", "$description": "默认品牌主色（同步注入 Wot UI X primary6）" },
+      "primaryDark": { "$value": "#2ba8a2", "$type": "color", "$description": "深色模式默认品牌主色" },
+      "presets": {
+        "teal": { "$value": "#37c2bc", "$type": "color" },
+        "blue": { "$value": "#0957DE", "$type": "color" },
+        "emerald": { "$value": "#10b981", "$type": "color" },
+        "rose": { "$value": "#f43f5e", "$type": "color" },
+        "orange": { "$value": "#f97316", "$type": "color" }
+      }
+    },
+    "semantic": {
+      "success": { "$value": "#10b981", "$type": "color" },
+      "warning": { "$value": "#f59e0b", "$type": "color" },
+      "danger": { "$value": "#ef4444", "$type": "color" },
+      "info": { "$value": "#3b82f6", "$type": "color" }
+    },
+    "surface": {
+      "light": {
+        "bgPage": { "$value": "#f8fafc", "$type": "color" },
+        "bgCard": { "$value": "#ffffff", "$type": "color" },
+        "bgSubtle": { "$value": "#f1f5f9", "$type": "color" },
+        "textPrimary": { "$value": "#0f172a", "$type": "color" },
+        "textSecondary": { "$value": "#475569", "$type": "color" },
+        "textMuted": { "$value": "#94a3b8", "$type": "color" },
+        "border": { "$value": "#e2e8f0", "$type": "color" }
+      },
+      "dark": {
+        "bgPage": { "$value": "#0f172a", "$type": "color" },
+        "bgCard": { "$value": "#1e293b", "$type": "color" },
+        "bgSubtle": { "$value": "#334155", "$type": "color" },
+        "textPrimary": { "$value": "#f8fafc", "$type": "color" },
+        "textSecondary": { "$value": "#cbd5e1", "$type": "color" },
+        "textMuted": { "$value": "#64748b", "$type": "color" },
+        "border": { "$value": "#334155", "$type": "color" }
+      }
+    }
+  },
+  "spacing": {
+    "xs": { "$value": "4px", "$type": "dimension" },
+    "sm": { "$value": "8px", "$type": "dimension" },
+    "md": { "$value": "16px", "$type": "dimension" },
+    "lg": { "$value": "24px", "$type": "dimension" },
+    "xl": { "$value": "32px", "$type": "dimension" }
+  },
+  "radius": {
+    "sm": { "$value": "4px", "$type": "dimension" },
+    "md": { "$value": "8px", "$type": "dimension" },
+    "lg": { "$value": "12px", "$type": "dimension" },
+    "xl": { "$value": "16px", "$type": "dimension" },
+    "full": { "$value": "9999px", "$type": "dimension" }
+  },
+  "typography": {
+    "fontFamily": {
+      "system": { "$value": "system-ui, -apple-system, PingFang SC, Helvetica Neue, sans-serif", "$type": "fontFamily" },
+      "display": { "$value": "AlimamaDaoLiTiTTF", "$type": "fontFamily" }
+    },
+    "fontScale": {
+      "default": { "$value": 1, "$type": "number" },
+      "min": { "$value": 0.85, "$type": "number" },
+      "max": { "$value": 1.35, "$type": "number" }
+    },
+    "scale": {
+      "headlineLg": { "$value": { "fontSize": "22px", "fontWeight": 600, "lineHeight": 1.3 }, "$type": "typography" },
+      "headlineMd": { "$value": { "fontSize": "18px", "fontWeight": 600, "lineHeight": 1.35 }, "$type": "typography" },
+      "titleSm": { "$value": { "fontSize": "16px", "fontWeight": 600, "lineHeight": 1.4 }, "$type": "typography" },
+      "bodyMd": { "$value": { "fontSize": "14px", "fontWeight": 400, "lineHeight": 1.5 }, "$type": "typography" },
+      "bodySm": { "$value": { "fontSize": "12px", "fontWeight": 400, "lineHeight": 1.45 }, "$type": "typography" },
+      "labelXs": { "$value": { "fontSize": "11px", "fontWeight": 500, "lineHeight": 1.35 }, "$type": "typography" }
+    }
+  },
+  "motion": {
+    "pressFeedback": { "$value": { "duration": "120ms", "easing": "ease-out" }, "$type": "transition" },
+    "surfaceEnter": { "$value": { "duration": "220ms", "easing": "cubic-bezier(0.22, 1, 0.36, 1)" }, "$type": "transition" },
+    "surfaceExit": { "$value": { "duration": "180ms", "easing": "ease-in" }, "$type": "transition" }
+  }
+}

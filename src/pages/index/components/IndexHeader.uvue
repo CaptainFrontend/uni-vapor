@@ -1,157 +1,175 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+import { useThemeStore } from '@/src/store/index.ts';
 import { systemInfo as systemInfoRef } from '@/src/utils/systemInfo/index.ts';
 import type { SystemInfoType } from '@/src/utils/systemInfo/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import IndexCodeBlock from '@/src/pages/index/components/IndexCodeBlock.uvue';
+import type { IndexCodeLine } from '@/src/pages/index/components/types.ts';
 
-const router = useRouter();
+const themeStore = useThemeStore();
 const systemInfo = computed<SystemInfoType | null>((): SystemInfoType | null => systemInfoRef.value);
 
-function copyCliCommand(): void {
-  uni.setClipboardData({
-    data: 'pnpm create unibestx my-app',
-    success: () => {
-      uni.showToast({
-        title: '已复制 CLI 命令',
-        icon: 'success'
-      });
-    }
-  });
-}
+const isDark = computed((): boolean => themeStore.state.isDark);
 
-function openGithub(): void {
-  const url = 'https://github.com/aimageheir/uniBestX';
-  // #ifdef WEB
-  window.open(url, '_blank');
-  // #endif
-  // #ifndef WEB
-  router.push({
-    path: '/src/sub/webview/webview',
-    query: {
-      url,
-      title: 'unibestX'
-    }
-  });
-  // #endif
-}
+const envColor = computed((): string => {
+  const env = systemInfo.value?.env ?? '';
+  if (env == 'test') {
+    return isDark.value ? '#fbbf24' : '#d97706';
+  }
+  if (env == 'production') {
+    return isDark.value ? '#f87171' : '#dc2626';
+  }
+  return isDark.value ? '#34d399' : '#059669';
+});
+
+const renderModeText = computed((): string => {
+  return systemInfo.value?.isVapor == true ? 'Vapor' : 'VDOM';
+});
+
+const cardStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-card)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const subtleBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const warningBannerStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: isDark.value ? '#f59e0b24' : '#f59e0b14',
+    borderColor: isDark.value ? '#f59e0b4d' : '#f59e0b33'
+  };
+});
+
+const warningTextColor = computed((): string => {
+  return isDark.value ? '#fcd34d' : '#b45309';
+});
+
+const cliLines: Array<IndexCodeLine> = [
+  { text: 'pnpm create uni-app-vapor my-app', tone: 'accent' }
+];
 </script>
 
 <template>
-  <div class="flex flex-col w-full">
-    <image class="w-[90px] h-[90px] mx-auto mt-[16px] rounded-[18px]" src="/static/logo.png" />
-    <span class="text-[24px] font-semibold mx-auto mt-[8px] text-[#d14328]">
-      {{ systemInfo?.appTitle ?? '' }}
-    </span>
-    <span class="text-center text-[15px] font-medium mt-[4px] text-[#475569]">
-      最好用的 uni-appX 开发模板。
-    </span>
+  <view class="flex flex-col w-full">
+    <image class="w-[84px] h-[84px] mx-auto mt-[16px] rounded-[16px]" src="/static/logo.png" />
+    <view class="mx-auto mt-[10px]">
+      <AppText variant="title" :size="22" color="var(--theme-color)">
+        {{ systemInfo?.appTitle ?? '' }}
+      </AppText>
+    </view>
+    <view class="mx-[16px] mt-[4px] flex flex-row justify-center">
+      <AppText variant="body" :size="14" color="var(--ui-text-secondary)">
+        最好用的 uni-app X 跨端开发模板。
+      </AppText>
+    </view>
 
-    <!-- 运行环境状态卡片 -->
-    <div
-      class="mx-[16px] mt-[14px] px-[6px] py-[10px] rounded-[12px] border-[1px] border-solid border-[#e2e8f0] bg-[#ffffff] flex flex-row items-center justify-between"
+    <!-- 运行环境状态卡片（3 + 2 显式百分比宽，避免窄屏与大字号挤压） -->
+    <view
+      class="mx-[16px] mt-[16px] px-[12px] pt-[12px] pb-[4px] rounded-[12px] border-[1px] border-solid flex flex-row flex-wrap"
+      :style="cardStyle"
     >
-      <div class="flex-1 items-center justify-center">
-        <span class="text-[10px] text-[#94a3b8] mb-[2px]">编译平台</span>
-        <span class="text-[12px] font-bold text-[#4f46e5]">{{ systemInfo?.platformName ?? '' }}</span>
-      </div>
-      <div class="w-[1px] h-[18px] bg-[#e2e8f0]"></div>
-      <div class="flex-1 items-center justify-center">
-        <span class="text-[10px] text-[#94a3b8] mb-[2px]">当前环境</span>
-        <span
-          class="text-[12px] font-bold"
-          :style="{ color: (systemInfo?.env == 'test' ? '#d97706' : (systemInfo?.env == 'production' ? '#dc2626' : '#059669')) }"
-        >
+      <view class="w-[33.3333%] px-[4px] pb-[8px] flex flex-col items-center" style="box-sizing: border-box;">
+        <text class="text-[11px] mb-[2px]" style="color: var(--ui-text-muted);">编译平台</text>
+        <text class="text-[12px] font-semibold" style="color: var(--theme-color);">
+          {{ systemInfo?.platformName ?? '' }}
+        </text>
+      </view>
+      <view class="w-[33.3333%] px-[4px] pb-[8px] flex flex-col items-center" style="box-sizing: border-box;">
+        <text class="text-[11px] mb-[2px]" style="color: var(--ui-text-muted);">当前环境</text>
+        <text class="text-[12px] font-semibold" :style="{ color: envColor }">
           {{ systemInfo?.envName ?? '' }}
-        </span>
-      </div>
-      <div class="w-[1px] h-[18px] bg-[#e2e8f0]"></div>
-      <div class="flex-1 items-center justify-center">
-        <span class="text-[10px] text-[#94a3b8] mb-[2px]">渲染模式</span>
-        <span class="text-[12px] font-bold text-[#059669]">
-          {{ systemInfo?.isVapor == true ? 'Vapor' : 'VDOM' }}
-        </span>
-      </div>
-      <div class="w-[1px] h-[18px] bg-[#e2e8f0]"></div>
-      <div class="flex-1 items-center justify-center">
-        <span class="text-[10px] text-[#94a3b8] mb-[2px]">模板版本</span>
-        <span class="text-[12px] font-bold text-[#d97706]">v{{ systemInfo?.templateVersion ?? '' }}</span>
-      </div>
-      <div class="w-[1px] h-[18px] bg-[#e2e8f0]"></div>
-      <div class="flex-1 items-center justify-center">
-        <span class="text-[10px] text-[#94a3b8] mb-[2px]">编译引擎</span>
-        <span class="text-[12px] font-bold text-[#334155]">
+        </text>
+      </view>
+      <view class="w-[33.3333%] px-[4px] pb-[8px] flex flex-col items-center" style="box-sizing: border-box;">
+        <text class="text-[11px] mb-[2px]" style="color: var(--ui-text-muted);">渲染模式</text>
+        <text class="text-[12px] font-semibold" :style="{ color: isDark ? '#34d399' : '#059669' }">
+          {{ renderModeText }}
+        </text>
+      </view>
+      <view class="w-[50%] px-[4px] pb-[8px] pt-[6px] border-t-[1px] border-solid flex flex-col items-center" :style="{ borderColor: 'var(--ui-border-color)', boxSizing: 'border-box' }">
+        <text class="text-[11px] mb-[2px]" style="color: var(--ui-text-muted);">模板版本</text>
+        <text class="text-[12px] font-semibold" :style="{ color: isDark ? '#fbbf24' : '#d97706' }">
+          v{{ systemInfo?.templateVersion ?? '' }}
+        </text>
+      </view>
+      <view class="w-[50%] px-[4px] pb-[8px] pt-[6px] border-t-[1px] border-solid flex flex-col items-center" :style="{ borderColor: 'var(--ui-border-color)', boxSizing: 'border-box' }">
+        <text class="text-[11px] mb-[2px]" style="color: var(--ui-text-muted);">编译引擎</text>
+        <text class="text-[12px] font-semibold" style="color: var(--ui-text-primary);">
           {{ systemInfo?.compilerVersion ?? '' }}
-        </span>
-      </div>
-    </div>
+        </text>
+      </view>
+    </view>
 
-    <!-- 模板介绍文案卡片 -->
-    <div
-      class="mt-[14px] mx-[16px] p-[14px] rounded-[12px] border-[1px] border-solid bg-[#f8fafc] border-[#e2e8f0]"
+    <!-- 模板介绍卡片（单层卡片，内部以 subtle 色阶分区） -->
+    <view
+      class="mt-[16px] mx-[16px] p-[16px] rounded-[12px] border-[1px] border-solid flex flex-col"
+      :style="cardStyle"
     >
-      <div class="flex flex-row items-center justify-between mb-[8px]">
-        <div class="flex flex-row items-center">
-          <span class="text-[13px] font-bold text-[#1e293b]">📖 模板简介</span>
-          <span
-            class="text-[10px] font-medium px-[6px] py-[2px] rounded-[4px] ml-[6px] text-[#4f46e5] bg-[#6366f114]"
-          >
-            作者: cq112233
-          </span>
-        </div>
-        <div
-          class="flex flex-row items-center px-[8px] py-[2px] rounded-[4px] bg-[#10b98114] active:opacity-80"
-          @click="openGithub"
-        >
-          <span class="text-[10px] font-medium text-[#059669] mr-[2px]">
-            官方开源
-          </span>
-          <span class="text-[10px] font-bold text-[#059669]">
-            ↗
-          </span>
-        </div>
-      </div>
-      <span
-        class="text-[12px] leading-[22px] text-[#475569]"
-      >
-        unibestX 是一个基于 uni-app X + Vue 3 + TypeScript + Vapor Only + weapp-tailwindcss 构建的现代化跨端开发模板，集成 Wot UI X、Pinia 状态管理、自动路由、OpenAPI 接口生成与工程化质量门禁。
-      </span>
+      <view class="flex flex-row items-center justify-between mb-[8px]">
+        <view class="flex flex-row items-center flex-1 mr-[8px]">
+          <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
+            📖 模板简介
+          </AppText>
+        </view>
+      </view>
+
+      <AppText variant="body" :size="13" color="var(--ui-text-secondary)">
+        uni-app-vapor 是一个基于 uni-app X + Vue 3 + TypeScript + Vapor Only + weapp-tailwindcss 构建的现代化跨端开发模板，集成 Wot UI X、Pinia 状态管理、自动路由、OpenAPI 接口生成与工程化质量门禁。
+      </AppText>
 
       <!-- 环境版本要求 -->
-      <div
-        class="mt-[10px] px-[10px] py-[7px] rounded-[6px] flex flex-row items-center bg-[#f59e0b14]"
+      <view
+        class="mt-[12px] px-[12px] py-[8px] rounded-[8px] border-[1px] border-solid flex flex-row items-center"
+        :style="warningBannerStyle"
       >
-        <span class="text-[12px] mr-[6px]">⚠️</span>
-        <span class="text-[11px] leading-[17px] flex-1 text-[#b45309]">
+        <text class="text-[12px] mr-[6px]">⚠️</text>
+        <text class="text-[12px] leading-[18px] flex-1" :style="{ color: warningTextColor }">
           环境要求：HBuilderX 版本必须 5.26 及以上（支付宝小程序需 5.31 及以上）
-        </span>
-      </div>
+        </text>
+      </view>
 
       <!-- 官方 CLI 脚手架快捷创建 -->
-      <div class="mt-[12px] p-[10px] rounded-[8px] bg-[#ffffff] border-[1px] border-solid border-[#e2e8f0]">
-        <div class="flex flex-row items-center justify-between mb-[6px]">
-          <div class="flex flex-row items-center">
-            <span class="text-[12px] font-bold text-[#1e293b] mr-[6px]">🚀 create-unibestx</span>
-            <span class="text-[10px] font-medium text-[#4f46e5] bg-[#6366f114] px-[5px] py-[1px] rounded-[4px]">CLI 脚手架</span>
-          </div>
-          <span class="text-[10px] text-[#64748b]">交互式一键创建</span>
-        </div>
-        <span class="text-[11px] text-[#64748b] leading-[18px] mb-[8px]">
-          支持交互式选择 UI 组件库（Rice UI / uview-ultra / 原生）、内置工具库（lime-shared / lime-use / lime-color / crypto-bestX）、按需功能裁剪与完整性自检：
-        </span>
-        <div
-          class="px-[10px] py-[8px] rounded-[6px] bg-[#0f172a] flex flex-row items-center justify-between active:opacity-90"
-          @click="copyCliCommand"
-        >
-          <span class="text-[11px] text-[#38bdf8] flex-1" style="font-family: monospace;">
-            pnpm create unibestx my-app
-          </span>
-          <span class="text-[10px] text-[#94a3b8] ml-[8px]">
-            点击复制
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
+      <view
+        class="mt-[12px] p-[12px] rounded-[8px] border-[1px] border-solid flex flex-col"
+        :style="subtleBoxStyle"
+      >
+        <view class="flex flex-row items-center justify-between mb-[6px]">
+          <view class="flex flex-row items-center">
+            <AppText variant="label" :size="13" weight="600" color="var(--ui-text-primary)">
+              🚀 create-uni-app-vapor
+            </AppText>
+            <view class="ml-[6px]">
+              <wd-tag type="primary" variant="light" size="small">
+                CLI 脚手架
+              </wd-tag>
+            </view>
+          </view>
+          <AppText variant="caption" :size="11" color="var(--ui-text-muted)">
+            交互式一键创建
+          </AppText>
+        </view>
+        <view class="mb-[8px]">
+          <AppText variant="caption" :size="12" color="var(--ui-text-secondary)">
+            支持交互式选择 UI 组件库（Wot UI X / Rice UI / uview-ultra / 原生）、内置工具库与按需功能裁剪：
+          </AppText>
+        </view>
+        <IndexCodeBlock
+          :lines="cliLines"
+          copy-text="pnpm create uni-app-vapor my-app"
+          copy-label="复制"
+          copy-success-text="已复制 CLI 命令"
+        />
+      </view>
+    </view>
+  </view>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss"></style>

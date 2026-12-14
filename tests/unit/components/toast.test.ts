@@ -23,9 +23,9 @@ describe('appToast and useToast Hook', () => {
   });
 
   it('shows text toast and auto hides after duration', () => {
-    showToast('Hello unibestX', 'text');
+    showToast('Hello uni-app-vapor', 'text');
     expect(toastState.visible).toBe(true);
-    expect(toastState.title).toBe('Hello unibestX');
+    expect(toastState.title).toBe('Hello uni-app-vapor');
     expect(toastState.type).toBe('text');
     expect(toastState.position).toBe('top');
 

@@ -28,7 +28,7 @@ description: Git 提交规范 —— 只在用户要求提交 / 写 commit messa
 ```text
 feat: 调试无缝切换mock调试和真实接口
 fix: 修复 tabbar 切换时下拉刷新卡死
-docs: 更新 unibestX-skill 分册 8 路由手册
+docs: 更新 uni-app-vapor-skill 分册 8 路由手册
 ```
 
 ## 禁止

@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: unibestX 最高底线 —— 任何代码都不能违反的框架契约（极简，不写具体 API 用法）
+description: uni-app-vapor 最高底线 —— 任何代码都不能违反的框架契约（极简，不写具体 API 用法）
 ---
 
 # base-lines（Always On）
 
-> 只写**违规即错**的底线。具体怎么用、有哪些参数、完整模板，一律查 `.agents/skills/unibestX-skill/`。
+> 只写**违规即错**的底线。具体怎么用、有哪些参数、完整模板，一律查 `.agents/skills/uni-app-vapor-skill/`。
 
 ## 1. 运行环境
 
@@ -33,7 +33,7 @@ description: unibestX 最高底线 —— 任何代码都不能违反的框架�
 
 ## 4. 内置体系优先
 
-- **不脱离 unibestX 内置能力与 UI 生态库**：系统信息、环境变量、Toast、路由、接口请求、通用算法，一律先用项目封装；当 `uni_modules/` 中实际存在对应 UI 组件库（如 `rice-ui` / `uview-ultra`）或生态插件（如 `z-paging-x`、图标、图表等）时，页面若涉及相似功能，**必须优先使用现有组件，严禁无故重复手写造轮子**，并在使用/选型时主动向开发者确认。未安装对应库时不凭空臆造。
+- **不脱离 uni-app-vapor 内置能力与 UI 生态库**：系统信息、环境变量、Toast、路由、接口请求、通用算法，一律先用项目封装；当 `uni_modules/` 中实际存在对应 UI 组件库（如 `rice-ui` / `uview-ultra`）或生态插件（如 `z-paging-x`、图标、图表等）时，页面若涉及相似功能，**必须优先使用现有组件，严禁无故重复手写造轮子**，并在使用/选型时主动向开发者确认。未安装对应库时不凭空臆造。
 - **导入一律别名**：`@/src/...`、`@/uni_modules/...`，不相对穿透；保留 `.uts` 后缀；第三方模块只从其**公开入口**导入，不穿透内部文件。
 - **禁止循环依赖**：`.uts` / `.ts` / `.js` 依赖必须保持单向 DAG，禁止直接或间接 `A → B → A`；`import`、`import type`、`export *` 与条件编译分支形成的依赖边一律计入。公共类型 / 常量 / 纯函数下沉到零依赖叶子文件（判定与正反例见 Skill 分册 1.22）。
 - **Token 极限防御**：阅读超 200 行文件必须指定 `StartLine` 与 `EndLine` 精准切片，严禁全量 dump 大文件；公共类型一律下沉到零依赖叶子文件 `types.ts`，禁止通过读大组件查类型。
@@ -42,7 +42,7 @@ description: unibestX 最高底线 —— 任何代码都不能违反的框架�
 
 - **声称「完成 / 已修复」前必须实际运行验证并给出输出**；未验证就如实说明。
 - **未经开发者明确指示，不执行 `git commit` / `git push`**。
-- **严禁擅自修改 `unibestX-skill`**（`SKILL.md` 与 `references/`），有异议只在回复中提建议。
+- **严禁擅自修改 `uni-app-vapor-skill`**（`SKILL.md` 与 `references/`），有异议只在回复中提建议。
 
 ## 6. AI 代码零新增 warning
 
@@ -54,7 +54,7 @@ description: unibestX 最高底线 —— 任何代码都不能违反的框架�
 ---
 
 > 📖 **本文件只是底线开关，不含用法。**
-> 需要类型定义、完整模板、正反例、踩坑结论时，用 Read 打开 `.agents/skills/unibestX-skill/SKILL.md` 定位分册，再读对应分册：
+> 需要类型定义、完整模板、正反例、踩坑结论时，用 Read 打开 `.agents/skills/uni-app-vapor-skill/SKILL.md` 定位分册，再读对应分册：
 >
 > - UTS 语法与类型 → 分册 1
 > - 样式与布局 → 分册 2

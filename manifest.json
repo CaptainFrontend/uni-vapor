@@ -1,5 +1,5 @@
 {
-	"name": "unibestX",
+	"name": "uni-app-vapor",
 	"appid": "",
 	"description": "",
 	"versionName": "1.0.0",
@@ -26,7 +26,7 @@
 	},
 	"app-harmony": {
 		"distribute": {
-			"bundleName": "com.example.unibestx",
+			"bundleName": "com.example.uniappvapor",
 			"signingConfigs": {
 				"default": {
 					"certpath": "",

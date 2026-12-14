@@ -1,6 +1,6 @@
 # 文件路由与页面配置 (uni-pages)
 
-`unibestX` 内置了强大的页面路由与配置插件 **`vite-plugin-uni-pages`**（位于 `plugins/vite-plugin-uni-pages.ts`）。
+`uni-app-vapor` 内置了强大的页面路由与配置插件 **`vite-plugin-uni-pages`**（位于 `plugins/vite-plugin-uni-pages.ts`）。
 
 它让你彻底告别在 `pages.json` 中繁琐的手动配置页面路径与样式的传统方式，实现**代码与路由配置同源**的现代化开发体验。
 
@@ -75,7 +75,7 @@ definePage({
 {
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "unibestX",
+    "navigationBarTitleText": "uni-app-vapor",
     "navigationBarBackgroundColor": "#ffffff",
     "backgroundColor": "#F8F8F8",
     "backgroundColorContent": "#F8F8F8"
@@ -101,7 +101,7 @@ definePage({
 
 ## 样式隔离 2.0 最佳实践
 
-`unibestX` 全面启用了 `uni-app X` 样式隔离 2.0 架构：
+`uni-app-vapor` 全面启用了 `uni-app X` 样式隔离 2.0 架构：
 
 - **页面样式**：页面底部使用 `<style lang="scss" scoped>`，样式自动作用于当前页面，不污染全局；
 - **组件样式**：组件使用 `defineOptions({ styleIsolation: 'isolated' })`，确保组件样式完全隔离，不受外部与上层样式干扰。

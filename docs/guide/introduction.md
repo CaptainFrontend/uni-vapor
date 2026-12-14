@@ -1,6 +1,6 @@
 # 介绍
 
-`unibestX` 是一套面向 **uni-app X** 的现代开发模板，目标是把原生渲染、工程规范、业务基础设施和 AI 协作能力组合成可直接开工的项目底座。
+`uni-app-vapor` 是一套面向 **uni-app X** 的现代开发模板，目标是把原生渲染、工程规范、业务基础设施和 AI 协作能力组合成可直接开工的项目底座。
 
 > 一套代码运行到 Android、iOS、鸿蒙、H5、微信小程序与支付宝小程序。
 
@@ -28,7 +28,7 @@
 - 状态管理：Vapor、Web、小程序与 App VDOM 双实现自适应。
 - 主题系统：`theme.json` 单源维护亮色 / 暗色配色，支持动态换肤。
 - 工程化：ESLint、Stylelint、TypeScript、Vitest、Husky、Release 与包体积检查。
-- AI 原生：内置 `unibestX-skill`，约束 UTS、页面、请求、路由和 TabBar 写法。
+- AI 原生：内置 `uni-app-vapor-skill`，约束 UTS、页面、请求、路由和 TabBar 写法。
 
 ## 支持平台
 

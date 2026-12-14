@@ -121,7 +121,7 @@ export default function alipayCustomTabbarPlugin(): Plugin {
   }
 
   return {
-    name: 'unibestx:alipay-custom-tabbar',
+    name: 'uni-app-vapor:alipay-custom-tabbar',
     configResolved(config) {
       projectRoot = config.root;
       patchAllAlipayOutputs(projectRoot);

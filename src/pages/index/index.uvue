@@ -75,11 +75,8 @@ definePage((options) => {
                   ? 'weixin'
                   : 'tabbar.home', // 页面与导航栏标题文本（支持 i18n 自动翻译）
       navigationStyle: 'custom', // 导航栏样式设为自定义（隐藏系统原生固定导航栏，每页必须配置）
-      navigationBarBackgroundColor: '#ffffff', // 原生导航栏背景颜色
-      navigationStatusBarBackgroundColor: 'transparent', // 状态栏区域背景色（如设为透明）
-      navigationContentBackgroundColor: 'transparent', // 内容区域背景色（如深绿色）
-      navigationBarTextStyle: 'black', // 标题文字颜色
-      navigationBackIconColor: '#000000' // 返回按钮图标独立颜色（如浅蓝色）
+      navigationStatusBarBackgroundColor: 'transparent', // 状态栏区域背景色
+      navigationContentBackgroundColor: 'transparent' // 内容区域背景色
     }
   };
 });
@@ -138,7 +135,7 @@ onMounted(() => {
     console.log('   * 根主题样式变量:', mountedAppRoot.themeStyle.value);
   }
   // 使用独立的 useToast() 组合式 Hook
-  toast.info('欢迎体验 unibestX');
+  toast.info('欢迎体验 uni-app-vapor');
 });
 
 // onPageShow
@@ -155,7 +152,7 @@ onIndexHide(() => {
 
 <template root="appRootRef">
   <TabPageHost>
-    <div class="flex flex-col w-full">
+    <view class="flex flex-col w-full pb-safe">
       <!-- 1. 顶部 Header、环境信息卡片与简介 -->
       <IndexHeader />
 
@@ -165,7 +162,7 @@ onIndexHide(() => {
       <!-- 3. ✨ 自定义高颜值 Toast 示例（useToast · AppToast） -->
       <ToastDemoSection />
 
-      <!-- 4. 🤖 内置 unibestX-skill（AI 极速开发与 Token 节流引擎） -->
+      <!-- 4. 🤖 内置 uni-app-vapor-skill（AI 极速开发与 Token 节流引擎） -->
       <AiSkillSection />
 
       <!-- 4. 推荐 IDE 与开发环境 -->
@@ -185,7 +182,7 @@ onIndexHide(() => {
 
       <!-- 9. 底部提示 -->
       <IndexFooter />
-    </div>
+    </view>
   </TabPageHost>
 </template>
 

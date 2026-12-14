@@ -5,6 +5,14 @@ import { defineConfig } from 'vitest/config';
 import uniPagesRouteTablePlugin from './plugins/vite-plugin-uni-pages-route-table';
 
 export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern',
+        silenceDeprecations: ['legacy-js-api']
+      }
+    }
+  },
   resolve: {
     alias: {
       '@': resolve(__dirname, '.'),

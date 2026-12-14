@@ -236,7 +236,7 @@ function generateMockValue(name, schema, openAPIData, depth = 0) {
   if (n.includes('phone') || n.includes('mobile'))
     return '13800138000';
   if (n.includes('email') || n.includes('mail'))
-    return 'dev@unibestx.com';
+    return 'dev@example.com';
   if (n.includes('name') || n.includes('title'))
     return `测试${name || '数据'}`;
   if (n.includes('desc') || n.includes('content') || n.includes('remark'))

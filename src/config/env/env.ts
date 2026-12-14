@@ -13,7 +13,7 @@ import { isAppXVapor, platform } from '@/src/config/env/platform.ts';
  * 获取当前应用名称（全端从 import.meta.env 读取）
  */
 export function getAppTitle(): string {
-  return `${import.meta.env.VITE_APP_TITLE ?? 'unibestX'}`;
+  return `${import.meta.env.VITE_APP_TITLE ?? 'uni-app-vapor'}`;
 }
 
 /**

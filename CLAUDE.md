@@ -1,43 +1,19 @@
-# uni-app X 项目开发规约（AI / Agent 用）
+# Claude Code 项目入口（薄入口 · 引用权威规范）
 
-本项目只保留一个技能 **`unibestX-skill`**（uni-app X / UTS 规范知识库），配合以下分级门槛规则使用，避免「小问题过度思考、流程冗长耗时」。
+本文件为 **Claude Code 专属入口**。本项目采用 **Agent-Agnostic（多工具平等独立开发）** 模式，Antigravity、Codex、Claude Code 三者平等互替，均以同一套项目文件作为唯一事实来源。此处不重复拷贝工程规范，执行任何任务前请按以下顺序直接读取权威文档：
 
-## 核心规则：任务复杂度分级与门槛控制
+1. **全工具通用工程规范（必读）**：[AGENTS.md](./AGENTS.md)（包含任务复杂度分级、技术栈锁定、UTS/TS 红线、零新增 warning、安全规范、测试与 Git 提交红线、开发连续性要求）
+2. **项目 UI/UX 设计体系（必读）**：[DESIGN.md](./DESIGN.md) 与结构化 Token [design_tokens.json](./design_tokens.json)
+3. **项目概览与最新变更**：[README.md](./README.md) 与 [CHANGELOG.md](./CHANGELOG.md)
+4. **架构、数据与接口文档**：
+   - [docs/development/architecture.md](./docs/development/architecture.md)
+   - [docs/development/database.md](./docs/development/database.md)
+   - [docs/development/api.md](./docs/development/api.md)
+5. **多工具独立工作流与验收指南**：[docs/ai-frontend-design/AGENT_WORKFLOW.md](./docs/ai-frontend-design/AGENT_WORKFLOW.md)
+6. **uni-app X / UTS 专属知识库（按需切片加载）**：[.agents/skills/uni-app-vapor-skill/SKILL.md](./.agents/skills/uni-app-vapor-skill/SKILL.md)（`.claude/skills/uni-app-vapor-skill` 为指向它的软链）
 
-在执行任何操作前，首先评估任务复杂度，严格按层级匹配流程，**严禁小题大做**：
+## 执行约束速记
 
-1. **第 1 级：微型任务（单行修改、CSS 样式、文案、简单配置、简单组件调用）**
-   - **绝对禁止**派生子代理、写单测、建 worktree、起草设计文档。
-   - **执行方式**：主代理直接读写修改目标文件 + 快速轻量验证，一气呵成迅速交付。
-
-2. **第 2 级：小型功能 / 局部调整（单文件开发、独立 UI 页面、常规 Bug 修复）**
-   - **禁止**派生子代理（subagent），**默认主代理直接完成**。
-   - 仅做轻量思路整理或针对性修复；Bug 成因不明确时先定位根因再改，修复后做基本验证即可。
-
-3. **第 3 级：复杂系统 / 跨多文件架构重构 / 核心业务系统升级**
-   - 需求高度模糊且影响广泛时，先澄清需求再动手；跨模块强依赖时，先写计划文档再实现。
-   - 默认仍由主代理直接推进，非必要不分派并行子代理。
-
-**一条不因任务大小豁免的底线**：**声称完成 / 已修复 / 测试通过之前，必须实际运行验证命令并确认输出**，用证据支撑断言，严禁虚假进度。下方「项目规则与专属 Skills」中的必读铁律同样不豁免。
-
-## 技能：仅保留 `unibestX-skill`
-
-项目中唯一的技能是 [.agents/skills/unibestX-skill/](.agents/skills/unibestX-skill/)（**唯一物理源**）；[.claude/skills/unibestX-skill/](.claude/skills/unibestX-skill/) 与 [.trae/skills/unibestX-skill/](.trae/skills/unibestX-skill/) 都是指向它的**软链**，改一处即全端生效，不存在第二份副本。它是 uni-app X（`.uvue` / `.uts` / `.ts`）开发、编译、重构、排错的**必读知识库**——UTS 严格类型约束、Tailwind 与布局引擎限制、页面骨架约定、App / 鸿蒙 / Web / 小程序端差异。
-
-任务匹配时优先查阅 `unibestX-skill` 入口并严格遵循其流程；严禁一次性全量扫描或读取所有分册，必须根据任务按需精准 Read 对应分册。具体铁律见下方。
-
-## 项目规则与专属 Skills
-
-- **AI / Agent 必读铁律**：所有参与本项目开发的 AI、Agent 在进行任何编码、重构、修 bug 或新增页面任务前，**必须首先完整阅读并严格遵循 `unibestX-skill`**（`.agents/skills/unibestX-skill/SKILL.md`）。该 Skill 为**「1 个入口 + 11 个分册」**结构：入口 `SKILL.md` 常驻「任务目标 + 输出与表达规范 + 操作步骤 + 标准交互流程（触发条件与处理逻辑）+ 可选分支 + 资源索引（分册导航）+ 注意事项 + 使用示例 + A.1 对照表 + A.2 红线清单」，正文细节在 `references/` 下的 11 个分册（`1-uts-syntax` / `2-styling` / `3-runtime` / `4-page-component` / `5-page-structure` / `6-api-spec` / `7-utils-spec` / `8-router-spec` / `9-tabbar-spec` / `10-http-spec` / `11-frontend-design`）；命中导航或速查表条目时，**必须继续 Read 对应分册**核对完整正反例，不得只看入口结论就改代码。
-- **核心工具库优先（Utils-First）**：获取系统尺寸与高度优先使用 `@/src/utils/systemInfo`，环境变量与接口域名优先使用 `@/src/config/env`，开发中所需的基础通用方法优先使用 `@/src/utils/...`（详见分册 7）。
-- **新增页面必须同步接入接口层**：接口按**业务模块**归入 `src/api/<module>/`，模块首次出现时建接口文件，多个页面共用接口时不重复建目录；类型被两个以上文件共用时才拆 `src/api/<module>/types.uts`（只含 `type` 的契约类型）。**页面目录下严禁出现 `mock.uts`，页面与组件里严禁 `ref([...])` 硬编码假数据**；后端就绪时只换函数体、签名冻结。完整规范见 `unibestX-skill` 分册 6（`references/6-api-spec.md`），页面与 API 目录结构见分册 5（`references/5-page-structure.md`）。
-- **必须遵守 `.agents/rules/` 下的项目规则**（按触发方式分层加载）：`base-lines.md`（Always On，最高底线）、`api-standard.md` / `page-standard.md` / `router-standard.md`（Glob，写对应文件时自动加载）、`naming-standard.md` / `commit-rule.md`（Model Decision，按需加载）。规则文件只写「对错判定」，**用法、类型、模板与正反例一律查 `unibestX-skill` 分册**，命中场景必须加载对应分册。
-- **一律禁止使用 `interface`**：在本项目中定义任何对象结构、状态、参数或返回值类型时，**一律禁止使用 `interface`**，**必须全部统一使用 `type`（类型别名）**，避免触发 UTS 底层对对象字面量赋值的 `UTS110111163` 编译错误。
-- **AI 代码零新增 warning**：仓库存量 ESLint / Stylelint warning 默认忽略；AI 新建或修改的代码**不得新增任何 warning，也不得扩大原文件的 warning 数量**。交付前必须运行作用于改动文件的 ESLint / Stylelint 校验；禁止用大范围 `eslint-disable` / `stylelint-disable` 掩盖问题，确属框架误报时只能在命中行或单文件做精确豁免并注明原因。
-
-## 第三方依赖目录读取约束
-
-- **默认禁止搜索 / 批量读取 `uni_modules/`、`node_modules/`、`unpackage/`、`dist/`**：这些目录合计上千万行、数百万 token，一旦被读入上下文会在后续每一轮请求中重复发送，是 token 消耗的主要来源。
-- **`uni_modules/` 例外用法**：确需查看某个组件实现（如 `up-calendar`、`uni-layouts`）时，**按精确路径读取单个文件**（例如 `uni_modules/uview-ultra/components/up-calendar/up-calendar.uvue`），严禁对整个目录做 `rg`、`grep`、`find` 后全量读取。
-- **优先查阅 `unibestX-skill` 分册**获取组件用法，而不是翻 `uni_modules` 源码。
-- 搜索一律用 `rg`（会遵守根目录 `.ignore`），禁止 `grep -r` 直扫仓库根目录。
+- 仅通过上述项目文件与代码仓库建立上下文，不依赖其他 Agent 的历史会话。
+- 严禁批量扫描 `uni_modules/`、`node_modules/`、`unpackage/`、`dist/`；查阅组件仅按精确路径单读。
+- 每次完成任务后，按 [AGENTS.md](./AGENTS.md) 的「开发连续性」要求同步文档、`CHANGELOG.md`、未完成任务、已知问题与验证输出；未经用户明确指令不执行 `git commit` / `git push`。

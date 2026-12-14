@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useToast } from '@/src/components/AppToast/useToast.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 
 const router = useRouter();
+const toast = useToast();
 
 definePage({
   debug: false,
@@ -17,7 +19,7 @@ definePage({
   }
 });
 
-const defaultUrl = 'https://github.com/aimageheir/uniBestX';
+const defaultUrl = '';
 const targetUrl = ref<string>(defaultUrl);
 
 onLoad((options: UTSJSONObject | null) => {
@@ -47,10 +49,7 @@ function onWebviewMessage(event: UniWebViewMessageEvent): void {
       return;
     }
     const title = (lastItem.title as string | null) ?? (lastItem.content as string | null) ?? '收到网页消息';
-    uni.showToast({
-      title,
-      icon: 'none'
-    });
+    toast.info(title);
   }
 }
 </script>
@@ -66,4 +65,4 @@ function onWebviewMessage(event: UniWebViewMessageEvent): void {
   </view>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss"></style>

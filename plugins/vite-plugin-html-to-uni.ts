@@ -171,7 +171,7 @@ export default function htmlToUniPlugin(options: HtmlToUniOptions = {}): Plugin 
   const closeTagRegex = new RegExp(`</(${tags.join('|')})>`, 'gi');
 
   return {
-    name: 'unibestx:html-to-uni',
+    name: 'uni-app-vapor:html-to-uni',
     enforce: 'pre',
 
     transform(code: string, id: string) {

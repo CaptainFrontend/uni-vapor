@@ -34,8 +34,8 @@
 
 > 根据仓库安全规范，AI 不擅自执行 `git commit`、`git push` 或 `git tag`。请在人工核验上述清单及真机/H5 打包后，下达提交指令：
 
-1. **精确暂存并提交 `apps/uniBestX` 变更**（使用简体中文 Conventional Commits）。
+1. **精确暂存并提交 `apps/uni-app-vapor` 变更**（使用简体中文 Conventional Commits）。
 2. **合并并冻结模板 Tag**（示例）：
    ```bash
-   git tag -a v2.0.0-vapor-ts -m "chore(template): 冻结 uniBestX Vapor Only + TypeScript 基础模板"
+   git tag -a v2.0.0-vapor-ts -m "chore(template): 冻结 uni-app-vapor Vapor Only + TypeScript 基础模板"
    ```

@@ -6,7 +6,7 @@ globs: src/**/*.uts,src/**/*.ts,src/**/*.vue,src/**/*.uvue
 
 # router-standard（Glob：`src/**/*.{uts,ts,vue,uvue}`）
 
-> 只写「该用谁」。`useRoute` 返回什么、字段类型、全部场景与坑点 → **unibestX-skill 分册 8**。
+> 只写「该用谁」。`useRoute` 返回什么、字段类型、全部场景与坑点 → **uni-app-vapor-skill 分册 8**。
 
 ## MUST
 
@@ -28,4 +28,4 @@ globs: src/**/*.uts,src/**/*.ts,src/**/*.vue,src/**/*.uvue
 
 ---
 
-> 📖 需要 `RouteLocation` 全字段、`RouteLocationRaw` 参数、10 类场景写法、14 条坑点 → 加载 **unibestX-skill 分册 8**（`.agents/skills/unibestX-skill/references/8-router-spec.md`）。
+> 📖 需要 `RouteLocation` 全字段、`RouteLocationRaw` 参数、10 类场景写法、14 条坑点 → 加载 **uni-app-vapor-skill 分册 8**（`.agents/skills/uni-app-vapor-skill/references/8-router-spec.md`）。

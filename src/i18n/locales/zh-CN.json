@@ -1,7 +1,7 @@
 {
   "message": {
     "hello": "{msg}，世界！",
-    "welcome": "欢迎使用 unibestX！",
+    "welcome": "欢迎使用 uni-app-vapor！",
     "switch_success": "已切换为简体中文"
   },
   "tabbar": {

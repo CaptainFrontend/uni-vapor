@@ -36,7 +36,7 @@ const projectRoot = dirname(fileURLToPath(import.meta.url));
 /**
  * manifest.config.ts → manifest.json 的生成选项。
  *
- * outDir 显式钉在项目根：普通 uni-app 工程的输入目录是 `src/`，但 unibestX 是 HBuilderX 工程，
+ * outDir 显式钉在项目根：普通 uni-app 工程的输入目录是 `src/`，但 uni-app-vapor 是 HBuilderX 工程，
  * 项目根就是输入目录（manifest.json / pages.json / App.uvue 都在根上），依赖 UNI_INPUT_DIR 迟早踩空。
  * Tab 缩进 + 补齐末尾换行是为了贴合 HBuilderX 自己写出的格式：编辑器界面哪天回写了 manifest.json，
  * 也不会因为格式差异产生满屏噪音 diff。
@@ -259,7 +259,7 @@ export default defineConfig({
       // 支持静态对象或函数 (_baseCtx => ({ ... }))，可在页面中解构 options.xxx 读取
       context: _baseCtx => ({
         // 可自由注入业务常量、环境变量、构建参数或辅助方法
-        appName: env.VITE_APP_TITLE || 'unibestX',
+        appName: env.VITE_APP_TITLE || 'uni-app-vapor',
         isProduction,
         buildVersion: env.VITE_APP_VERSION || process.env.VITE_APP_VERSION || '1.0.0',
         templateVersion: pkgVersion
@@ -303,7 +303,7 @@ export default defineConfig({
       ? [
           visualizer({
             filename: resolve(projectRoot, 'stats.html'),
-            title: 'unibestX 产物体积分析报告',
+            title: 'uni-app-vapor 产物体积分析报告',
             open: process.env.VISUALIZER_OPEN ? process.env.VISUALIZER_OPEN === 'true' : true,
             gzipSize: true,
             brotliSize: true
@@ -341,7 +341,7 @@ export default defineConfig({
       : []),
     // 本地 Mock / 代理模式终端状态提示插件（通过 configResolved 钩子确保在 HBuilderX 编译输出中稳定打印）
     {
-      name: 'unibestx:mock-tip',
+      name: 'uni-app-vapor:mock-tip',
       configResolved() {
         if (!isBuild) {
           if (isMock) {

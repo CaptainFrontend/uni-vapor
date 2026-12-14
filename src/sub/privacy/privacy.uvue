@@ -12,10 +12,12 @@ import { computed, ref } from 'vue';
 import { fetchPrivacyContentApi } from '@/src/api/privacy/privacy.ts';
 import type { PrivacyContent } from '@/src/api/privacy/privacy.ts';
 import { getAppTitle, MODE_RECONFIRM, privacyConfig, setPrivacyAgreed } from '@/src/config/index.ts';
-import { toast } from '@/src/utils/toast/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import { useToast } from '@/src/components/AppToast/useToast.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 
 const router = useRouter();
+const toast = useToast();
 
 // 协议条目：key 用于 v-for 的 :key，url 由隐私配置注入（空串表示未配置）
 type AgreementItem = {
@@ -53,7 +55,6 @@ definePage({
 /** 是否处于「协议版本变更后再确认」场景 */
 const isReconfirm = ref<boolean>(false);
 
-// —— 页面文案：走页面接口层（@/src/api/privacy/privacy.uts），开发期返回本地数据
 const content = ref<PrivacyContent>(FALLBACK_CONTENT);
 
 function loadContent(): void {
@@ -65,7 +66,6 @@ function loadContent(): void {
     });
 }
 
-// —— 以下文案均由接口数据派生，页面不再硬编码任何合规话术
 const title = computed((): string => content.value.title);
 
 const summaryText = computed((): string => {
@@ -77,8 +77,8 @@ const agreeText = computed((): string => {
 });
 
 const rejectText = computed((): string => content.value.rejectText);
+const showRejectButton = computed((): boolean => !isReconfirm.value);
 
-// —— 协议列表：链接来自隐私配置，未配置时为空串，点击时提示
 const agreements = computed((): Array<AgreementItem> => {
   return [
     { key: 'user', label: '用户协议', url: privacyConfig.userAgreementUrl } as AgreementItem,
@@ -91,11 +91,9 @@ const footerTip = computed((): string => {
   return `点击「同意」即表示你已阅读并同意上述协议，${company}将依法保护你的个人信息。`;
 });
 
-// —— 交互：打开协议文档
-/** 未配置链接时明确提示，避免开发期漏配却无感 */
 function openAgreement(item: AgreementItem): void {
   if (item.url == '') {
-    toast(`请在 src/config/privacy/privacy.uts 配置《${item.label}》地址`);
+    toast.info(`请在 src/config/privacy/privacy.ts 配置《${item.label}》地址`);
     return;
   }
   router.push({
@@ -107,19 +105,17 @@ function openAgreement(item: AgreementItem): void {
   });
 }
 
-// —— 交互：同意 / 拒绝
 function onAgree(): void {
   setPrivacyAgreed();
   router.relaunch('/src/pages/index/index');
 }
 
-/** App 端直接退出；其它端无法退出应用，提示后停留 */
 function onReject(): void {
   // #ifdef APP
   uni.exit();
   // #endif
   // #ifndef APP
-  toast('需同意协议后才能使用本应用');
+  toast.warning('需同意协议后才能使用本应用');
   // #endif
 }
 
@@ -136,53 +132,53 @@ onLoad((options: UTSJSONObject | null) => {
 </script>
 
 <template>
-  <!-- 页面根容器：view + flex-1 弹性撑满，滚动交给内部 scroll-view；白底简约风格 -->
-  <view class="flex flex-col flex-1 px-[24px] pt-[24px] bg-[#ffffff]">
-    <!-- 协议正文区（可滚动）：标题 / 摘要 / 协议入口 / 底部说明 -->
+  <!-- 页面根容器：view + flex-1 弹性撑满，滚动交给内部 scroll-view；跟随主题画布底色 -->
+  <view class="flex flex-col flex-1 px-[24px] pt-[24px]" style="background-color: var(--ui-bg-page);">
     <scroll-view direction="vertical" class="flex-1 flex flex-col" :show-scrollbar="false">
-      <!-- 标题 -->
       <view class="w-full">
-        <text class="text-[18px] font-bold text-[#1e293b]">{{ title }}</text>
+        <AppText variant="title" :size="18" color="var(--ui-text-primary)">
+          {{ title }}
+        </AppText>
       </view>
 
-      <!-- 摘要：按首启 / 再确认两种语境切换措辞 -->
       <view class="w-full pt-[16px]">
-        <text class="text-[14px] leading-[22px] text-[#334155]">{{ summaryText }}</text>
+        <AppText variant="body" :size="14" color="var(--ui-text-secondary)">
+          {{ summaryText }}
+        </AppText>
       </view>
 
-      <!-- 协议入口列表（L2 纯展示块，点击抛 openAgreement）；文字用主题色 -->
       <view class="w-full pt-[20px]">
         <view
           v-for="item in agreements"
           :key="item.key"
-          class="flex flex-row items-center py-[10px]"
+          class="flex flex-row items-center min-h-[44px] py-[8px]"
           @click="openAgreement(item)"
         >
-          <text class="text-[14px] text-[#3b82f6]">{{ `《${item.label}》` }}</text>
+          <text class="text-[14px]" style="color: var(--theme-color);">
+            {{ `《${item.label}》` }}
+          </text>
         </view>
       </view>
 
-      <!-- 底部说明 -->
       <view class="w-full pt-[16px]">
-        <text class="text-[13px] leading-[20px] text-[#64748b]">{{ footerTip }}</text>
+        <AppText variant="caption" :size="13" color="var(--ui-text-muted)">
+          {{ footerTip }}
+        </AppText>
       </view>
     </scroll-view>
 
-    <!-- 底部操作区：主按钮常显；拒绝按钮仅在首启场景展示，避免把老用户挡死 -->
-    <view class="w-full pt-[16px] pb-[24px]">
-      <view
-        class="w-full h-[46px] rounded-[8px] flex flex-row items-center justify-center bg-[#3b82f6]"
-        @click="onAgree"
-      >
-        <text class="text-[#ffffff] text-[15px] font-bold">{{ agreeText }}</text>
-      </view>
-      <view
-        v-if="!isReconfirm"
-        class="w-full h-[46px] mt-[12px] rounded-[8px] border-[1px] border-solid border-[#e2e8f0] flex flex-row items-center justify-center"
-        @click="onReject"
-      >
-        <text class="text-[15px] text-[#64748b]">{{ rejectText }}</text>
+    <!-- 底部操作区 -->
+    <view class="w-full pt-[16px] pb-[24px] pb-safe flex flex-col">
+      <wd-button type="primary" variant="base" size="large" @click="onAgree">
+        {{ agreeText }}
+      </wd-button>
+      <view v-if="showRejectButton" class="mt-[12px] flex flex-col">
+        <wd-button type="info" variant="plain" size="large" @click="onReject">
+          {{ rejectText }}
+        </wd-button>
       </view>
     </view>
   </view>
 </template>
+
+<style scoped lang="scss"></style>

@@ -13,7 +13,7 @@ type FixtureProject = {
 const tempRoots: string[] = [];
 
 function createFixtureProject(): FixtureProject {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unibestx-tabviews-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uni-app-vapor-tabviews-'));
   tempRoots.push(root);
   fs.mkdirSync(path.join(root, 'src/tabbar'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/pages/index'), { recursive: true });
@@ -62,7 +62,7 @@ function readGeneratedViews(project: FixtureProject): string {
 }
 
 function clearMetaMemory(): void {
-  delete (globalThis as any).__UNIBESTX_PAGES_META_STATE__;
+  delete (globalThis as any).__UNI_APP_VAPOR_PAGES_META_STATE__;
 }
 
 afterEach(() => {

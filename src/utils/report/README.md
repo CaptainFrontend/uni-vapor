@@ -145,4 +145,4 @@ export function onErrorReportStub(payload: ErrorReportPayload): void {
 
 - 全局接线：[App.uvue](../../../App.uvue) 的 `onError`（全平台）与 `onUnhandledRejection`（仅 Web / 小程序，需条件编译隔离）
 - 环境判定：`@/src/config` 的 `isProd()` / `getCurrentEnv()`
-- 契约：`unibestX-skill` 分册 8（`references/8-utils-spec.md` 的 8.4.7）
+- 契约：`uni-app-vapor-skill` 分册 8（`references/8-utils-spec.md` 的 8.4.7）

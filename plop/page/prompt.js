@@ -18,7 +18,7 @@ function getSubModules() {
  * 页面生成器配置
  */
 export default {
-  description: '创建新页面（严格符合 unibestX 分册 4/5 规范与 definePage 约定）',
+  description: '创建新页面（严格符合 uni-app-vapor 分册 4/5 规范与 definePage 约定）',
   prompts: [
     {
       type: 'list',

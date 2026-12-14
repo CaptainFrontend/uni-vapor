@@ -2,12 +2,12 @@
 layout: home
 
 hero:
-  name: "unibestX"
+  name: "uni-app-vapor"
   text: "最好的 uni-app X 开发框架"
   tagline: uni-app X + Vue3 + UTS + Vite5 + Tailwind CSS + z-paging-x
   image:
     src: https://uniappx.oss-cn-beijing.aliyuncs.com/logo.png
-    alt: unibestX Logo
+    alt: uni-app-vapor Logo
   actions:
     - theme: brand
       text: 阅读文档
@@ -15,9 +15,6 @@ hero:
     - theme: alt
       text: 快速开始
       link: /guide/getting-started
-    - theme: alt
-      text: 在线体验
-      link: https://aimageheir.github.io/uniBestX/
 
 features:
   - title: 基于 UTS 的原生渲染

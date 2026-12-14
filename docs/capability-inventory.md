@@ -1,7 +1,7 @@
 # T0 工程能力与工具链审计清单（Capability Inventory）
 
-> 审计对象：`apps/uniBestX` 工具链、脚本、质量门禁、Agent Skill 与本地构建环境  
-> 审计时间：2026-12-01  
+> 审计对象：`apps/uniBestX` 工具链、脚本、质量门禁、Agent Skill 与本地构建环境
+> 审计时间：2026-12-01
 
 ---
 
@@ -68,4 +68,4 @@
 | **主题与样式** | `theme.json` + `src/theme/` + `lime-color` + Tailwind CSS v4 + `weapp-tailwindcss` | 支持亮/暗模式与动态主题色；T4 需补充 Wot UI X 主题变量映射 |
 | **国际化** | `lime-i18n` + `src/i18n/` (`zh-CN` / `en-US`) | 基础能力完备，T3 评估保留并 TS 化 |
 | **API 生成** | `openapi-ts-request` + `scripts/api-generate.mjs` + `openapi-uts-transform.mjs` | T2/T3 需将输出从 `.uts` 调整为 `.ts` |
-| **Agent Skill** | `.agents/rules/` (6 个) + `.agents/skills/unibestX-skill/` (1 入口 + 11 分册) | 当前规范完全围绕「UTS 名义强类型 + 双模式」，T2/T3/T6 需同步重构为「Vapor Only + TS 优先」规范 |
+| **Agent Skill** | `.agents/rules/` (6 个) + `.agents/skills/uni-app-vapor-skill/` (1 入口 + 11 分册) | 当前规范完全围绕「UTS 名义强类型 + 双模式」，T2/T3/T6 需同步重构为「Vapor Only + TS 优先」规范 |

@@ -29,7 +29,7 @@ const syncScript = resolve(projectRoot, 'scripts/sync-hbuilderx.mjs');
  */
 export default function editorVersionPlugin(): Plugin {
   return {
-    name: 'unibestx:editor-version',
+    name: 'uni-app-vapor:editor-version',
     enforce: 'pre',
     // config 是最早的钩子，尽量在编译真正开始前就把提示打出来
     config() {

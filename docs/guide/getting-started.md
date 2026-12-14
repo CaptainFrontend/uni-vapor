@@ -1,6 +1,6 @@
 # 快速开始
 
-欢迎使用 `unibestX`，这是一个基于 uni-app X 的现代开发模板。本指南将帮助您快速在本地运行项目。
+欢迎使用 `uni-app-vapor`，这是一个基于 uni-app X 的现代开发模板。本指南将帮助您快速在本地运行项目。
 
 ## ⚙️ 环境准备
 
@@ -21,19 +21,19 @@
 
 ### 1. 创建 / 克隆项目
 
-* **方式一：使用官方脚手架 `create-unibestx`（推荐）**：
+* **方式一：使用官方脚手架 `create-uni-app-vapor`（推荐）**：
 
   脚手架基于本仓库的分支生成项目，交互式引导选择 UI 库、功能特性与演示分包：
 
   ```bash
   # 交互式创建（推荐）
-  pnpm create unibestx my-app
+  pnpm create uni-app-vapor my-app
 
   # 免安装直接运行
-  npx create-unibestx my-app
+  npx create-uni-app-vapor my-app
 
-  # 全局安装（提供 bestx / unibestx / create-unibestx 三个等价命令）
-  npm i -g create-unibestx
+  # 全局安装（提供 bestx / uni-app-vapor / create-uni-app-vapor 三个等价命令）
+  npm i -g create-uni-app-vapor
   bestx my-app
   ```
 
@@ -41,44 +41,16 @@
 
   ```bash
   # 一键指定配置：Rice UI + 多语言 + ECharts + 全部演示分包
-  pnpm create unibestx my-app -u rice-ui --features i18n,echarts --subs all
+  pnpm create uni-app-vapor my-app -u rice-ui --features i18n,echarts --subs all
 
   # 跳过提问，使用默认推荐配置
-  pnpm create unibestx my-app --yes
+  pnpm create uni-app-vapor my-app --yes
 
   # 使用本地模板仓库（内网 / 离线）
-  pnpm create unibestx my-app --template /path/to/unibestX
+  pnpm create uni-app-vapor my-app --template /path/to/uni-app-vapor
 
   # 对任意已有项目跑健康自检
-  pnpm create unibestx doctor ./my-app
-  ```
-
-  > 完整参数见 [create-unibestx 文档](https://www.npmjs.com/package/create-unibestx)。
-
-* **方式二：通过 `degit` 快速创建（无历史提交记录）**：
-
-  ```bash
-  # 主分支（main，默认 Vapor 模式，全面兼通 VDOM & Vapor）
-  npx degit aimageheir/uniBestX my-project
-
-  # Rice UI 官方支持分支（强烈推荐，团队持续维护，支持 VDOM & Vapor 模式）
-  npx degit aimageheir/uniBestX#uniX-rice-ui my-project
-  ```
-
-* **方式三：通过 `git clone` 克隆**：
-
-  ```bash
-  # GitHub
-  git clone https://github.com/aimageheir/uniBestX.git
-  cd uniBestX
-
-  # Gitee（国内加速推荐）
-  git clone https://gitee.com/htwoO-cq/uni-best-x.git
-  cd uni-best-x
-
-  # 或克隆 Rice UI 官方支持分支（推荐）
-  git clone -b uniX-rice-ui https://github.com/aimageheir/uniBestX.git
-  cd uniBestX
+  pnpm create uni-app-vapor doctor ./my-app
   ```
 
 ### 2. 安装依赖

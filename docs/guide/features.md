@@ -1,6 +1,6 @@
 # 核心功能
 
-`unibestX` 内置了众多开箱即用的功能，旨在提升基于 uni-app X 的开发效率和体验。
+`uni-app-vapor` 内置了众多开箱即用的功能，旨在提升基于 uni-app X 的开发效率和体验。
 
 ## 自定义 TabBar
 

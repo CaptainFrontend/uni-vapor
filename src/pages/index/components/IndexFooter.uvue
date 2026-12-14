@@ -1,16 +1,19 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import AppText from '@/src/components/AppText/AppText.uvue';
+</script>
 
 <template>
-  <div
-    class="mx-[16px] mt-[14px] mb-[24px] px-[14px] py-[10px] rounded-[10px] border-[1px] border-solid flex flex-row items-center bg-[#f8fafc] border-[#e2e8f0]"
+  <view
+    class="mx-[16px] mt-[16px] mb-[24px] px-[14px] py-[12px] rounded-[12px] border-[1px] border-solid flex flex-row items-center"
+    style="border-color: var(--ui-border-color); background-color: var(--ui-bg-card);"
   >
-    <span class="text-[14px] mr-[8px]">💡</span>
-    <span
-      class="text-[11px] leading-[18px] flex-1 text-[#64748b]"
-    >
-      详细配置与开发指引请查阅项目根目录 README.md 文档
-    </span>
-  </div>
+    <text class="text-[14px] mr-[8px]">💡</text>
+    <view class="flex-1">
+      <AppText variant="caption" :size="12" color="var(--ui-text-secondary)">
+        详细配置与开发指引请查阅项目根目录 README.md 文档
+      </AppText>
+    </view>
+  </view>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss"></style>

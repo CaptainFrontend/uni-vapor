@@ -57,7 +57,7 @@ jobs:
 
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           # 标签理论上可能带斜杠（如 release/v1.0.0），替换掉以免生成非法文件名
-          NAME="unibestX-${TAG//\//-}"
+          NAME="uni-app-vapor-${TAG//\//-}"
           # 一律用绝对路径：相对路径会让下面几步依赖「当前目录恰好是 GITHUB_WORKSPACE」这个隐含前提
           ZIP="${GITHUB_WORKSPACE}/${NAME}.zip"
 
@@ -71,8 +71,8 @@ jobs:
           #   1. 文件名编码：本项目存在中文文件名（如 lime-use/…- 副本.uvue）。Info-ZIP 的 zip
           #      不写 zip 的 UTF-8 标志位（实测 1197 个条目全为 0），Windows 解压会按本地代码页
           #      解码成乱码；zipfile 对非 ASCII 名会自动置上该标志，各平台都能还原。
-          #   2. 软链接：仓库跟踪了 3 个软链接（.claude/skills/unibestX-skill、.trae/skills/
-          #      unibestX-skill、.trae/rules/uniappx.md）。直接打包软链接时，Windows 解压只能得到
+          #   2. 软链接：仓库跟踪了 3 个软链接（.claude/skills/uni-app-vapor-skill、.trae/skills/
+          #      uni-app-vapor-skill、.trae/rules/uniappx.md）。直接打包软链接时，Windows 解压只能得到
           #      一个「内容是目标路径」的普通文件，AI 技能库在 Windows 上等于丢失。
           #      os.walk(followlinks=True) 配合 write() 会把软链接解引用成实体文件。
           python3 - "${STAGE}" "${NAME}" "${ZIP}" <<'PY'
@@ -106,7 +106,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          name: unibestX ${{ github.event.inputs.tag || github.ref_name }}
+          name: uni-app-vapor ${{ github.event.inputs.tag || github.ref_name }}
           files: ${{ steps.pack.outputs.zip }}
           generate_release_notes: true
           # 没匹配到附件就直接失败，避免发出一个没有产物的空 Release

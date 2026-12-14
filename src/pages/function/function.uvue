@@ -1,23 +1,26 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
 import { useAppRoot } from '@/src/hooks/useAppRoot.ts';
+import { useToast } from '@/src/components/AppToast/useToast.ts';
+import { useThemeStore } from '@/src/store/index.ts';
 import { curIdx, resolveTabIndexByKey, useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+import AppText from '@/src/components/AppText/AppText.uvue';
 
 definePage(() => {
   return {
-    customPageClass: 'init-page', // 页面根容器自定义类名（配合 layout 布局使用，支持配置全局样式类）
-    customPageStyle: 'background-color: transparent;', // 页面根容器自定义行内样式（穿透任何样式隔离，全端绝对生效）
-    name: 'function', // 路由名：useRoute().name 优先读取此值，未显式声明时默认读取路径最后一个单词（如 index）
-    debug: false, // 是否开启当前页面沙盒独立调试（设为 true 可单独调试此页；⚠️ 调试完成后改回 false）
-    debugHome: false, // 沙盒调试模式下是否将当前页面指定为启动首页（全局仅允许 1 个页面设为 true，排在 pages[0]）
-    layout: 'navbar', // 页面通用布局模板（采用 navbar 布局接管顶部导航与下拉滚动容器）
-    showBack: false, // 导航栏左侧是否显示返回箭头（TabBar 首页无需返回按钮）
-    hideStatusBar: false, // 是否隐藏状态栏（true 为隐藏）
-    hideNavbar: false, // 是否隐藏顶部导航栏（false 为正常显示）
-    enablePullDownRefresh: true, // 开启页面下拉刷新功能（true 为开启）
+    customPageClass: 'init-page',
+    customPageStyle: 'background-color: transparent;',
+    name: 'function',
+    debug: false,
+    debugHome: false,
+    layout: 'navbar',
+    showBack: false,
+    hideStatusBar: false,
+    hideNavbar: false,
+    enablePullDownRefresh: true,
     style: {
       navigationBarTitleText: 'tabbar.function',
       navigationStyle: 'custom'
@@ -25,7 +28,6 @@ definePage(() => {
   };
 });
 
-// 页面文件同时可作为模式 4 的 Tab 子页使用：嵌套时由 useTabPage() 接管页面生命周期
 useTabPageShell('function');
 
 const {
@@ -35,43 +37,58 @@ const {
 } = useTabPage();
 
 const router = useRouter();
+const toast = useToast();
+const themeStore = useThemeStore();
+const isDark = computed((): boolean => themeStore.state.isDark);
 
-// 监听 navbar 自定义下拉刷新事件
+const cardStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-card)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const subtleStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const guideBannerStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: isDark.value ? '#3b82f624' : '#3b82f614',
+    borderColor: isDark.value ? '#3b82f64d' : '#3b82f633'
+  };
+});
+
+const guideTextColor = computed((): string => {
+  return isDark.value ? '#93c5fd' : '#1d4ed8';
+});
+
 onNavbarPullDownRefresh(() => {
-  // 所有已挂载 Tab 都会收到全局刷新事件，只处理当前激活的功能页
   if (curIdx.value != resolveTabIndexByKey('function')) {
     return;
   }
   console.log('功能页面刷新中...');
   setTimeout(() => {
     stopNavbarPullDownRefresh();
-    // 异步完成时再次门控：刷新期间若已切走则忽略后续业务逻辑
     if (curIdx.value != resolveTabIndexByKey('function')) {
       return;
     }
-    console.log('功能页面刷新成功');
+    toast.success('功能页面刷新成功');
   }, 1000);
 });
 
-// 与普通页面一致的首次进入 / 显示 / 隐藏生命周期
-/** 方式 1：公共能力 Hook（推荐：在 setup / onLoad 期间即可同步获取公共实例方法、对象与属性，无需等待挂载） */
 const appRoot = useAppRoot();
-
-/** 方式 2：模板 Ref（需配合 template 声明 root="appRootRef"，在 onMounted 挂载完成后即可获取） */
 const appRootRef = ref<ComponentPublicInstance | null>(null);
 
 onFunctionLoad(() => {
-  // 💡 模式4的映射关系中，/function.uvue 映射到的实际页面路由是/tab/index，这是因为tabbar/index.uts中定义了映射关系
-  // 💡 模式4 useRoute 获取的还是index的
-  // 🔔 模式4，tabbar切换时，不会走beforeEach，因为是index，是根容器, 如需拦截请自行处理src/tabbar/adapters/tab-navigation.uts，一般业务用不动，无需修改
-  console.log('onFunctionLoad', '功能 Tab 加载了👋');
-  console.log(' - 通过 useAppRoot() 同步获取公共实例能力 (onLoad 无需等待挂载):', appRoot);
-  console.log(' - 模板 ref 在 onLoad 阶段尚未 Mount (此时为 null):', appRootRef.value);
+  console.log('onFunctionLoad', '功能 Tab 加载了👋', appRoot);
 });
 
 onMounted(() => {
-  console.log('onMounted', '功能 Tab 挂载完成🎉');
-  console.log(' - 此时通过 appRootRef.value 访问 AppRoot 实例:', appRootRef.value);
+  console.log('onMounted', '功能 Tab 挂载完成🎉', appRootRef.value);
 });
 
 onFunctionShow(() => {
@@ -85,15 +102,6 @@ onFunctionHide(() => {
 
 // =========================================================================
 // 【可选删除】以下数据与方法仅供脚手架扩展功能演示使用。
-// 接入真实业务时可整段删除，并同步清理对应 sub 分包与 pages.json 路由：
-// - zpaging:      /src/sub/zpagingFunctionDemo/
-// - nestedScroll: /src/sub/nestedScrollFunctionDemo/
-// - signature:    /src/sub/signatureFunctionDemo/
-// - qrcode:       /src/sub/qrcodeFunctionDemo/
-// - editor:       /src/sub/editorFunctionDemo/
-// - richText:     /src/sub/richTextFunctionDemo/
-// - chart:        /src/sub/chartFunctionDemo/
-// - webview:      /src/sub/webviewFunctionDemo/
 // =========================================================================
 type FunctionDemoItem = {
   id: string;
@@ -138,15 +146,12 @@ function navigateToDemo(url: string): void {
   router.push(url);
 }
 
-// 复制一键清除 Demo 命令
 function copyCleanDemoCommand(): void {
   uni.setClipboardData({
     data: 'pnpm clean:demo',
-    success: () => {
-      uni.showToast({
-        title: '已复制清除命令',
-        icon: 'success'
-      });
+    showToast: false,
+    success: (): void => {
+      toast.success('已复制清除命令');
     }
   });
 }
@@ -154,92 +159,78 @@ function copyCleanDemoCommand(): void {
 </script>
 
 <template root="appRootRef">
-  <view class="flex-col p-[16px]">
+  <view class="flex flex-col p-[16px] pb-safe">
     <!-- 顶部开发指引提示（正式业务可直接移除） -->
-    <view class="rounded-[12px] p-[12px] mb-[16px] bg-[#eff6ff] border-[1px] border-solid border-[#bfdbfe] flex flex-row items-start">
-      <text class="text-[14px] mr-[6px]">💡</text>
+    <view class="rounded-[12px] p-[14px] mb-[16px] border-[1px] border-solid flex flex-row items-start" :style="guideBannerStyle">
+      <text class="text-[14px] mr-[8px]">💡</text>
       <view class="flex-1 flex flex-col">
-        <text class="text-[13px] font-bold text-[#1d4ed8] mb-[2px]">开发指引（可删除）：</text>
-        <text class="text-[12px] leading-[18px] text-[#2563eb]">
-          本页面所有卡片均为 unibestX 扩展功能演示 Demo。开发正式业务时，可直接删除本列表与对应的 /src/sub/*FunctionDemo 分包目录。
+        <text class="text-[13px] font-semibold mb-[4px]" :style="{ color: guideTextColor }">
+          开发指引（可删除）：
         </text>
-        <text class="text-[12px] leading-[18px] mt-[2px] text-[#2563eb]">
-          也可执行下方命令一键清除全部 Demo 内容（含演示页面目录、分包路由与各 Tab 页的卡片列表），加 --dry-run 可先预览删除范围。
+        <text class="text-[12px] leading-[18px]" :style="{ color: guideTextColor }">
+          本页面所有卡片均为 uni-app-vapor 扩展功能演示 Demo。开发正式业务时，可直接删除本列表与对应的 /src/sub/*FunctionDemo 分包目录。
         </text>
-        <!-- 一键清除 Demo 命令（点击复制，样式对齐首页 CLI 命令块） -->
+        <text class="text-[12px] leading-[18px] mt-[4px]" :style="{ color: guideTextColor }">
+          也可执行下方命令一键清除全部 Demo 内容（加 --dry-run 可先预览删除范围）。
+        </text>
         <view
-          class="mt-[8px] px-[10px] py-[8px] rounded-[6px] bg-[#0f172a] flex flex-row items-center justify-between active:opacity-90"
+          class="mt-[10px] px-[12px] py-[8px] rounded-[8px] border-[1px] border-solid border-[#334155] bg-[#0f172a] flex flex-row items-center justify-between active:opacity-85"
           @click="copyCleanDemoCommand"
         >
           <text class="text-[11px] text-[#38bdf8] flex-1" style="font-family: monospace;">
             pnpm clean:demo
           </text>
-          <text class="text-[10px] text-[#94a3b8] ml-[8px]">
+          <text class="text-[11px] text-[#cbd5e1] ml-[8px]">
             点击复制
           </text>
         </view>
       </view>
     </view>
 
-    <!-- 功能能力演示列表（Card + 一行描述 + sub路径展示 + 原生按钮跳转） -->
+    <!-- 功能能力演示列表 -->
     <view
       v-for="item in demoList"
       :key="item.id"
-      class="rounded-[16px] p-[20px] mb-[16px] border-[1px] border-solid border-[#edf2f7] bg-[#ffffff]"
+      class="rounded-[12px] p-[16px] mb-[16px] border-[1px] border-solid flex flex-col"
+      :style="cardStyle"
     >
-      <!-- 标题区域 -->
-      <view class="flex flex-row items-center justify-between mb-[12px]">
-        <view class="flex flex-row items-center flex-1">
-          <view
-            class="w-[4px] h-[16px] rounded-[2px] mr-[8px] bg-[#3b82f6]"
-          />
-          <text class="text-[16px] font-bold text-[#2d3748]">
+      <view class="flex flex-row items-center justify-between mb-[10px]">
+        <view class="flex flex-row items-center flex-1 mr-[8px]">
+          <view class="w-[3px] h-[16px] rounded-[2px] mr-[8px]" style="background-color: var(--theme-color);" />
+          <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
             {{ item.title }}
-          </text>
+          </AppText>
         </view>
-        <!-- 可删除标识 -->
-        <view class="px-[6px] py-[2px] rounded-[4px] bg-[#fef2f2] border-[1px] border-solid border-[#fee2e2]">
-          <text class="text-[11px] font-medium text-[#ef4444]">
-            可删除 Demo
-          </text>
-        </view>
+        <wd-tag type="danger" variant="light" size="small">
+          可删除 Demo
+        </wd-tag>
       </view>
 
-      <!-- 一行功能描述 -->
-      <view class="flex-col mb-[12px]">
-        <text
-          class="text-[13px] leading-[18px] text-[#64748b]"
-        >
+      <view class="mb-[12px]">
+        <AppText variant="body" :size="13" color="var(--ui-text-secondary)">
           {{ item.desc }}
-        </text>
+        </AppText>
       </view>
 
-      <!-- 对应 sub 路径及删除指引 -->
-      <view class="p-[10px] rounded-[8px] bg-[#f8fafc] border-[1px] border-solid border-[#e2e8f0] mb-[16px]">
-        <view class="flex flex-row items-center mb-[4px]">
-          <text class="text-[11px] font-bold text-[#475569] mr-[6px]">
+      <view class="p-[12px] rounded-[8px] border-[1px] border-solid mb-[14px] flex flex-col" :style="subtleStyle">
+        <view class="flex flex-row items-center flex-wrap mb-[4px]">
+          <text class="text-[11px] font-semibold mr-[6px]" style="color: var(--ui-text-secondary);">
             对应 sub 路径:
           </text>
-          <text class="text-[11px] text-[#2563eb]" style="font-family: monospace;">
+          <text class="text-[11px]" style="color: var(--theme-color); font-family: monospace;">
             {{ item.path }}
           </text>
         </view>
-        <text class="text-[11px] leading-[16px] text-[#94a3b8]">
+        <text class="text-[11px] leading-[17px]" style="color: var(--ui-text-muted);">
           提示：正式业务开发时，可删除此卡片及对应的 sub 演示目录与 pages.json 路由。
         </text>
       </view>
 
-      <!-- 跳转按钮 -->
-      <view
-        class="w-full h-[42px] flex flex-row items-center justify-center rounded-[8px] bg-[#3b82f6] active:opacity-90"
-        @click="navigateToDemo(item.path)"
-      >
-        <text class="text-[#ffffff] text-[14px] font-bold">
-          {{ item.btnText }}
-        </text>
-      </view>
+      <wd-button type="primary" variant="base" size="medium" @click="navigateToDemo(item.path)">
+        {{ item.btnText }}
+      </wd-button>
     </view>
   </view>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss"></style>

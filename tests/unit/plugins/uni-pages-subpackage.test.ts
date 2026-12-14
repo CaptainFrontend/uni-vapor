@@ -8,7 +8,7 @@ import { buildPages, commitPages, mergePagesJson } from '@/plugins/vite-plugin-u
 const tempRoots: string[] = [];
 
 function createProjectRoot(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unibestx-pages-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uni-app-vapor-pages-'));
   tempRoots.push(root);
   return root;
 }

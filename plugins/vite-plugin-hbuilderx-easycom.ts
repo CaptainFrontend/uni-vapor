@@ -38,7 +38,7 @@ function loadHBuilderXUniCliShared(): HBuilderXUniCliShared | undefined {
 
 export default function hbuilderxEasycomPlugin(): Plugin {
   return {
-    name: 'unibestx:hbuilderx-easycom',
+    name: 'uni-app-vapor:hbuilderx-easycom',
     enforce: 'pre',
     configResolved() {
       if (!process.env.UNI_PLATFORM?.startsWith('mp-')) {

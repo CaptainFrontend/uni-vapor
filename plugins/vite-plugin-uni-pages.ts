@@ -1623,7 +1623,7 @@ function writePagesJson(
 
   const projectRoot = path.dirname(path.resolve(outputPath));
   const currentPlatform = (currentPlatformStr || process.env.UNI_PLATFORM || 'h5').toUpperCase();
-  // unibestX 作为 uni-app X 项目，APP（Android/iOS/Harmony）是核心编译底座。
+  // uni-app-vapor 作为 uni-app X 项目，APP（Android/iOS/Harmony）是核心编译底座。
   // 必须将 APP 纳入基线覆盖集，确保无论当前单端跑的是 H5 还是小程序，生成的 pages.json 始终保证 App-Android/iOS 有页可用，杜绝原生拦截报错
   const extraPlatforms = ['APP'];
   const mergedContent = mergePagesJson(existing, output, currentPlatform, sandboxActive, extraPlatforms, projectRoot, strictMainPages);

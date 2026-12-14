@@ -81,7 +81,7 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-console.log('🚀 [unibestX] 开始准备部署 H5 演示站到 GitHub Pages...');
+console.log('🚀 [uni-app-vapor] 开始准备部署 H5 演示站到 GitHub Pages...');
 
 // ---------- 1. 构建前置检查与执行 ----------
 if (!skipBuild) {
@@ -115,7 +115,7 @@ if (!fs.existsSync(distIndex)) {
 }
 
 // ---------- 2. 创建临时发布目录并拉取现有 docs ----------
-const tempDeployDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unibestx-deploy-h5-'));
+const tempDeployDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uni-app-vapor-deploy-h5-'));
 const tempIndexFile = path.join(tempDeployDir, '.temp-git-index');
 
 function cleanup() {
@@ -257,7 +257,7 @@ try {
       throw new Error(`git push 失败，退出码: ${pushRes.status}`);
     }
 
-    let pagesUrl = 'https://aimageheir.github.io/uniBestX/';
+    let pagesUrl = '';
     try {
       const getUrlRes = spawnSync('git', ['remote', 'get-url', remoteName], { cwd: root, encoding: 'utf8' });
       const rawUrl = (getUrlRes.stdout || '').trim();

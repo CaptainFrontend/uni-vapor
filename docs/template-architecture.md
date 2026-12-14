@@ -1,4 +1,4 @@
-# uniBestX Vapor + TypeScript 模板架构说明（Template Architecture）
+# uni-app-vapor Vapor + TypeScript 模板架构说明（Template Architecture）
 
 > 模板版本：基于 `main` (`d34d1710fa86ac8139f71d4ebd6e6a9e8ace38a6`) 重构，分支 `refactor/vapor-ts-template`  
 > 技术基线：uni-app X · Vue 3 · Vapor Only · TypeScript 优先  
@@ -12,14 +12,14 @@
    - 已彻底移除 `src/store/vdom/`、`x-pinia-s` 及 `!VUE3-VAPOR` 条件编译分支，所有平台统一运行在官方 Pinia + Vapor 模式。
 2. **TypeScript 优先，UTS 边界清晰**：
    - 业务层（API、Models、Types、Services、Stores、Composables、Utils、路由、请求、UI 适配层）与 `.uvue` 页面/组件脚本（`<script setup lang="ts">`）统一使用 TypeScript，接受 `tsc --strict` 端到端类型校验。
-   - UTS 仅保留于 uni-app X 必需入口（[main.ts](file:///f:/project/hxxt-assessment/apps/uniBestX/main.ts)）、零依赖编译期平台常量（[platform.ts](file:///f:/project/hxxt-assessment/apps/uniBestX/src/config/env/platform.ts)）与 `uni_modules/` 原生插件边界。
+   - UTS 仅保留于 uni-app X 必需入口（[main.ts](file:///f:/project/hxxt-assessment/apps/uni-app-vapor/main.ts)）、零依赖编译期平台常量（[platform.ts](file:///f:/project/hxxt-assessment/apps/uni-app-vapor/src/config/env/platform.ts)）与 `uni_modules/` 原生插件边界。
 
 ---
 
 ## 2. 目录结构总览
 
 ```text
-apps/uniBestX/
+apps/uni-app-vapor/
 ├── App.uvue                   # 应用根组件（<script setup lang="ts">）
 ├── main.ts                   # uni-app X 应用入口（唯一根入口 .uts）
 ├── manifest.config.ts         # manifest.json 唯一真源

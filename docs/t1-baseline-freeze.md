@@ -1,7 +1,7 @@
 # T1 模板基线冻结与重构处置清单（Baseline Freeze & Disposition Plan）
 
-> 所属阶段：**T1：模板基线冻结**（本阶段不删除任何现有源码）  
-> 冻结时间：2026-12-01  
+> 所属阶段：**T1：模板基线冻结**（本阶段不删除任何现有源码）
+> 冻结时间：2026-12-01
 
 ---
 
@@ -83,4 +83,4 @@
 | `src/api`、`src/http`、`src/router`、`src/i18n`、`src/theme`、`src/utils`、`src/config`（除 `platform.ts`）、`src/hooks`（除原生边界） | 从 `.uts` 迁移为严格 TypeScript (`.ts`)，禁止 `any` 逃逸 | **T2 / T3** |
 | `scripts/api-generate.mjs` & `scripts/openapi-uts-transform.mjs` | 改造 API 代码生成器，直接输出 `.ts` 接口与类型 | **T3** |
 | `src/theme/` & UI 适配层预留 | 预留 Wot UI X（`31015`）适配目录、主题 Token 映射与接入规范（不安装其他 UI 库） | **T4** |
-| `.agents/rules/` & `.agents/skills/unibestX-skill/` | 将 Agent 规范从「UTS 名义强类型 + 双模式」重写为「Vapor Only + TypeScript 优先」规范 | **T3 / T6** |
+| `.agents/rules/` & `.agents/skills/uni-app-vapor-skill/` | 将 Agent 规范从「UTS 名义强类型 + 双模式」重写为「Vapor Only + TypeScript 优先」规范 | **T3 / T6** |

@@ -1,4 +1,4 @@
-# 重构迁移指南（Migration Guide: 原始 uniBestX → Vapor Only + TS）
+# 重构迁移指南（Migration Guide: 原始 uni-app-vapor → Vapor Only + TS）
 
 > 记录本次模板从原始 `main` (`d34d1710fa86ac8139f71d4ebd6e6a9e8ace38a6`) 重构至 `refactor/vapor-ts-template` 的核心变更与后续业务迁移建议。
 

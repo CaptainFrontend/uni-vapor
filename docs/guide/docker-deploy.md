@@ -1,6 +1,6 @@
 # H5 端 Docker 部署手册
 
-unibestX H5 采用业界标准的**「宿主机构建 + Nginx:alpine 轻量容器运行」**交付方案。
+uni-app-vapor H5 采用业界标准的**「宿主机构建 + Nginx:alpine 轻量容器运行」**交付方案。
 
 - ⚡️ **秒级打包**：Docker 镜像构建仅需约 1~2 秒。
 - 📦 **极致轻量**：基于 `nginx:alpine`，最终镜像体积仅约 **25MB**。
@@ -105,8 +105,8 @@ pnpm docker:down
    ```bash
    pnpm build:prod
    # 构建上下文是仓库根目录，注意显式指定 Dockerfile 路径
-   docker build -f docker/Dockerfile -t your-registry.com/unibestx-h5:v1.0.0 .
-   docker push your-registry.com/unibestx-h5:v1.0.0
+   docker build -f docker/Dockerfile -t your-registry.com/uni-app-vapor-h5:v1.0.0 .
+   docker push your-registry.com/uni-app-vapor-h5:v1.0.0
    ```
 
 2. 目标服务器只需准备 `docker/docker-compose.yml` 与 `deploy/.env.prod`（保持这一层目录结构，编排文件里的 `../deploy/` 相对路径才能解析），直接拉取镜像即可：

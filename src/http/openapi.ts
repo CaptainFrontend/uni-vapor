@@ -2,7 +2,7 @@
  * openapi-ts-request 业务网络驱动适配器
  *
  * 抹平 openapi-ts-request 自动生成代码的调用风格 (url, options)
- * 与 unibestX 业务实例 (http / secondaryHttp) 的连接。
+ * 与 uni-app-vapor 业务实例 (http / secondaryHttp) 的连接。
  */
 
 import { http } from '@/src/http/instances/default.ts';

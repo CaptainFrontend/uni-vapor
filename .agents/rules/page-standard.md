@@ -35,6 +35,6 @@ globs: src/**/*.uts,src/**/*.ts,src/**/*.vue,src/**/*.uvue
 
 ---
 
-> 📖 **写页面内容 / 组件前先读分册 4**：`definePage` 全字段、「上固定 + 下滚动」完整骨架、TabBar 页薄壳、加载 / 空 / 错误三态、组件写法（props / emits / expose / 方法 JSDoc）→ `.agents/skills/unibestX-skill/references/4-page-component.md`。
+> 📖 **写页面内容 / 组件前先读分册 4**：`definePage` 全字段、「上固定 + 下滚动」完整骨架、TabBar 页薄壳、加载 / 空 / 错误三态、组件写法（props / emits / expose / 方法 JSDoc）→ `.agents/skills/uni-app-vapor-skill/references/4-page-component.md`。
 >
-> 📖 **生成 / 改造页面结构时先读分册 5**：目录怎么摆、组件拆几层、接口由根视图还是模块调用、数据归谁 → `.agents/skills/unibestX-skill/references/5-page-structure.md`。其中 TabBar 页的 `views/` 章节已被本项目当前实现取代，以本文件与 `src/tabbar/README.md` 为准。
+> 📖 **生成 / 改造页面结构时先读分册 5**：目录怎么摆、组件拆几层、接口由根视图还是模块调用、数据归谁 → `.agents/skills/uni-app-vapor-skill/references/5-page-structure.md`。其中 TabBar 页的 `views/` 章节已被本项目当前实现取代，以本文件与 `src/tabbar/README.md` 为准。

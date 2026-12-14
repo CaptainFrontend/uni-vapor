@@ -6,7 +6,7 @@ globs: src/**/*.uts,src/**/*.ts,src/**/*.vue,src/**/*.uvue
 
 # api-standard（Glob：`src/**/*.{uts,ts,vue,uvue}`）
 
-> 只写「合不合规」的判定标准。`http` 的完整参数、分页模板、模拟数据造数细则 → **unibestX-skill 分册 6**。
+> 只写「合不合规」的判定标准。`http` 的完整参数、分页模板、模拟数据造数细则 → **uni-app-vapor-skill 分册 6**。
 
 ## MUST
 
@@ -32,4 +32,4 @@ globs: src/**/*.uts,src/**/*.ts,src/**/*.vue,src/**/*.uvue
 
 ---
 
-> 📖 需要 `http.get/post/upload` 参数表、`useQuery` / `useMutation` 用法、完整「模拟→真实」双实现、流式接口写法 → 加载 **unibestX-skill 分册 6**（`.agents/skills/unibestX-skill/references/6-api-spec.md`）。
+> 📖 需要 `http.get/post/upload` 参数表、`useQuery` / `useMutation` 用法、完整「模拟→真实」双实现、流式接口写法 → 加载 **uni-app-vapor-skill 分册 6**（`.agents/skills/uni-app-vapor-skill/references/6-api-spec.md`）。

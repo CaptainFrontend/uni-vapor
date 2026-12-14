@@ -1,0 +1,57 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import type { TagType } from '@/uni_modules/wot-ui-x/index.ts';
+
+type IndexSectionCardProps = {
+  title: string;
+  badge?: string;
+  badgeType?: TagType;
+  meta?: string;
+};
+
+const props = withDefaults(defineProps<IndexSectionCardProps>(), {
+  badge: '',
+  badgeType: 'primary',
+  meta: ''
+});
+
+const hasBadge = computed((): boolean => props.badge != '');
+const hasMeta = computed((): boolean => props.meta != '');
+
+const cardStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-card)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+</script>
+
+<template>
+  <view class="mt-[16px] mx-[16px] flex flex-col">
+    <view class="flex flex-row items-center justify-between mb-[8px]">
+      <view class="flex flex-row items-center flex-1 mr-[8px]">
+        <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
+          {{ props.title }}
+        </AppText>
+        <view v-if="hasBadge" class="ml-[8px]">
+          <wd-tag :type="props.badgeType" variant="light" size="small">
+            {{ props.badge }}
+          </wd-tag>
+        </view>
+      </view>
+      <AppText v-if="hasMeta" variant="caption" :size="11" color="var(--ui-text-muted)">
+        {{ props.meta }}
+      </AppText>
+    </view>
+
+    <view
+      class="p-[16px] rounded-[12px] border-[1px] border-solid flex flex-col"
+      :style="cardStyle"
+    >
+      <slot />
+    </view>
+  </view>
+</template>
+
+<style scoped lang="scss"></style>

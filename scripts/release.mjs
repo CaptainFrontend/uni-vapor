@@ -32,7 +32,7 @@ const bumppArgs = args.filter(arg => arg !== '--skip-check' && arg !== '--no-che
 const divider = '━'.repeat(60);
 
 console.log(`\n${divider}`);
-console.log('🚀 unibestX 工业级自动化发版与 CHANGELOG 生成流程');
+console.log('🚀 uni-app-vapor 工业级自动化发版与 CHANGELOG 生成流程');
 console.log(divider);
 
 // 1. 读取当前 package.json 版本
@@ -113,5 +113,5 @@ console.log('   2. CHANGELOG.md 变更日志已自动生成并追加');
 console.log('   3. Release 提交与 Git Tag 已创建并完成');
 console.log('\n🌐 持续集成与发布状态追踪：');
 console.log('   - 标签推送后，GitHub Actions 将全自动归档源码并发布 Release');
-console.log('   - 查看 Release 进度: https://github.com/aimageheir/uniBestX/actions/workflows/release.yml');
+console.log('   - 请前往代码托管平台仓库的 Actions / Workflows 页面查看 Release 进度');
 console.log(`${divider}\n`);

@@ -50,7 +50,7 @@ function stopRotate(): void {
   }
 }
 
-// 单值化条件计算属性（严格遵循 unibestX 鸿蒙/小程序单值约束）
+// 单值化条件计算属性（严格遵循 uni-app-vapor 鸿蒙/小程序单值约束）
 const isMaskVisible = computed((): boolean => toastState.visible && toastState.mask);
 const isSuccess = computed((): boolean => toastState.type == 'success');
 const isError = computed((): boolean => toastState.type == 'error');

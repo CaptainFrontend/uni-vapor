@@ -2,8 +2,8 @@
 # - context: ..            -> 构建上下文 = 仓库根目录（Dockerfile 里的 COPY 路径也相对根目录）
 # - dockerfile: docker/Dockerfile -> 相对构建上下文
 # - env_file: ../deploy/*  -> 相对本文件所在目录
-# name 显式固定，避免因编排文件搬家导致 compose 项目名从 unibestx 变成 docker
-name: unibestx
+# name 显式固定，避免因编排文件搬家导致 compose 项目名从 uni-app-vapor 变成 docker
+name: uni-app-vapor
 
 services:
   # 测试环境服务
@@ -11,8 +11,8 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: unibestx-h5:test
-    container_name: unibestx-h5-test
+    image: uni-app-vapor-h5:test
+    container_name: uni-app-vapor-h5-test
     restart: always
     env_file:
       - ../deploy/.env.test
@@ -24,8 +24,8 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: unibestx-h5:prod
-    container_name: unibestx-h5-prod
+    image: uni-app-vapor-h5:prod
+    container_name: uni-app-vapor-h5-prod
     restart: always
     env_file:
       - ../deploy/.env.prod

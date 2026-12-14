@@ -3,7 +3,7 @@
  *
  * 约定：
  * - 指定 UI 插件：Wot UI X（https://ext.dcloud.net.cn/plugin?id=31015），版本 2.5.0
- * - 安装方式：uni_modules（apps/uniBestX/uni_modules/wot-ui-x），禁止同时使用 npm 安装。
+ * - 安装方式：uni_modules（apps/uni-app-vapor/uni_modules/wot-ui-x），禁止同时使用 npm 安装。
  * - 组件标签：通过 pages.config.json easycom.autoscan 自动识别 `wd-*` 组件，无需额外 easycom.custom。
  * - 公开 API 入口：`@/uni_modules/wot-ui-x/index.ts`（Locale、defineTheme、ConfigProviderThemeVars 等）。
  */

@@ -2,22 +2,20 @@ import { defineConfig } from 'vitepress';
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'unibestX',
-  description: '最好的 uni-app X 开发框架',
-  base: '/uniBestX/docs/',
+  title: 'uni-app-vapor',
+  description: '基于 uni-app X (Vapor Only) 的跨端开发工程模板',
+  base: '/',
   head: [
     ['link', { rel: 'icon', href: 'https://uniappx.oss-cn-beijing.aliyuncs.com/logo.png' }]
   ],
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: 'https://uniappx.oss-cn-beijing.aliyuncs.com/logo.png',
-    siteTitle: 'unibestX',
+    siteTitle: 'uni-app-vapor',
 
     nav: [
       { text: '首页', link: '/' },
-      { text: '文档', link: '/guide/introduction' },
-      { text: '在线演示', link: 'https://aimageheir.github.io/uniBestX/' },
-      { text: 'GitHub', link: 'https://github.com/aimageheir/uniBestX' }
+      { text: '文档', link: '/guide/introduction' }
     ],
 
     sidebar: [
@@ -58,13 +56,8 @@ export default defineConfig({
       next: '下一篇'
     },
 
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/aimageheir/uniBestX' }
-    ],
-
     footer: {
-      message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2026 HTwoO'
+      message: 'Released under the MIT License.'
     }
   }
 });

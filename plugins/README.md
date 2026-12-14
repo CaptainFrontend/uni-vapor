@@ -1,6 +1,6 @@
-# unibestX Vite 插件集 (plugins/)
+# uni-app-vapor Vite 插件集 (plugins/)
 
-本目录收拢了 unibestX 专属的 Vite 构建、编译与开发期辅助插件。所有插件均针对 `uni-app X` + `UTS` 跨端原生编译管线专门设计，提供了从路由自动化、页面容器装配到开发体验优化的全套底层支撑。
+本目录收拢了 uni-app-vapor 专属的 Vite 构建、编译与开发期辅助插件。所有插件均针对 `uni-app X` + `UTS` 跨端原生编译管线专门设计，提供了从路由自动化、页面容器装配到开发体验优化的全套底层支撑。
 
 ---
 
@@ -67,7 +67,7 @@ graph TD
 - **为什么核心主控离开卫星依然完好？**
   核心主控在执行前会自检阶段是否完整，若某阶段未注册，仅打印一条警告提示对应功能未生效，核心依然能完成全量页面扫描并输出标准 `pages.json`。
 - **模式 4 为什么需要跨进程元数据快照？**
-  非宿主 Tab 页会从 `pages.json` 移除，但多端 dev 进程可能同时监听同一份生成物。完整 `definePage` 变体会写入 `unpackage/cache/unibestx-pages-meta.json`，任一进程重新生成 `TabViews.uvue` 时都能恢复正确的平台标题与导航配置，不会被其他端的旧状态覆盖。
+  非宿主 Tab 页会从 `pages.json` 移除，但多端 dev 进程可能同时监听同一份生成物。完整 `definePage` 变体会写入 `unpackage/cache/uni-app-vapor-pages-meta.json`，任一进程重新生成 `TabViews.uvue` 时都能恢复正确的平台标题与导航配置，不会被其他端的旧状态覆盖。
 
 ---
 

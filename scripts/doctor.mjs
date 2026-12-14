@@ -106,7 +106,9 @@ const DEPCHECK_IGNORE_DEV = new Set([
   'vconsole', // vite-plugin-vconsole peerDependency
   'vue-tsc', // typecheck 隐式使用
   'bumpp', // release 发版工具
-  'conventional-changelog-cli' // changelog 生成工具
+  'conventional-changelog-cli', // changelog 生成工具
+  '@uni-helper/uni-manifest-types', // manifest.config.ts 类型声明预留
+  '@vue/test-utils' // Vue 组件单元测试预留工具
 ]);
 
 async function checkDependencies() {
@@ -349,7 +351,7 @@ async function main() {
 
   console.log('');
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║          🏥 unibestX 项目健康度自检报告          ║');
+  console.log('║          🏥 uni-app-vapor 项目健康度自检报告          ║');
   console.log('╚══════════════════════════════════════════════════╝');
 
   if (isQuick) {

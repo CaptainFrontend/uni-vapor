@@ -1,7 +1,7 @@
 {
   "message": {
     "hello": "The world says {msg}!",
-    "welcome": "Welcome to use unibestX!",
+    "welcome": "Welcome to use uni-app-vapor!",
     "switch_success": "Switched to English"
   },
   "tabbar": {

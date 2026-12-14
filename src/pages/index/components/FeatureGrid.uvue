@@ -1,265 +1,127 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useThemeStore } from '@/src/store/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import type { SemanticTone } from '@/src/pages/index/components/types.ts';
+
 type FeatureItem = {
   id: string;
   title: string;
   desc: string;
   configPath: string;
-  bgColor: string;
-  borderColor: string;
-  textColor: string;
+  tone: SemanticTone;
 };
 
+type ToneStyle = {
+  bg: string;
+  border: string;
+  text: string;
+};
+
+const themeStore = useThemeStore();
+const isDark = computed((): boolean => themeStore.state.isDark);
+
 const featureList: Array<FeatureItem> = [
-  {
-    id: 'vapor',
-    title: '⚡ Vapor 蒸汽渲染',
-    desc: '无虚拟 DOM 原生高性能',
-    configPath: 'vite.config.ts / 双模式',
-    bgColor: '#3b82f60f',
-    borderColor: '#3b82f626',
-    textColor: '#2563eb'
-  },
-  {
-    id: 'tailwind',
-    title: '🖌️ Tailwind CSS',
-    desc: '原子化样式・全端自适应',
-    configPath: 'tailwind.config.ts',
-    bgColor: '#0d94880f',
-    borderColor: '#0d948826',
-    textColor: '#0d9488'
-  },
-  {
-    id: 'html-to-uni',
-    title: '🏷️ HTML 标签转原生',
-    desc: 'div/b/i/img 编译期转译・零心智成本',
-    configPath: 'plugins/vite-plugin-html-to-uni.ts',
-    bgColor: '#f43f5e0f',
-    borderColor: '#f43f5e26',
-    textColor: '#e11d48'
-  },
-  {
-    id: 'pages',
-    title: '📑 页面与自动分包',
-    desc: 'pages 主包・sub 目录自动分包',
-    configPath: 'pages.json',
-    bgColor: '#f973160f',
-    borderColor: '#f9731626',
-    textColor: '#ea580c'
-  },
-  {
-    id: 'store',
-    title: '📦 全局状态管理',
-    desc: 'Pinia・Vapor Only 持久化',
-    configPath: 'src/store/index.ts',
-    bgColor: '#8b5cf60f',
-    borderColor: '#8b5cf626',
-    textColor: '#7c3aed'
-  },
-  {
-    id: 'tabbar',
-    title: '🚀 多策略 TabBar',
-    desc: '5 种策略・单页保活零白屏',
-    configPath: 'src/tabbar/config.ts',
-    bgColor: '#10b9810f',
-    borderColor: '#10b98126',
-    textColor: '#059669'
-  },
-  {
-    id: 'env',
-    title: '🌐 多环境变量体系',
-    desc: '四文件分层・Mock 代理与接口域名',
-    configPath: '.env / src/config/env',
-    bgColor: '#0284c70f',
-    borderColor: '#0284c726',
-    textColor: '#0284c7'
-  },
-  {
-    id: 'platform',
-    title: '🧭 平台判断与环境常量',
-    desc: '编译期常量・对齐 uni-env',
-    configPath: 'src/config/env',
-    bgColor: '#65a30d0f',
-    borderColor: '#65a30d26',
-    textColor: '#4d7c0f'
-  },
-  {
-    id: 'router',
-    title: '📄 路由与拦截守卫',
-    desc: 'route-bestX 路由引擎・导航守卫',
-    configPath: 'uni_modules/route-bestX',
-    bgColor: '#f59e0b0f',
-    borderColor: '#f59e0b26',
-    textColor: '#d97706'
-  },
-  {
-    id: 'permission',
-    title: '🔐 页面与按钮权限',
-    desc: '用户信息直出・入口与按钮按权限显示',
-    configPath: 'src/sub/permissionDemo',
-    bgColor: '#e11d480f',
-    borderColor: '#e11d4826',
-    textColor: '#be123c'
-  },
-  {
-    id: 'route-hooks',
-    title: '🧩 组合式路由 Hooks',
-    desc: 'useRoute / useRouter 双 Hook',
-    configPath: 'uni_modules/route-bestX',
-    bgColor: '#c026d30f',
-    borderColor: '#c026d326',
-    textColor: '#a21caf'
-  },
-  {
-    id: 'http',
-    title: '📡 网络请求与拦截',
-    desc: 'request-bestX・Token・401 处理',
-    configPath: 'uni_modules/request-bestX',
-    bgColor: '#06b6d40f',
-    borderColor: '#06b6d426',
-    textColor: '#0891b2'
-  },
-  {
-    id: 'request-hooks',
-    title: '🪝 request-bestX Hooks',
-    desc: '对标 TanStack Query・异步状态管理三件套',
-    configPath: 'request-bestX/hooks',
-    bgColor: '#0ea5e90f',
-    borderColor: '#0ea5e926',
-    textColor: '#0284c7'
-  },
-  {
-    id: 'mock',
-    title: '🧪 本地 Mock 联调',
-    desc: 'vite-plugin-mock・无后端离线开发',
-    configPath: 'mock/ · pnpm dev:mock',
-    bgColor: '#84cc160f',
-    borderColor: '#84cc1626',
-    textColor: '#3f6212'
-  },
-  {
-    id: 'openapi',
-    title: '🧬 OpenAPI 接口生成',
-    desc: 'openapi-ts-request・强类型客户端',
-    configPath: 'pnpm api:gen',
-    bgColor: '#065f460f',
-    borderColor: '#065f4626',
-    textColor: '#059669'
-  },
-  {
-    id: 'theme',
-    title: '🎨 主题与暗黑模式',
-    desc: '主色调换肤・跟随系统外观',
-    configPath: 'src/theme/index.ts',
-    bgColor: '#a855f70f',
-    borderColor: '#a855f726',
-    textColor: '#9333ea'
-  },
-  {
-    id: 'i18n',
-    title: '🌍 i18n 国际化',
-    desc: '中英多语言・即时动态切换',
-    configPath: 'src/i18n/index.ts',
-    bgColor: '#e11d480f',
-    borderColor: '#e11d4826',
-    textColor: '#e11d48'
-  },
-  {
-    id: 'sandbox',
-    title: '🧪 沙盒独立调试',
-    desc: '单页秒级编译・极速开发',
-    configPath: 'pages.json 首项沙盒',
-    bgColor: '#6366f10f',
-    borderColor: '#6366f126',
-    textColor: '#4f46e5'
-  },
-  {
-    id: 'ecosystem',
-    title: '🛠️ 完善配套能力',
-    desc: '图表/分页/加密/UI组件',
-    configPath: 'uni_modules 开箱即用',
-    bgColor: '#14b8a60f',
-    borderColor: '#14b8a626',
-    textColor: '#0f766e'
-  },
-  {
-    id: 'engineering',
-    title: '🛡️ 完整工程化套件',
-    desc: 'Husky・ESLint・Prettier 门禁',
-    configPath: 'pnpm lint:all',
-    bgColor: '#be185d0f',
-    borderColor: '#be185d26',
-    textColor: '#be185d'
-  },
-  {
-    id: 'health',
-    title: '🩺 项目全方位体检',
-    desc: '7大门禁一键扫描・自动诊断',
-    configPath: 'pnpm health / health:quick',
-    bgColor: '#0284c70f',
-    borderColor: '#0284c726',
-    textColor: '#0369a1'
-  },
-  {
-    id: 'size-check',
-    title: '📊 包体积预算门禁',
-    desc: '主包 ≤2MB 限制・超标拦截',
-    configPath: 'pnpm size:check',
-    bgColor: '#f59e0b0f',
-    borderColor: '#f59e0b26',
-    textColor: '#d97706'
-  },
-  {
-    id: 'release',
-    title: '🚀 自动化发版工作流',
-    desc: 'Bumpp 版本自增・Changelog・Tag',
-    configPath: 'pnpm release',
-    bgColor: '#8b5cf60f',
-    borderColor: '#8b5cf626',
-    textColor: '#7c3aed'
-  },
-  {
-    id: 'docker',
-    title: '🐳 Docker 容器化部署',
-    desc: 'Nginx Alpine 镜像・Gzip/反代',
-    configPath: 'pnpm docker:build:prod',
-    bgColor: '#0ea5e90f',
-    borderColor: '#0ea5e926',
-    textColor: '#0284c7'
-  }
+  { id: 'vapor', title: '⚡ Vapor 蒸汽渲染', desc: '无虚拟 DOM 原生高性能', configPath: 'vite.config.ts / 双模式', tone: 'info' },
+  { id: 'tailwind', title: '🖌️ Tailwind CSS', desc: '原子化样式・全端自适应', configPath: 'tailwind.config.ts', tone: 'primary' },
+  { id: 'html-to-uni', title: '🏷️ HTML 标签转原生', desc: 'div/b/i/img 编译期转译・零心智成本', configPath: 'plugins/vite-plugin-html-to-uni.ts', tone: 'danger' },
+  { id: 'pages', title: '📑 页面与自动分包', desc: 'pages 主包・sub 目录自动分包', configPath: 'pages.json', tone: 'warning' },
+  { id: 'store', title: '📦 全局状态管理', desc: 'Pinia・Vapor Only 持久化', configPath: 'src/store/index.ts', tone: 'info' },
+  { id: 'tabbar', title: '🚀 多策略 TabBar', desc: '5 种策略・单页保活零白屏', configPath: 'src/tabbar/config.ts', tone: 'success' },
+  { id: 'env', title: '🌐 多环境变量体系', desc: '四文件分层・Mock 代理与接口域名', configPath: '.env / src/config/env', tone: 'info' },
+  { id: 'platform', title: '🧭 平台判断与环境常量', desc: '编译期常量・对齐 uni-env', configPath: 'src/config/env', tone: 'success' },
+  { id: 'router', title: '📄 路由与拦截守卫', desc: 'route-bestX 路由引擎・导航守卫', configPath: 'uni_modules/route-bestX', tone: 'warning' },
+  { id: 'permission', title: '🔐 页面与按钮权限', desc: '用户信息直出・入口与按钮按权限显示', configPath: 'src/sub/permissionDemo', tone: 'danger' },
+  { id: 'route-hooks', title: '🧩 组合式路由 Hooks', desc: 'useRoute / useRouter 双 Hook', configPath: 'uni_modules/route-bestX', tone: 'primary' },
+  { id: 'http', title: '📡 网络请求与拦截', desc: 'request-bestX・Token・401 处理', configPath: 'uni_modules/request-bestX', tone: 'info' },
+  { id: 'request-hooks', title: '🪝 request-bestX Hooks', desc: '对标 TanStack Query・异步状态管理三件套', configPath: 'request-bestX/hooks', tone: 'info' },
+  { id: 'mock', title: '🧪 本地 Mock 联调', desc: 'vite-plugin-mock・无后端离线开发', configPath: 'mock/ · pnpm dev:mock', tone: 'success' },
+  { id: 'openapi', title: '🧬 OpenAPI 接口生成', desc: 'openapi-ts-request・强类型客户端', configPath: 'pnpm api:gen', tone: 'primary' },
+  { id: 'theme', title: '🎨 主题与暗黑模式', desc: '主色调换肤・跟随系统外观', configPath: 'src/theme/index.ts', tone: 'primary' },
+  { id: 'i18n', title: '🌍 i18n 国际化', desc: '中英多语言・即时动态切换', configPath: 'src/i18n/index.ts', tone: 'danger' },
+  { id: 'sandbox', title: '🧪 沙盒独立调试', desc: '单页秒级编译・极速开发', configPath: 'pages.json 首项沙盒', tone: 'info' },
+  { id: 'ecosystem', title: '🛠️ 完善配套能力', desc: '图表/分页/加密/UI组件', configPath: 'uni_modules 开箱即用', tone: 'primary' },
+  { id: 'engineering', title: '🛡️ 完整工程化套件', desc: 'Husky・ESLint・Prettier 门禁', configPath: 'pnpm lint:all', tone: 'danger' },
+  { id: 'health', title: '🩺 项目全方位体检', desc: '7大门禁一键扫描・自动诊断', configPath: 'pnpm health / health:quick', tone: 'info' },
+  { id: 'size-check', title: '📊 包体积预算门禁', desc: '主包 ≤2MB 限制・超标拦截', configPath: 'pnpm size:check', tone: 'warning' },
+  { id: 'release', title: '🚀 自动化发版工作流', desc: 'Bumpp 版本自增・Changelog・Tag', configPath: 'pnpm release', tone: 'success' },
+  { id: 'docker', title: '🐳 Docker 容器化部署', desc: 'Nginx Alpine 镜像・Gzip/反代', configPath: 'pnpm docker:build:prod', tone: 'info' }
 ];
+
+function resolveToneStyle(tone: SemanticTone): ToneStyle {
+  if (tone == 'primary') {
+    return isDark.value
+      ? { bg: '#2ba8a224', border: '#2ba8a24d', text: '#5eead4' }
+      : { bg: '#37c2bc14', border: '#37c2bc33', text: '#0f766e' };
+  }
+  if (tone == 'success') {
+    return isDark.value
+      ? { bg: '#10b98124', border: '#10b9814d', text: '#6ee7b7' }
+      : { bg: '#10b98114', border: '#10b98133', text: '#047857' };
+  }
+  if (tone == 'warning') {
+    return isDark.value
+      ? { bg: '#f59e0b24', border: '#f59e0b4d', text: '#fcd34d' }
+      : { bg: '#f59e0b14', border: '#f59e0b33', text: '#b45309' };
+  }
+  if (tone == 'danger') {
+    return isDark.value
+      ? { bg: '#ef444424', border: '#ef44444d', text: '#fca5a5' }
+      : { bg: '#ef444414', border: '#ef444433', text: '#b91c1c' };
+  }
+  return isDark.value
+    ? { bg: '#3b82f624', border: '#3b82f64d', text: '#93c5fd' }
+    : { bg: '#3b82f614', border: '#3b82f633', text: '#1d4ed8' };
+}
 </script>
 
 <template>
-  <div class="mt-[16px] mx-[16px]">
-    <div class="flex flex-row items-center justify-between mb-[10px]">
-      <span class="text-[14px] font-bold text-[#1e293b]">⚡ 核心特性</span>
-      <span class="text-[11px] text-[#94a3b8]">Vue3 + UTS + Vite</span>
-    </div>
+  <view class="mt-[16px] mx-[16px] flex flex-col">
+    <view class="flex flex-row items-center justify-between mb-[10px]">
+      <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
+        ⚡ 核心特性
+      </AppText>
+      <AppText variant="caption" :size="11" color="var(--ui-text-muted)">
+        Vue3 + TS + Vite
+      </AppText>
+    </view>
 
-    <div class="flex flex-row flex-wrap justify-between">
-      <div
-        v-for="item in featureList"
+    <view class="flex flex-row flex-wrap">
+      <view
+        v-for="(item, idx) in featureList"
         :key="item.id"
-        class="w-[48.5%] p-[12px] mb-[10px] rounded-[10px] border-[1px] border-solid flex flex-col justify-between"
-        :style="{ backgroundColor: item.bgColor, borderColor: item.borderColor }"
+        class="w-[50%] mb-[10px] flex flex-col"
+        :class="idx % 2 == 0 ? 'pr-[5px]' : 'pl-[5px]'"
+        style="box-sizing: border-box;"
       >
-        <div class="flex flex-col">
-          <span class="text-[13px] font-bold" :style="{ color: item.textColor }">
-            {{ item.title }}
-          </span>
-          <span class="text-[11px] mt-[4px] leading-[16px] text-[#64748b]">
-            {{ item.desc }}
-          </span>
-        </div>
-        <span
-          class="text-[10px] mt-[6px]"
-          :style="{ color: item.textColor, fontFamily: 'monospace' }"
+        <view
+          class="flex-1 p-[12px] rounded-[12px] border-[1px] border-solid flex flex-col justify-between"
+          :style="{
+            backgroundColor: resolveToneStyle(item.tone).bg,
+            borderColor: resolveToneStyle(item.tone).border
+          }"
         >
-          {{ item.configPath }}
-        </span>
-      </div>
-    </div>
-  </div>
+          <view class="flex flex-col">
+            <text
+              class="text-[13px] font-semibold"
+              :style="{ color: resolveToneStyle(item.tone).text }"
+            >
+              {{ item.title }}
+            </text>
+            <text class="text-[11px] mt-[4px] leading-[17px]" style="color: var(--ui-text-secondary);">
+              {{ item.desc }}
+            </text>
+          </view>
+          <text
+            class="text-[10px] mt-[8px]"
+            :style="{ color: resolveToneStyle(item.tone).text, fontFamily: 'monospace' }"
+          >
+            {{ item.configPath }}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss"></style>

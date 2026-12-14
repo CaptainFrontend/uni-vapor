@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppText from '@/src/components/AppText/AppText.uvue';
+import IndexSectionCard from '@/src/pages/index/components/IndexSectionCard.uvue';
+
 type SkillPillarItem = {
   id: string;
   icon: string;
@@ -35,65 +38,58 @@ const pillarList: Array<SkillPillarItem> = [
 </script>
 
 <template>
-  <div class="mt-[16px] mx-[16px]">
-    <div class="flex flex-row items-center justify-between mb-[10px]">
-      <div class="flex flex-row items-center">
-        <span class="text-[14px] font-bold text-[#1e293b]">🤖 内置 unibestX-skill</span>
-        <span class="text-[10px] font-medium px-[6px] py-[1px] ml-[6px] rounded-[4px] text-[#0284c7] bg-[#0284c714]">
-          AI 极速开发 · Token 节流
-        </span>
-      </div>
-      <span class="text-[11px] text-[#94a3b8]">跨 Agent 通用规范</span>
-    </div>
+  <IndexSectionCard title="🤖 内置 uni-app-vapor-skill" badge="AI 极速开发" badge-type="primary" meta="跨 Agent 通用规范">
+    <!-- 简介文案：平级 text 并列，严禁 text 嵌套 text -->
+    <view class="flex flex-row flex-wrap">
+      <text class="text-[13px] leading-[22px]" style="color: var(--ui-text-secondary);">专为大模型与 AI Agent 定制开发，核心宗旨是让 AI 在 uni-app X 项目中</text>
+      <text class="text-[13px] leading-[22px] font-semibold" style="color: var(--ui-text-primary);">写出能一次编译通过的原生代码</text>
+      <text class="text-[13px] leading-[22px]" style="color: var(--ui-text-secondary);">，并从架构层面</text>
+      <text class="text-[13px] leading-[22px] font-semibold" style="color: var(--theme-color);">最大化降低上下文 Token 消耗</text>
+      <text class="text-[13px] leading-[22px]" style="color: var(--ui-text-secondary);">，杜绝循环调试与盲猜试错。</text>
+    </view>
 
-    <div class="p-[14px] rounded-[12px] border-[1px] border-solid bg-[#f8fafc] border-[#e2e8f0]">
-      <!-- 简介文案：平级 span 并列，严禁 span 嵌套 span -->
-      <div class="flex flex-row flex-wrap">
-        <span class="text-[12px] leading-[22px] text-[#475569]">专为大模型与 AI Agent 定制开发，核心宗旨是让 AI 在 uni-app X 项目中</span>
-        <span class="text-[12px] leading-[22px] font-bold text-[#0f172a]">写出能一次编译通过的原生代码</span>
-        <span class="text-[12px] leading-[22px] text-[#475569]">，并从架构层面</span>
-        <span class="text-[12px] leading-[22px] font-bold text-[#0284c7]">最大化降低上下文 Token 消耗</span>
-        <span class="text-[12px] leading-[22px] text-[#475569]">，杜绝循环调试与盲猜试错。</span>
-      </div>
-
-      <!-- 兼容的主流 Agent 列表 -->
-      <div class="flex flex-row flex-wrap mt-[8px]">
-        <span
-          v-for="agent in agentList"
-          :key="agent"
-          class="text-[10px] font-medium px-[6px] py-[1px] mr-[6px] mb-[6px] rounded-[4px] text-[#4338ca] bg-[#6366f114]"
-        >
+    <!-- 兼容的主流 Agent 列表 -->
+    <view class="flex flex-row flex-wrap mt-[10px]">
+      <view v-for="agent in agentList" :key="agent" class="mr-[6px] mb-[6px]">
+        <wd-tag type="primary" variant="light" size="small">
           {{ agent }}
-        </span>
-      </div>
+        </wd-tag>
+      </view>
+    </view>
 
-      <!-- 三大核心支柱 -->
-      <div v-for="item in pillarList" :key="item.id" class="flex flex-row mt-[12px]">
-        <span class="text-[14px] mr-[8px]">{{ item.icon }}</span>
-        <div class="flex-1 flex flex-col">
-          <div class="flex flex-row items-center">
-            <span class="text-[12px] font-bold text-[#1e293b]">
-              {{ item.title }}
-            </span>
-            <span class="text-[9px] font-medium px-[5px] py-[1px] ml-[6px] rounded-[3px] text-[#059669] bg-[#10b98114]">
+    <!-- 三大核心支柱 -->
+    <view v-for="item in pillarList" :key="item.id" class="flex flex-row mt-[12px]">
+      <text class="text-[14px] mr-[8px]">{{ item.icon }}</text>
+      <view class="flex-1 flex flex-col">
+        <view class="flex flex-row items-center">
+          <AppText variant="label" :size="13" weight="600" color="var(--ui-text-primary)">
+            {{ item.title }}
+          </AppText>
+          <view class="ml-[6px]">
+            <wd-tag type="success" variant="light" size="small">
               {{ item.badge }}
-            </span>
-          </div>
-          <span class="text-[11px] leading-[17px] mt-[2px] text-[#64748b]">
-            {{ item.desc }}
-          </span>
-        </div>
-      </div>
+            </wd-tag>
+          </view>
+        </view>
+        <text class="text-[12px] leading-[18px] mt-[3px]" style="color: var(--ui-text-secondary);">
+          {{ item.desc }}
+        </text>
+      </view>
+    </view>
 
-      <!-- 配置文件提示 -->
-      <div class="mt-[12px] pt-[10px] border-t-[1px] border-solid border-[#e2e8f0] flex flex-row items-center justify-between">
-        <span class="text-[10px] text-[#94a3b8]">
-          .agents/skills/unibestX-skill/ · plopfile.js
-        </span>
-        <span class="text-[10px] text-[#64748b]">单物理源 · 多端软链同步</span>
-      </div>
-    </div>
-  </div>
+    <!-- 配置文件提示 -->
+    <view
+      class="mt-[12px] pt-[10px] border-t-[1px] border-solid flex flex-row items-center justify-between"
+      style="border-color: var(--ui-border-color);"
+    >
+      <text class="text-[11px]" style="color: var(--ui-text-muted); font-family: monospace;">
+        .agents/skills/uni-app-vapor-skill/ · plopfile.js
+      </text>
+      <text class="text-[11px]" style="color: var(--ui-text-secondary);">
+        单物理源 · 多端软链同步
+      </text>
+    </view>
+  </IndexSectionCard>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss"></style>

@@ -8,7 +8,7 @@
     "manifest.json": "jsonc"
   },
 
-  // 绑定官方 uni-app 与 unibestX 扩展的 JSON Schema，让 pages.config.json / pages.json 拥有完整代码提示与悬浮文档
+  // 绑定官方 uni-app 与 uni-app-vapor 扩展的 JSON Schema，让 pages.config.json / pages.json 拥有完整代码提示与悬浮文档
   "json.schemas": [
     {
       "fileMatch": [
@@ -253,7 +253,7 @@
     "uniapp",
     "uniappx",
     "unibest",
-    "unibestx",
+    "uni-app-vapor",
     "dcloud",
     "dcloudio",
     "hbuilder",
