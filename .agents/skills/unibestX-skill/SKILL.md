@@ -112,7 +112,7 @@ uni-app X 采用 UTS (uni type script) 语言与原生渲染引擎，跨端直�
 - **UTS 语法铁律**：`type` 不用 `interface`、空值用 `null` 不用 `undefined`、基础类型比较用 `==` / `!=`、条件必须显式布尔（见 A.2 第 1–4 条）。
 - **新增页面必须接入接口层**：同一次改动接入 `src/api/<module>/`，模块首次出现时建接口文件；类型被两个以上文件共用时才拆 `types.uts`，接口文件不设行数上限；页面目录下严禁数据集文件，页面与组件里严禁 `ref([...])` 硬编码假数据（分册 6）。
 - **Utils-First**：系统信息、环境变量、Toast、路由、通用算法先查 `@/src/utils/` 与 `uni_modules/` 六个生态库，不手写（分册 7）。
-- **跨端显式分流**：常规逻辑用 `@/src/config/env/platform.uts` 常量；端专属原生全局符号用条件编译宏物理隔离（分册 3.27）。
+- **跨端显式分流**：常规逻辑用 `@/src/config/env/platform.ts` 常量；端专属原生全局符号用条件编译宏物理隔离（分册 3.27）。
 - **不得擅自修改本 Skill**（见「注意事项 · 交互规范」）。
 
 ### 4. 红线自检
@@ -189,7 +189,7 @@ uni-app X 采用 UTS (uni type script) 语言与原生渲染引擎，跨端直�
 | 页面目录 | `src/pages/<page>/`（TabBar 单页）、`src/sub/<page>/`（非 TabBar 单页）、`src/sub/<module>/<page>/`（非 TabBar 多页面业务模块） | 页面结构与私有视图（分册 5） |
 | 接口层 | `src/api/<module>/<file>.uts`（类型 / 数据集默认内联，按需拆 `types.uts`） | 按业务模块聚合，后端就绪只换函数体（分册 6） |
 | 系统信息 | `src/utils/systemInfo/index.uts` | `availableHeight`、`statusBarHeight`、`navBarHeight`、`safeAreaBottom`（分册 7） |
-| 环境变量 | `src/config/env/env.uts`、`src/config/env/platform.uts` | `getApiBaseUrl()`、`isDev()`、`isH5` / `isApp` 等平台常量（分册 7） |
+| 环境变量 | `src/config/env/env.uts`、`src/config/env/platform.ts` | `getApiBaseUrl()`、`isDev()`、`isH5` / `isApp` 等平台常量（分册 7） |
 | 路由 | `uni_modules/route-bestX/index.uts`（`useRoute` / `useRouter` / 路径工具 / `routeState`）、`src/router/index.uts`（业务门面与 `router` 单例）、`src/router/guards/`（业务守卫） | `useRoute()` / `useRouter()`（分册 8） |
 | TabBar | `src/tabbar/index.uts`（hooks 门面）、`src/tabbar/config.uts`（唯一配置真源）、`src/tabbar/components/TabViews.uvue`（生成物） | `useTabbar*` hooks、模式与底部避让（分册 9） |
 | HTTP 网络层 | `src/http/index.uts`（`http` / `secondaryHttp`）、`src/api/<module>/<file>.uts`（接口函数）、`uni_modules/request-bestX/index.uts`（hooks / 类型） | 页面 → api → http，读写用 Query hooks（分册 10） |

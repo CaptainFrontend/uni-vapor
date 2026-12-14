@@ -113,7 +113,7 @@ function openGithub(): void {
       <span
         class="text-[12px] leading-[22px] text-[#475569]"
       >
-        unibestX 是一个集成了多种工具与技术的 uni-appX 开发模板，由 cq112233 开发，基于 uni-appX + Vue3 + UTS + weapp-tailwindcss + VSCode 构建，完美兼容 vapor / vdom 双模式，模板具有代码提示、自动格式化、统一配置、代码片段等功能，并内置了 ECharts 图表、主题配置、暗黑模式、加密方式配置等常用功能与基本组件，让你开发 uni-appX 拥有极致的体验。
+        unibestX 是一个基于 uni-app X + Vue 3 + TypeScript + Vapor Only + weapp-tailwindcss 构建的现代化跨端开发模板，集成 Wot UI X、Pinia 状态管理、自动路由、OpenAPI 接口生成与工程化质量门禁。
       </span>
 
       <!-- 环境版本要求 -->

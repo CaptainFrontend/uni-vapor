@@ -465,7 +465,7 @@ defineExpose({
       <TabbarPlaceholder :tab-index="placeholderTabIndex" />
     </scroll-view>
 
-    <!-- 2. 原生全端（Android VDOM / iOS / Web / 微信小程序）：原生高性能极速滚动，无任何 touch 事件干扰 -->
+    <!-- 2. 原生全端（App Vapor / Web / 微信小程序）：原生高性能极速滚动，无任何 touch 事件干扰 -->
     <scroll-view
       v-else
       :key="`native-${refresherKey}`"

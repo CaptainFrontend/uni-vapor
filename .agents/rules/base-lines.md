@@ -11,14 +11,14 @@ description: unibestX 最高底线 —— 任何代码都不能违反的框架�
 
 - **禁止浏览器 API**：`window`、`document`、`navigator`、`localStorage`、`history` 在 App 原生端不存在。样式用 `:style`，存储用 `uni.setStorageSync`，跳转用 `useRouter()`。
 - **跨端判断两级分层**：
-  - 常规业务分支 → 用 `@/src/config/env/platform.uts` 的 `isH5` / `isApp` / `isMpWeixin` 等常量走普通 `if`；
+  - 常规业务分支 → 用 `@/src/config/env/platform.ts` 的 `isH5` / `isApp` / `isMpWeixin` 等常量走普通 `if`；
   - 端专属未声明符号（`window`、`my`、`wx`、`plus`）→ 必须 `// #ifdef ...` 物理隔离，普通 `if` 拦不住原生编译期符号解析（`error18`）。
 - **条件编译标记永远不写斜杠前缀**，注释里也只写标记本身。
 
 ## 2. TypeScript 与 UTS 边界（Vapor Only）
 
-- **业务代码统一使用 TypeScript**：页面（`.uvue`）统一使用 `<script setup lang="ts">`，API / Models / Services / Stores / Composables / Utils / 路由 / 请求层统一使用 `.ts`。
-- **UTS 使用范围**：仅保留在 `main.uts`、编译期 `#ifdef` 平台常量（`platform.uts`）及 `uni_modules/` 原生插件边界。
+- **业务代码统一使用 TypeScript**：入口 `main.ts`、页面（`.uvue` `<script setup lang="ts">`）、以及 `src/` 下所有业务模块（含 `platform.ts`、API、Models、Services、Stores、Composables、Utils、路由、请求层）统一使用 TypeScript。
+- **UTS 使用范围**：仅保留在 `uni_modules/` 原生插件边界。
 - **禁止 `interface`**，对象结构一律 `type`；严禁使用 `any` 逃避类型设计。
 - **空值与严格比较**：业务 TS 代码遵循 `strict: true`，明确处理 `null` / `undefined` 边界。
 - **定时器句柄赋值防红线（TS2322）**：当定时器变量显式标注 `: number` 时，`setTimeout` / `setInterval` 赋值必须就地双层强转 `(setTimeout(...) as any) as number` / `(setInterval(...) as any) as number`。

@@ -2034,7 +2034,7 @@ export const pluginUts = {
 /**
  * 校验目标文件判定：
  * 1. 严格排除 uni_modules 目录（第三方插件不进行任何 uts 规范约束）
- * 2. 仅检测 src/ 目录下的源码（以及项目根入口 App.uvue / App.ku.uvue / main.uts）
+ * 2. 仅检测 src/ 目录下的源码（以及项目根入口 App.uvue / App.ku.uvue / main.ts）
  */
 function shouldLintFile(context) {
   const filename = context.filename || context.getFilename?.() || '';

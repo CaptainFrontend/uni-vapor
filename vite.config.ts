@@ -211,7 +211,7 @@ export default defineConfig({
     cleanLoggerPlugin({ silenceAll: true }),
     // H5 冷启动性能优化：覆盖 DCloud 对依赖预构建的禁用，将核心大体积依赖纳入 esbuild 预构建
     // extraIncludes 透传 isVConsole 时的 vconsole：vite-plugin-vconsole 在 transform 钩子里动态注入
-    // `import VConsole from 'vconsole'` 到 main.uts，scanner 看不到，需显式 include 让 scanner 预构建。
+    // `import VConsole from 'vconsole'` 到 main.ts，scanner 看不到，需显式 include 让 scanner 预构建。
     h5OptimizeDepsPlugin({ debug: false, extraIncludes: isVConsole ? ['vconsole'] : [] }),
     // Tab 页面补建与 TabViews 生成插件。
     // 必须排在 uni-pages 之前：configResolved 阶段先补齐缺失的 Tab 页面，核心插件随后扫描时才能
@@ -360,7 +360,7 @@ export default defineConfig({
       ? [
           viteVConsole({
             entry: [
-              resolve(projectRoot, 'main.uts'),
+              resolve(projectRoot, 'main.ts'),
               resolve(projectRoot, 'main')
             ],
             enabled: isVConsole,

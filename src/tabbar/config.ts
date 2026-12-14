@@ -34,7 +34,6 @@ export const customTabbarConfig: TabBarConfig = {
    * - 微信小程序: ❌ 不支持
    * - HarmonyOS 鸿蒙: ❌ 不支持
    * - iOS(Vapor): ❌ 不支持
-   * - iOS(VDOM) / Android(VDOM): √ 支持
    *
    * 💡 建议：若业务必须使用鼓包立体悬浮效果且需全端（含小程序/鸿蒙）兼容，
    * 请在 .env 中配置 VITE_TABBAR_MODE=2（自定义 TabBar 模式），组件层支持 100% 全端一致渲染。

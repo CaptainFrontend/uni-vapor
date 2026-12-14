@@ -43,11 +43,10 @@ export default defineManifestConfig({
   'uniStatistics': {
     enable: false
   },
-  'quickapp': {},
 
-  // 3. 微信小程序平台配置（可在微信公众平台获取，或通过 VITE_WX_APPID 覆盖）
+  // 2. 微信小程序平台配置（可在微信公众平台获取，或通过 VITE_WX_APPID 覆盖）
   'mp-weixin': {
-    appid: env.VITE_WX_APPID || 'wx6d379a8c0aff3ea3',
+    appid: env.VITE_WX_APPID || '',
     darkmode: true,
     optimization: {
       subpackages: true
@@ -63,24 +62,6 @@ export default defineManifestConfig({
     lazyCodeLoading: 'requiredComponents'
   },
 
-  // 4. 支付宝小程序平台配置（可在支付宝开放平台获取，或通过 VITE_ALIPAY_APPID 覆盖）
-  'mp-alipay': {
-    usingComponents: true,
-    appid: env.VITE_ALIPAY_APPID || '2021007104619426',
-    component2: true,
-    enableAppxNg: true,
-    unipush: {
-      enable: true
-    }
-  },
-
-  'mp-baidu': {
-    usingComponents: true
-  },
-  'mp-toutiao': {
-    usingComponents: true,
-    mergeVirtualHostAttributes: true
-  },
   'vueVersion': '3',
   'app': {
     distribute: {

@@ -2,7 +2,7 @@
  * 平台判断模块（uni-app X 版 @uni-helper/uni-env）
  *
  * 变量名与取值口径**完全对齐 `@uni-helper/uni-env`**，因此原先按 uni-env 写的调用代码
- * 只需把 import 路径从 `@uni-helper/uni-env` 换成 `@/src/config/env/platform.uts` 即可照搬。
+ * 只需把 import 路径从 `@uni-helper/uni-env` 换成 `@/src/config/env/platform.ts` 即可照搬。
  *
  * ⚠️ 为什么不能直接用 `@uni-helper/uni-env`：它整套平台判断都建立在「构建期 Vite define
  *    静态替换 `process.env.UNI_PLATFORM`」之上。uni-app X 的原生端（Kotlin / Swift / ArkTS）

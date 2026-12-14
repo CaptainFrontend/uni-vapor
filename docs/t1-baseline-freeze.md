@@ -40,8 +40,8 @@
 
 | 模块 / 文件 | 保留理由 |
 | :--- | :--- |
-| `App.uvue`、`main.uts`、`index.html`、`pages.config.json`、`manifest.config.ts`、`theme.json` | uni-app X 工程核心入口与配置真源 |
-| `src/config/env/platform.uts` | 零依赖编译期 `#ifdef` 平台常量叶子模块（原生端不可用 `process.env` 替代） |
+| `App.uvue`、`main.ts`、`index.html`、`pages.config.json`、`manifest.config.ts`、`theme.json` | uni-app X 工程核心入口与配置真源 |
+| `src/config/env/platform.ts` | 零依赖编译期 `#ifdef` 平台常量叶子模块（原生端不可用 `process.env` 替代） |
 | `src/hooks/useBackPressExit.uts`（原生退出边界） | 含 `UTSAndroid.getUniActivity()` 原生宿主调用 |
 | `uni_modules/request-bestX`、`uni_modules/route-bestX` | 模板核心 HTTP 与路由底层引擎 |
 | `uni_modules/lime-color`、`uni_modules/uni-icons`、`uni_modules/z-paging-x`、`uni_modules/mp-html`、`uni_modules/lime-dayuts` | 主题色阶、基础图标、原生列表复用、富文本/公式渲染与日期工具（测评系统 V2 高频依赖） |
@@ -67,7 +67,7 @@
 | :--- | :--- | :---: |
 | `src/store/vdom/`（8 个 `.uts` 文件） | VDOM 专属 Store 实现，Vapor Only 模式下废弃 | **T2** |
 | `uni_modules/x-pinia-s` | 仅服务于 VDOM 模式的 Pinia UTS 适配库 | **T2 / T3** |
-| `main.uts`、`useBackPressExit.uts` 中 `!VUE3-VAPOR` 分支 | VDOM 专属条件编译分支 | **T2** |
+| `main.ts`、`useBackPressExit.uts` 中 `!VUE3-VAPOR` 分支 | VDOM 专属条件编译分支 | **T2** |
 | `src/sub/` 下纯演示分包（27 个 `*Demo` 分包） | 仅保留 `auth`、`privacy`、`webview`（或精简后示例），删除纯组件演示分包 | **T3** |
 | `src/api/example.uts`、`src/api/generated/*`（食安示例接口） | 第三方示例业务接口，替换为通用/占位结构 | **T3** |
 | 冗余 `uni_modules` Demo 插件（`xtf-charts`、`e-chart`、`lime-signature`、`lime-use`、`kux-marked` 等非基础模板插件） | 减小模板体积，后续由业务按需引入 | **T3** |
@@ -80,7 +80,7 @@
 | `manifest.config.ts` & `manifest.json` | 将 `uni-app-x.vapor-default-script-lang` 从 `"uts"` 改为 `"ts"` | **T2** |
 | `src/store/` | 移除 `index.uts` 的 `@ts-nocheck` 与双模式门面，将 `vapor/*` 与 `types` 统一重构为单一 `.ts` Pinia Store | **T2** |
 | 全部 `.uvue` 页面与组件（73 个） | 将 `<script setup lang="uts">` 统一迁移为 `<script setup lang="ts">`，清理 UTS 专有语法写法 | **T2** |
-| `src/api`、`src/http`、`src/router`、`src/i18n`、`src/theme`、`src/utils`、`src/config`（除 `platform.uts`）、`src/hooks`（除原生边界） | 从 `.uts` 迁移为严格 TypeScript (`.ts`)，禁止 `any` 逃逸 | **T2 / T3** |
+| `src/api`、`src/http`、`src/router`、`src/i18n`、`src/theme`、`src/utils`、`src/config`（除 `platform.ts`）、`src/hooks`（除原生边界） | 从 `.uts` 迁移为严格 TypeScript (`.ts`)，禁止 `any` 逃逸 | **T2 / T3** |
 | `scripts/api-generate.mjs` & `scripts/openapi-uts-transform.mjs` | 改造 API 代码生成器，直接输出 `.ts` 接口与类型 | **T3** |
 | `src/theme/` & UI 适配层预留 | 预留 Wot UI X（`31015`）适配目录、主题 Token 映射与接入规范（不安装其他 UI 库） | **T4** |
 | `.agents/rules/` & `.agents/skills/unibestX-skill/` | 将 Agent 规范从「UTS 名义强类型 + 双模式」重写为「Vapor Only + TypeScript 优先」规范 | **T3 / T6** |

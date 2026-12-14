@@ -15,7 +15,7 @@ import {
 } from '@/src/config/index.ts';
 
 // 平台判断常量（isAppAndroid / isMpWeixin / isH5 …）不在本模块，统一在
-// `@/src/config/env/platform.uts`（零依赖叶子模块，变量名对齐 @uni-helper/uni-env）。
+// `@/src/config/env/platform.ts`（零依赖叶子模块，变量名对齐 @uni-helper/uni-env）。
 // 本模块曾自行维护过一份条件编译分流，已删除 —— 那份写法用的是 `#ifdef H5`，而本项目
 // `pnpm dev` / `build:h5` 的平台是 `web`（`H5` 为 false），整段落空；两份口径也必然漂移。
 
@@ -541,9 +541,9 @@ export class SystemUtils {
   /** 底部安全区高度响应式 computed（px），未初始化时为 0 */
   readonly safeAreaBottom = safeAreaBottom;
 
-  // 平台判断常量不在本类暴露：它们由 src/config/env/platform.uts 以编译期常量提供（名字对齐
+  // 平台判断常量不在本类暴露：它们由 src/config/env/platform.ts 以编译期常量提供（名字对齐
   // @uni-helper/uni-env），直接具名导入即可，挂到单例上反而会掩盖「每端只剩一支分支」的优化。
-  // 形如 import { isAppAndroid, isMpWeixin } from '@/src/config/env/platform.uts';
+  // 形如 import { isAppAndroid, isMpWeixin } from '@/src/config/env/platform.ts';
 
   /** 刷新并更新系统全局信息响应式状态 */
   updateSystemInfo(): void {

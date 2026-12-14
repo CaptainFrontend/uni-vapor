@@ -368,7 +368,7 @@ import {
 } from '@/src/config/env/env.uts';
 
 // ---------- 3. 平台判断：编译期常量，不走手写 #ifdef ----------
-import { isApp, isH5, isMpWeixin } from '@/src/config/env/platform.uts';
+import { isApp, isH5, isMpWeixin } from '@/src/config/env/platform.ts';
 
 // ---------- 4. 轻提示：不直接 uni.showToast ----------
 import { toast, toastSuccess, toastError, showLoading, hideLoading } from '@/src/utils/toast/index.uts';
@@ -435,7 +435,7 @@ function onLoad(): void {
 | :--- | :--- | :--- |
 | 视口 / 状态栏 / 安全区 | `@/src/utils/systemInfo/index.uts` 的响应式变量 | `uni.getSystemInfoSync()`、`100vh` |
 | 环境 / 域名 | `@/src/config/env/env.uts` | `process.env` / `import.meta.env` / 硬编码 IP |
-| 平台判断 | `@/src/config/env/platform.uts` 常量 | 散落 `#ifdef` |
+| 平台判断 | `@/src/config/env/platform.ts` 常量 | 散落 `#ifdef` |
 | Toast / Loading | `@/src/utils/toast/index.uts` | `uni.showToast` |
 | 跳转 / 取参 | `useRouter()` / `useRoute()` | `uni.navigateTo` / `onLoad(options)` |
 | 日期 / 加密 / 单位 / 大数 / 颜色 / hooks | `uni_modules/` 六个生态库 | 手写实现 |
@@ -473,7 +473,7 @@ if (isDev()) {
 ### 7.9.3 按平台走不同业务分支
 
 ```uts
-import { isApp, isH5, isMpWeixin } from '@/src/config/env/platform.uts';
+import { isApp, isH5, isMpWeixin } from '@/src/config/env/platform.ts';
 
 function getShareTip(): string {
   if (isMpWeixin) {
@@ -640,7 +640,7 @@ Activity 泄漏（分册 3.26）；具名回调 + `onUnmounted` 注销。
 | :--- | :--- | :--- |
 | 可用高度 / 状态栏 / 导航栏 / TabBar / 安全区 | `@/src/utils/systemInfo/index.uts` | 响应式 `computed` |
 | 窗口 / 屏幕尺寸 | 同上 | `windowWidth` / `screenHeight` |
-| 平台判断 | `@/src/config/env/platform.uts` | `isApp` / `isH5` / `isMpWeixin` |
+| 平台判断 | `@/src/config/env/platform.ts` | `isApp` / `isH5` / `isMpWeixin` |
 | 环境判断 / 域名 / OSS | `@/src/config/env/env.uts` | `isDev()` / `getApiBaseUrl()` |
 | Toast / Loading | `@/src/utils/toast/index.uts` | `toast` / `toastSuccess` / `showLoading` |
 | 路由跳转 / 取参 | `@/uni_modules/route-bestX/index.uts` | 分册 8 |
@@ -667,7 +667,7 @@ Activity 泄漏（分册 3.26）；具名回调 + `onUnmounted` 注销。
 - [ ] **12. 先查再写** —— 写任何通用能力前，先走 7.5.1 的三段式检索（生态库 → `src/utils` → 才自己写）
 - [ ] **13. 系统信息走封装** —— 不散调 `uni.getSystemInfoSync()`，不写 `100vh`
 - [ ] **14. 环境与域名走封装** —— 不读 `process.env` / `import.meta.env`，不硬编码域名
-- [ ] **15. 平台判断走常量** —— 常规分支用 `platform.uts`，端专属符号才 `#ifdef`（分册 3.27）
+- [ ] **15. 平台判断走常量** —— 常规分支用 `platform.ts`，端专属符号才 `#ifdef`（分册 3.27）
 - [ ] **16. Toast 走封装** —— 不直接 `uni.showToast`
 - [ ] **17. 布局接管时用 navbar 工具** —— `onNavbarPageScroll` / `onNavbarReachBottom` / `onNavbarPullDownRefresh`
 - [ ] **18. 主题 / 语言走 store** —— 不取 `src/theme` 裸 ref，不自己 `ref` 一份

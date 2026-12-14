@@ -36,7 +36,7 @@
 - 当前 `src/pages` 包含 5 个主包目录（`index`、`ai`、`basic`、`function`、`me`），`src/sub` 包含 30 个分包目录（其中绝大部分为框架/组件演示 Demo，如 `riceuiBasicDemo` 排除说明中提到但实际已无该目录，`echartsFunctionDemo`、`zpagingFunctionDemo`、`auth`、`privacy`、`webview` 等仍在列）。
 
 ### 2.3 `vite.config.ts`
-- **HBuilderX 工程结构**：项目根目录即 `UNI_INPUT_DIR`（`App.uvue`、`main.uts`、`manifest.json`、`pages.json` 均在 `apps/uniBestX/` 根目录）。
+- **HBuilderX 工程结构**：项目根目录即 `UNI_INPUT_DIR`（`App.uvue`、`main.ts`、`manifest.json`、`pages.json` 均在 `apps/uniBestX/` 根目录）。
 - **自定义 Vite 插件体系**：共挂载 11 个自研插件（`plugins/` 目录），涵盖 Tab 页面补建、自动路由、分包切分、沙盒调试、TabBar 策略、虚拟路由表、支付宝 TabBar 补丁、HBuilderX Easycom 补丁、H5 预构建优化、HTML 标签转 uni 标签、布局与根节点注入、日志净化、编辑器版本对齐检查。
 - **Tailwind CSS**：使用 `tailwindcss` v4.3.3 + `weapp-tailwindcss/vite`（`uniAppX` 预设，`rem2rpx: true`，`componentLocalStyles.enabled: true`）。
 
@@ -56,7 +56,7 @@
 | `src/store/index.uts` | 整文件 `// @ts-nocheck`，通过 `#ifdef VUE3-VAPOR \|\| H5 \|\| WEB \|\| MP` 与 `#ifndef ...` 在 `./vapor`（官方 Pinia）和 `./vdom`（`x-pinia-s`）间切换 | 转为 Vapor Only，移除 `vdom` 分支与 `@ts-nocheck` |
 | `src/store/vdom/*` | 8 个 `.uts` 文件，基于 `x-pinia-s` 实现的 VDOM 版 Store | T2 评估后删除 |
 | `uni_modules/x-pinia-s` | 仅服务于 VDOM 模式的 Pinia UTS 适配模块 | T2/T3 评估后移除 |
-| `main.uts` | 第 30-42 行存在 `#ifdef APP-ANDROID && !VUE3-VAPOR` 的返回键 mixin | Vapor Only 模式下可移除 |
+| `main.ts` | 第 30-42 行存在 `#ifdef APP-ANDROID && !VUE3-VAPOR` 的返回键 mixin | Vapor Only 模式下可移除 |
 | `src/hooks/useBackPressExit.uts` | 第 72 行存在 `#ifdef APP-ANDROID && !VUE3-VAPOR` 的 `finishAffinity` 退出分支 | 核实 Vapor Android 退出行为后清理 |
 | `src/tabbar/config.uts` | 注释中仍包含 iOS(VDOM) / Android(VDOM) 兼容性说明 | 更新为 Vapor Only 说明 |
 

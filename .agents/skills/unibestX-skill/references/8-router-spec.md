@@ -685,7 +685,7 @@ router.replace({ path: route.path, query: { id: 2 } });
 import type { RouteTarget } from '@/uni_modules/route-bestX/index.uts';
 
 // ✅ 推荐：导航失败统一在全局 onError / afterEach 处理（不要对 push 返回值链式 .catch()）
-// ⚠️ 全局钩子只注册一次（main.uts / src/router/guards/index.uts 的编排处），别写在页面 setup 里
+// ⚠️ 全局钩子只注册一次（main.ts / src/router/guards/index.uts 的编排处），别写在页面 setup 里
 router.onError((error: any, to?: RouteTarget | null, from?: RouteTarget | null): void => {
   console.warn('[router] 导航异常', error, to?.path ?? '');
 });

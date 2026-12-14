@@ -52,7 +52,7 @@ unibestX/
 ├── js_sdk/                   # JS / UTS SDK 资源
 ├── docs/                     # VitePress 文档源码
 ├── App.ku.uvue               # 全局根包裹组件（动态主题注入、自定义 Tabbar）
-├── main.uts                  # 应用主入口文件
+├── main.ts                  # 应用主入口文件
 ├── pages.json                # 自动生成的页面路由表、分包与 easycom 配置
 ├── manifest.json             # 应用配置清单（多端 AppID、权限、原生模块配置）
 ├── vite.config.ts            # Vite 构建配置（Tailwind CSS 规则与自定义插件）

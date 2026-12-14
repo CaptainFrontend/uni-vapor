@@ -14,7 +14,7 @@
  */
 
 import { onBackPress } from '@dcloudio/uni-app';
-import { isApp } from '@/src/config/env/platform.uts';
+import { isApp } from '@/src/config/env/platform.ts';
 import { setNavbarRuntimeActive } from '@/src/layouts/navbar/utils/index.ts';
 
 /**

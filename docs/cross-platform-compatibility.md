@@ -7,7 +7,7 @@
 
 ## 1. 跨端判断规范
 
-- **编译期平台常量**：统一从 `@/src/config/env/platform.uts` 导入 `isH5`、`isApp`、`isAppAndroid`、`isAppHarmony`、`isMpWeixin` 等常量，**禁止在业务 Service 中直接散落 `process.env.UNI_PLATFORM` 或浏览器宿主判断**。
+- **编译期平台常量**：统一从 `@/src/config/env/platform.ts` 导入 `isH5`、`isApp`、`isAppAndroid`、`isAppHarmony`、`isMpWeixin` 等常量，**禁止在业务 Service 中直接散落 `process.env.UNI_PLATFORM` 或浏览器宿主判断**。
 - **端专属全局对象**：调用 `window`、`document` 等端专属对象时，必须使用 `// #ifdef H5 || WEB` 条件编译物理隔离，禁止在非 Web 端直接引用。
 
 ---

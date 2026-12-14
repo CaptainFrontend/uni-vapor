@@ -1,6 +1,6 @@
 # src/i18n 国际化多语言（lime-i18n · 组合式 · 持久化）
 
-对标 `vue-i18n` 形态的国际化层：文案集中在 [locales/](locales/) 的 JSON 里，页面用 `$t()` / `getI18nText()` 取值，切语言只调 `useI18nStore().setLocale()`，全页响应式刷新并由插件自动持久化。底层用三方插件 [lime-i18n](../../uni_modules/lime-i18n/)（参考 vue-i18n 实现的 UTS 版），在 [main.uts](../../main.uts) 里 `app.use(i18n)` 注册。
+对标 `vue-i18n` 形态的国际化层：文案集中在 [locales/](locales/) 的 JSON 里，页面用 `$t()` / `getI18nText()` 取值，切语言只调 `useI18nStore().setLocale()`，全页响应式刷新并由插件自动持久化。底层用三方插件 [lime-i18n](../../uni_modules/lime-i18n/)（参考 vue-i18n 实现的 UTS 版），在 [main.ts](../../main.ts) 里 `app.use(i18n)` 注册。
 
 > 🚨 **文案一律写进 [locales/](locales/) 的 JSON，不要在页面里散落硬编码中文。** 漏配的 key 会原样显示成 key 本身（`$t` 的兜底行为），线上就是一条肉眼可见的英文 key，非常难看。
 

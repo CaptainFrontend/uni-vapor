@@ -12,7 +12,7 @@
    - 已彻底移除 `src/store/vdom/`、`x-pinia-s` 及 `!VUE3-VAPOR` 条件编译分支，所有平台统一运行在官方 Pinia + Vapor 模式。
 2. **TypeScript 优先，UTS 边界清晰**：
    - 业务层（API、Models、Types、Services、Stores、Composables、Utils、路由、请求、UI 适配层）与 `.uvue` 页面/组件脚本（`<script setup lang="ts">`）统一使用 TypeScript，接受 `tsc --strict` 端到端类型校验。
-   - UTS 仅保留于 uni-app X 必需入口（[main.uts](file:///f:/project/hxxt-assessment/apps/uniBestX/main.uts)）、零依赖编译期平台常量（[platform.uts](file:///f:/project/hxxt-assessment/apps/uniBestX/src/config/env/platform.uts)）与 `uni_modules/` 原生插件边界。
+   - UTS 仅保留于 uni-app X 必需入口（[main.ts](file:///f:/project/hxxt-assessment/apps/uniBestX/main.ts)）、零依赖编译期平台常量（[platform.ts](file:///f:/project/hxxt-assessment/apps/uniBestX/src/config/env/platform.ts)）与 `uni_modules/` 原生插件边界。
 
 ---
 
@@ -21,7 +21,7 @@
 ```text
 apps/uniBestX/
 ├── App.uvue                   # 应用根组件（<script setup lang="ts">）
-├── main.uts                   # uni-app X 应用入口（唯一根入口 .uts）
+├── main.ts                   # uni-app X 应用入口（唯一根入口 .uts）
 ├── manifest.config.ts         # manifest.json 唯一真源
 ├── pages.config.json          # pages.json 静态配置基准
 ├── theme.json                 # 亮/暗模式原生导航栏与 TabBar 色板
@@ -29,7 +29,7 @@ apps/uniBestX/
 ├── src/
 │   ├── api/                   # 接口定义与强类型模型（.ts）
 │   ├── components/            # 通用基础组件（AppText / AppToast / NavBar / NestedScroll / TabbarMaskModal）
-│   ├── config/                # 环境变量、字体、隐私配置（.ts）+ 编译期平台常量（platform.uts）
+│   ├── config/                # 环境变量、字体、隐私配置（.ts）+ 编译期平台常量（platform.ts）
 │   ├── hooks/                 # 组合式 Hooks（useAppRoot.ts / useBackPressExit.ts）
 │   ├── http/                  # 请求实例、拦截器、Token 刷新与错误处理（.ts）
 │   ├── i18n/                  # 国际化配置与语言包（.ts + .json）

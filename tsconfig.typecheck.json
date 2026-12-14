@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "include": [
+    "main.ts",
     "src/**/*.ts",
     "src/**/*.uts",
     "src/**/*.uvue",

@@ -195,7 +195,7 @@
     "src/**/*.{js,jsx,ts,tsx,uts,vue,uvue,mjs,cjs,json}": [
       "eslint --fix"
     ],
-    "{App.uvue,main.uts}": [
+    "{App.uvue,main.ts}": [
       "eslint --fix"
     ],
     "src/**/*.{css,scss,vue,uvue}": [

@@ -64,39 +64,6 @@ type ZPagingXComponentPublicInstance = import('vue').ComponentPublicInstance & {
   scrollToY: (y: number, animate: boolean) => void;
 };
 
-// ---------- platform.uts（编译期 #ifdef 平台常量叶子模块） ----------
-declare module '@/src/config/env/platform.uts' {
-  export const platform: string;
-  export const appPlatform: string;
-  export const uvueTargetLanguage: string;
-  export const utsPlatform: string;
-  export const isH5: boolean;
-  export const isWeb: boolean;
-  export const isAppAndroid: boolean;
-  export const isAppIOS: boolean;
-  export const isAppHarmony: boolean;
-  export const isApp: boolean;
-  export const isAppPlus: boolean;
-  export const isMp: boolean;
-  export const isMpWeixin: boolean;
-  export const isMpAlipay: boolean;
-  export const isMpBaidu: boolean;
-  export const isMpToutiao: boolean;
-  export const isMpKuaishou: boolean;
-  export const isMpQQ: boolean;
-  export const isMpLark: boolean;
-  export const isMpJD: boolean;
-  export const isMpXHS: boolean;
-  export const isMp360: boolean;
-  export const isMpHarmony: boolean;
-  export const isAppX: boolean;
-  export const isUVue: boolean;
-  export const isAppXVapor: boolean;
-  export const isH5Weixin: boolean;
-  export const isH5Weibo: boolean;
-  export const isH5Alipay: boolean;
-}
-
 // ---------- request-bestX ----------
 declare module '@/uni_modules/request-bestX/index.uts' {
   const anyExport: any;

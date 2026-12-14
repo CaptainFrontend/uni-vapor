@@ -3,11 +3,11 @@
  * 统一收敛所有 import.meta.env 读取、环境类型判断、平台与编译模式获取方法
  *
  * ⚠️ 平台判断常量（platform / isH5 / isAppAndroid / isMpWeixin …）不在这里，统一收敛在
- *    `@/src/config/env/platform.uts`（零依赖叶子模块，变量名对齐 @uni-helper/uni-env）。
+ *    `@/src/config/env/platform.ts`（零依赖叶子模块，变量名对齐 @uni-helper/uni-env）。
  *    需要平台判断时请精准导入该文件，不要经由本文件转发。
  */
 
-import { isAppXVapor, platform } from '@/src/config/env/platform.uts';
+import { isAppXVapor, platform } from '@/src/config/env/platform.ts';
 
 /**
  * 获取当前应用名称（全端从 import.meta.env 读取）
@@ -218,7 +218,7 @@ export function isNativeTabBar(): boolean {
 /**
  * 获取当前是否为 Vapor 渲染模式（使用 uni-app X 原生编译条件 VUE3-VAPOR 判定）
  *
- * 真源是 `platform.uts` 的 `isAppXVapor` 编译期常量，这里只做函数式转发，
+ * 真源是 `platform.ts` 的 `isAppXVapor` 编译期常量，这里只做函数式转发，
  * 以便与 `getCompileMode()` 等既有函数式 API 保持一致。
  */
 export function isVaporMode(): boolean {

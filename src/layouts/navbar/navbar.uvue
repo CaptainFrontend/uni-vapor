@@ -4,7 +4,7 @@ import NavBar from '@/src/components/NavBar/NavBar.uvue';
 import TabbarPlaceholder from '@/src/tabbar/components/TabbarPlaceholder.uvue';
 import { formatNavbarTitle, isPageRefresherDisabled, isPageScrollDisabled, refresherBackground } from './utils/index.ts';
 import { activeTabTitle, curIdx, isPageTabbar, isSinglePageTabbar, tabbarList } from '@/src/tabbar/index.ts';
-import { isMpAlipay } from '@/src/config/env/platform.uts';
+import { isMpAlipay } from '@/src/config/env/platform.ts';
 import { onPageHide, onPageShow } from '@dcloudio/uni-app';
 
 /**
@@ -902,7 +902,7 @@ defineExpose({
       <TabbarPlaceholder :is-tabbar-page="isTabbarPage" :tab-index="curIdx" />
     </scroll-view>
 
-    <!-- 2. 原生全端（Android VDOM / iOS / Web / 微信小程序）：原生极速流畅滚动，彻底剥离 touch 事件 -->
+    <!-- 2. 原生全端（App Vapor / Web / 微信小程序）：原生极速流畅滚动，彻底剥离 touch 事件 -->
     <scroll-view
       v-else-if="useCustomRefresher"
       :direction="pageScrollDirection"

@@ -6,7 +6,7 @@
 >
 > **与其它分册的分工**：本分册讲**「同一份代码在不同端为什么表现不同、怎么验证」**。纯语言语法看分册 1；纯样式限制看分册 2；页面骨架看分册 4。
 >
-> **30 秒速记**：常规平台分流用 `@/src/config/env/platform.uts` 常量；端专属未声明符号（`window` / `my` / `wx`）必须 `#ifdef` 物理隔离；长列表用 `list-view`；原生组件不能进半截流式快照；`flatten` 只给纯装饰；验证 Kotlin 必须看日志里 `编译为android class` ≥ 1。
+> **30 秒速记**：常规平台分流用 `@/src/config/env/platform.ts` 常量；端专属未声明符号（`window` / `my` / `wx`）必须 `#ifdef` 物理隔离；长列表用 `list-view`；原生组件不能进半截流式快照；`flatten` 只给纯装饰；验证 Kotlin 必须看日志里 `编译为android class` ≥ 1。
 >
 > 📌 **3.1–3.29 是逐条铁律**（每条含现象、根因、修法、实测证据）；**3.30 起是手册部分**：完整示例（3.30）→ 多种场景写法（3.31）→ 坑点清单（3.32）→ 速查表（3.33：渲染模式 / 平台宏 / 假绿判定）→ 自检红线（3.34）。**「本地全绿但真机炸」先读 3.15 / 3.20 的假绿判定，再翻 3.32 坑点。**
 
@@ -902,7 +902,7 @@ onUnmounted(() => {
 
   1. **第一层：常规跨端业务逻辑 / 流程分流（样式差异、业务参数、接口行为、标准跨端 API 调用等）**：
      - **严禁散落手写 `// #ifdef ...` 条件编译宏**！
-     - **必须统一引入 `@/src/config/env/platform.uts` 导出的平台布尔常量（`isH5` / `isWeb`、`isMpAlipay`、`isMpWeixin`、`isAppAndroid`、`isAppIOS`、`isAppHarmony`、`isApp`、`isMp`）进行普通 `if` 逻辑分支！**
+     - **必须统一引入 `@/src/config/env/platform.ts` 导出的平台布尔常量（`isH5` / `isWeb`、`isMpAlipay`、`isMpWeixin`、`isAppAndroid`、`isAppIOS`、`isAppHarmony`、`isApp`、`isMp`）进行普通 `if` 逻辑分支！**
      - 享有完备的 IDE 强类型检查，杜绝注释敏感崩溃、宏求值静默吞没与 WEB/H5 宏名混淆漏判风险，并由打包器进行精准 Tree-Shaking 消除未命中死分支。
 
   2. **第二层：端专属未在全平台声明的原生全局符号与特定专属 API（支付宝 `my`、微信 `wx`、浏览器 `window` / `document`、5+ 原生 `plus`、App 原生未实现 API 如 `uni.onKeyboardHeightChange`、Vue 应用级非 App 属性如 `app.config.globalProperties`、以及模板级静态裁切如 `TabViews.uvue`）**：
@@ -914,9 +914,9 @@ onUnmounted(() => {
   1. **规避预处理器解析大坑**：
      - **注释敏感**：预处理器对注释极度敏感，在块注释 `/** ... */` 中若不慎带斜杠写了形如 `// #ifdef` 会直接触发预处理器 `Unbalanced right delimiter` 编译崩溃（详见 **3.12**）；
      - **宏求值抛错静默吞没**：预处理器通过 `new Function('with(context){ return (A || B) }')` 对多条件求值，若操作数中有未预置宏会直接抛 `ReferenceError` 并静默吞为 `false`，导致代码块无声消失；
-     - **平台别名漏判**：本项目 `pnpm dev` 与 `build:h5` 走的是 `platform === 'web'` 上下文，手写 `#ifdef H5` 会因为上下文里 `WEB = true` 而 `H5 = false` 导致**漏掉整个 Web 构建**！而 `platform.uts` 内部已彻底封装好 `platform == 'web' || platform == 'h5'` 的完备映射。
+     - **平台别名漏判**：本项目 `pnpm dev` 与 `build:h5` 走的是 `platform === 'web'` 上下文，手写 `#ifdef H5` 会因为上下文里 `WEB = true` 而 `H5 = false` 导致**漏掉整个 Web 构建**！而 `platform.ts` 内部已彻底封装好 `platform == 'web' || platform == 'h5'` 的完备映射。
   2. **零运行时开销与精准 Tree-Shaking**：
-     - `@/src/config/env/platform.uts` 导出的平台常量在各端均为**编译期定值**（叶子模块零反向引用，无 Kotlin `<clinit>` 循环死锁风险）；
+     - `@/src/config/env/platform.ts` 导出的平台常量在各端均为**编译期定值**（叶子模块零反向引用，无 Kotlin `<clinit>` 循环死锁风险）；
      - Vite / Rollup 在产物打包时会自动执行静态死分支消除（DCE），未命中平台的 `if (false)` 逻辑会被完全剔除，产物体积与直接手写条件编译完全相同。
   3. **代码可维护性与语法分析健全**：
      - 手写 `#ifdef` 会导致未命中的平台代码在 IDE 中整片变灰，重构时无法全局重命名符号，也无法享受 TypeScript / UTS 强类型语法检查，容易潜藏低级语法疏漏。
@@ -963,7 +963,7 @@ function hideAlipayHome(): void {
 }
 
 // ✅ 正确做法（第一层：常规跨端业务逻辑，统一引入 platform 常量走常规 if）
-import { isH5, isApp } from '@/src/config/env/platform.uts';
+import { isH5, isApp } from '@/src/config/env/platform.ts';
 
 function getSharePath(): string {
   if (isH5) {
@@ -981,7 +981,7 @@ function getSharePath(): string {
 
 - **浏览器 API 禁令**：App 编译为原生 Kotlin / Swift，**不存在** `window`、`document`、`navigator`、`localStorage`、`sessionStorage`、`history` 等浏览器全局对象，Web / 小程序端可用的写法在 App 端会直接编译失败或在运行期炸掉。
   - **替代方式**：样式用 Vue `:style` 响应式绑定（见 2.1），不要 `document.documentElement.style.setProperty()`；存储用 `uni.setStorageSync` / `uni.getStorageSync`；跳转用 `useRouter()`（见分册 8）。
-  - **确实要做 Web 专属逻辑**：按 3.27 的两级分层处理 —— 常规分支用 `@/src/config/env/platform.uts` 的 `isH5` 常量；`window` 这类未在全平台声明的符号必须 `// #ifdef H5` 物理隔离。
+  - **确实要做 Web 专属逻辑**：按 3.27 的两级分层处理 —— 常规分支用 `@/src/config/env/platform.ts` 的 `isH5` 常量；`window` 这类未在全平台声明的符号必须 `// #ifdef H5` 物理隔离。
 - **非全端 API 必须先确认可用性**：例如 `uni.vibrateShort`、`uni.getLocale` 在 App-Android / iOS 上不被直接支持，裸调用会报 `请检查 xxx 的拼写是否正确`。
   - **规范**：此类 API 必须用条件编译包裹（如 `// #ifdef H5 || MP-WEIXIN`），或改用全端支持的等价 API。
 - **安全获取系统语言**：App 端 `uni.getLocale()` 不可靠，应用当前语言用 `uni.getSystemInfoSync().appLanguage`，系统底层语言用 `uni.getDeviceInfo().osLanguage`。
@@ -1033,7 +1033,7 @@ return out;
 // src/utils/platform/index.uts —— 跨端能力分流的标准写法
 
 // ---------- 1. 常规跨端逻辑：用 platform 常量走普通 if ----------
-import { isApp, isH5, isMpWeixin } from '@/src/config/env/platform.uts';
+import { isApp, isH5, isMpWeixin } from '@/src/config/env/platform.ts';
 
 /** 返回分享落地页路径（常规分流，不要写 #ifdef） */
 export function getSharePath(): string {
@@ -1133,7 +1133,7 @@ grep -c "编译为android class" <build.log>     # 必须 >= 1，否则本轮作
 ### 3.31.1 平台判断：先分流，再决定要不要 `#ifdef`
 
 ```uts
-import { isApp, isH5, isMp } from '@/src/config/env/platform.uts';
+import { isApp, isH5, isMp } from '@/src/config/env/platform.ts';
 
 // ✅ 常规业务分支：常量 + 普通 if
 export function getPageSize(): number {
@@ -1369,7 +1369,7 @@ CLI 被 IDE 抢缓存时仍返回 exit 0（3.18）。判据必须落到产物目
 
 ## 3.34 自检红线清单（运行时层）
 
-- [ ] **1. 常规平台分流用 `platform.uts` 常量** —— 业务代码里不散落手写 `#ifdef`
+- [ ] **1. 常规平台分流用 `platform.ts` 常量** —— 业务代码里不散落手写 `#ifdef`
 - [ ] **2. 端专属未声明符号必须 `#ifdef`** —— `window` / `my` / `wx` / `plus` 不进普通 `if`
 - [ ] **3. 非全端 API 必须包裹或换等价写法** —— `uni.vibrateShort` / `uni.getLocale` 不裸调
 - [ ] **4. 条件编译标记不写斜杠前缀** —— 任何注释里都只写标记本身

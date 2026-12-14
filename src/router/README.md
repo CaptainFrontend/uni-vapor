@@ -359,7 +359,7 @@ setMaintenanceWhiteList([
 
 ### 5. 应用挂载与直链保护
 
-在 `main.uts` 中通过标准 Vue 插件语法注册路由：
+在 `main.ts` 中通过标准 Vue 插件语法注册路由：
 
 ```uts
 import App from './App.uvue';
@@ -373,7 +373,7 @@ export function createApp() {
 }
 ```
 
-`app.use(router)` 会自动安装导航拦截器；在支持的平台上还会注入 `$router` / `$route`。业务页面统一使用 Hooks，不依赖全局属性。业务守卫已经在 `src/router/index.uts` 中通过 `setupRouteGuards(router)` 注册，不要在 `main.uts` 重复注册。
+`app.use(router)` 会自动安装导航拦截器；在支持的平台上还会注入 `$router` / `$route`。业务页面统一使用 Hooks，不依赖全局属性。业务守卫已经在 `src/router/index.uts` 中通过 `setupRouteGuards(router)` 注册，不要在 `main.ts` 重复注册。
 
 App 冷启动、H5 刷新、分享链接或外部 Scheme 直达时，在 `App.uvue` 的 `onShow` 中触发直链检查：
 

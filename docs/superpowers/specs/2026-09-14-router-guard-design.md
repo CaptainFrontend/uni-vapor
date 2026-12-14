@@ -199,7 +199,7 @@ function dispatchRedirect(url: string | null, api: string): void {
 
 **与现有实现的等价性**：原 `doIntercept` 在重定向时同样一律使用 `uni.navigateTo`（仅 TabBar 页面改走 `switchTabbar`），不区分是哪个 API 触发的。本次保持该行为不变，`api` 参数仅作日志用途。
 
-`installRouteInterceptor()` 内部先调 `setupRouterGuard()` 再 `uni.addInterceptor(...)`，因此 [main.uts](https://github.com/cq112233/unibestX/blob/main/main.uts) **无需改动**。
+`installRouteInterceptor()` 内部先调 `setupRouterGuard()` 再 `uni.addInterceptor(...)`，因此 [main.ts](https://github.com/cq112233/unibestX/blob/main/main.ts) **无需改动**。
 
 ---
 

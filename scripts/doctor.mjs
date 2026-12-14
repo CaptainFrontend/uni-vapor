@@ -290,7 +290,7 @@ function checkConfigIntegrity() {
     ['.env.development', '开发环境变量'],
     ['.env.production', '生产环境变量'],
     ['.env.test', '测试环境变量'],
-    ['main.uts', '应用入口文件'],
+    ['main.ts', '应用入口文件'],
     ['App.uvue', '应用根组件'],
     ['index.html', 'H5 入口模板'],
     ['uni.scss', 'SCSS 全局变量'],

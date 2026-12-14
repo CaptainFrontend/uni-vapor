@@ -9,7 +9,7 @@
 <p align="center">
   <strong>面向 uni-app X 的现代工业级全端开发模板 · 开箱即用</strong><br>
   一套代码直通 <b>iOS · 安卓 · 鸿蒙 · Web · 微信小程序 · 支付宝小程序</b><br>
-  Vue 3 组合式 API · UTS 严格类型 · Vite 5 · Tailwind CSS · Vapor / VDOM
+  Vue 3 组合式 API · uni-app X · Vue 3 · TypeScript · Vite 5 · Tailwind CSS · Vapor Only
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@
 | **🍎 iOS** | Swift 原生编译 | 原生液态玻璃效果、原生页面栈导航、极致流畅启动 |
 | **🤖 安卓 (Android)** | Kotlin 原生编译 | 沉浸式状态栏、硬件物理返回键精确拦截、高刷原生渲染 |
 | **🌺 鸿蒙 (HarmonyOS)** | ArkTS 原生编译 | 全量消除 ArkTS 模板解析深坑，满足鸿蒙生态严苛标准 |
-| **🌐 Web / H5** | Vite 5 + Vapor / VDOM | 浏览器地址栏双向同步、Vue Router 历史记录平滑互通 |
+| **🌐 Web / H5** | Vite 5 + Vapor | 浏览器地址栏双向同步、Vue Router 历史记录平滑互通 |
 | **💚 微信小程序** | 小程序原生运行时 | 自动分包编排、生命周期完全对齐、开箱即用接口层 |
 | **💙 支付宝小程序** | 小程序原生运行时 | 针对宿主页与 TabBar 容器深度解耦，无生命周期冲突 |
 
@@ -61,7 +61,7 @@
 | Vue 全家桶能力 | unibestX 内置等价实现 | 特性亮点 |
 | :--- | :--- | :--- |
 | **`vue-router`** | `route-bestX` (`useRoute` / `useRouter`) | 支持 `push()` / `replace()` / `back()`，内置流水线责任链守卫与深度返回拦截 |
-| **`pinia`** | `Pinia` / `x-pinia-s` 双模式 | 语法与原生 Pinia 完全一致，按运行环境自动适配极致轻量状态库 |
+| **`pinia`** | 官方 Pinia Vapor | 全端统一使用官方 Pinia + 持久化插件，TypeScript 强类型支持 |
 | **`axios`** | `request-bestX` (`http` / 异步 Hooks) | 支持全局拦截器、Token 自动刷新、缓存重放、防抖重试与 SSE 流式请求 |
 | **`tailwindcss`** | 内置移动端原子化 CSS 引擎 | 原生级原子类支持，预置高品质设计令牌，支持亮暗色主题自由切换 |
 
@@ -85,7 +85,7 @@
 
 **unibestX 为抹平痛点、重塑工业级跨端体验而生：**
 
-- 🧱 **完备的企业级工程基建**：内置成熟的脚手架、`route-bestX` 业务守卫、`request-bestX` 网络请求与异步缓存、Vapor / VDOM 双引擎自适应与 5 种 TabBar 运行时深度集成，开箱即是规范的工程底座。
+- 🧱 **完备的企业级工程基建**：内置成熟的脚手架、`route-bestX` 业务守卫、`request-bestX` 网络请求与异步缓存、Vapor Only + TypeScript 架构与 TabBar 运行时深度集成，开箱即是规范的工程底座。
 - 🛡️ **让 AI 生成具备高可维护性的健壮代码**：
   - **独创的 Skill 规范知识库体系**：内置结构化 `unibestX-skill`（**1 个顶层入口 + 11 个领域专业分册**），全方位涵盖 UTS 语法、Tailwind 样式、跨端运行时报错、API 契约冻结、路由编排与前端美学设计；
   - **精细的 Agent 规则与代码门禁**：结合自研 `eslint-plugin-uts` 与项目底线规则（Always On），给 AI 戴上“工程化护栏”，让 AI 从“放飞自我瞎写”变成“严格按照生产级规范输出代码”，从源头杜绝屎山代码与编译报错；
@@ -98,7 +98,7 @@
 - **Vue 全家桶同款体验**：如果你熟悉 Vue 全家桶的话，可以很快上手本项目，项目内置与 `useRoute`、`useRouter`、`vue-router` 路由守卫、`Pinia`、`Axios` 等能力相等的 API 实现。
 - 5 种 TabBar 运行模式、2 种 UI 形态，并支持原生液态玻璃。
 - 内置 `route-bestX` 路由守卫与 `request-bestX` 请求、缓存和异步状态 hooks。
-- Pinia / `x-pinia-s` 双模式状态管理，按运行环境自动切换。
+- 官方 Pinia Vapor 单一状态管理，全端一致持久化。
 - 自动文件路由、OpenAPI 接口生成、多语言、主题、上传下载与 SSE 流式请求。
 - 内置 ESLint、Stylelint、TypeScript、Vitest、Husky 和 GitHub Actions。
 - 自带 `unibestX-skill`，让 AI Agent 按项目规范生成和检查代码。

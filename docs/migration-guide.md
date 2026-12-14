@@ -11,7 +11,7 @@
 | 默认脚本语言 | `vapor-default-script-lang: "uts"` | `vapor-default-script-lang: "ts"` |
 | 页面/组件脚本 | 73 个 `.uvue` 全部为 `lang="uts"` | 全量迁为 `<script setup lang="ts">` |
 | 状态管理 | `vapor/` + `vdom/` (`x-pinia-s`) 双分支 + `@ts-nocheck` | 单一 Vapor 官方 Pinia + `.ts` 模块化 Store |
-| 业务模块语言 | 101 个 `.uts`（`tsc` 几乎未覆盖） | 业务全量 `.ts`（`tsc --strict` 0 错误），仅保留 `main.uts` 与 `platform.uts` |
+| 业务模块语言 | 101 个 `.uts`（`tsc` 几乎未覆盖） | 业务全量 `.ts`（`tsc --strict` 0 错误），仅保留 `main.ts` 与 `platform.ts` |
 | API 代码生成 | `api-generate.mjs` 强转为 `.uts` | `postProcessTsFiles` 直接生成 `.ts` |
 | 示例与插件 | 含 27 个 `*Demo` 分包与 7 个冗余插件 | 精简为 `examples` 最小闭环示例 + 14 个核心 `uni_modules` |
 | UI 适配层 | 无统一适配层 | 新增 `src/ui/` 适配层与 Wot UI X 接入规范 |

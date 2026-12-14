@@ -59,6 +59,7 @@
     "src/**/*.uvue",
     "src/**/*.vue",
     "*.uvue",
+    "*.ts",
     "*.uts",
     "manifest.config.ts",
     "vite.config.ts",

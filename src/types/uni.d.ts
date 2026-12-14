@@ -733,7 +733,7 @@ declare global {
   //
   // HBuilderX 内置 UTS 运行时提供 `JSON.parseObject`（把字符串解析为 UTSJSONObject，
   // 解析失败返回 null），但 @dcloudio/types 未覆盖。此处合并进全局 JSON 接口。
-  // 真源用法：src/store/vdom/i18n.uts:16、src/http/request/request.uts:124 等。
+  // 业务侧示例用法详见 src/store/modules/i18n.ts、src/http/ 等模块。
   // ==========================================
   interface JSON {
     parseObject: (text: string) => any;

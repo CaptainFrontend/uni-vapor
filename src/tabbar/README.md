@@ -56,7 +56,7 @@ src/tabbar/
 │   ├── i18n.uts                  #   Tab 文案国际化
 │   ├── navbar.uts                #   navbar 显隐 / 下拉刷新桥接
 │   ├── tab-navigation.uts        #   Tab 切换前置处理入口（第三方接入 / 数据预取）
-│   ├── platform.uts              #   H5 / 支付宝小程序等平台判断
+│   ├── platform.ts              #   H5 / 支付宝小程序等平台判断
 │   └── system.uts                #   安全区与系统尺寸
 ├── hooks/                        # 组合式 API（业务侧推荐入口）
 │   ├── useTabbar.uts             #   全局状态、模式与导航动作
