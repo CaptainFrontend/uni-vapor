@@ -11,7 +11,7 @@
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { useTabbar, useTabbarI18n, useTabbarPage, useTabbarTheme } from '@/src/tabbar/index.ts';
 import TabbarPlaceholder from './TabbarPlaceholder.uvue';
-import { isMpAlipay } from '@/src/tabbar/adapters/platform.uts';
+import { isMpAlipay } from '@/src/tabbar/adapters/platform.ts';
 import {
   isPageRefresherDisabled,
   isPageScrollDisabled,

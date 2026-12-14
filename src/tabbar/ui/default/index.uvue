@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from 'vue';
-import { isH5 } from '@/src/tabbar/adapters/platform.uts';
+import { isH5 } from '@/src/tabbar/adapters/platform.ts';
 import {
   useTabbar,
   useTabbarMetrics,

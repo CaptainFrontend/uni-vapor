@@ -80,12 +80,6 @@
 		"enable": false
 	},
 	"vueVersion": "3",
-	"uniCloud": {
-		"provider": "alipay",
-		"spaceId": "",
-		"accessKey": "",
-		"secretKey": ""
-	},
 	"uni-app-x": {
 		"styleIsolationVersion": "2",
 		"vapor-default-script-lang": "ts",

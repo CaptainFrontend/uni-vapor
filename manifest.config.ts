@@ -21,9 +21,6 @@ const env = {
  *    - VITE_DCLOUD_APPID=你的DCloudAppID
  *    - VITE_WX_APPID=你的微信AppID
  *    - VITE_ALIPAY_APPID=你的支付宝AppID
- *    - VITE_UNICLOUD_SPACE_ID=你的uniCloud空间ID
- *    - VITE_UNICLOUD_ACCESS_KEY=你的uniCloud访问密钥
- *    - VITE_UNICLOUD_SECRET_KEY=你的uniCloud安全密钥
  * 2. 若未配置环境变量，本文件会自动回退使用下方与 manifest.json 完全一致的默认配置。
  *
  * 字段官方参考文档：https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html
@@ -33,14 +30,6 @@ export default defineManifestConfig({
 
   // 1. DCloud / HBuilderX 应用唯一标识（可在 HBuilderX 菜单中重新获取，或通过 VITE_DCLOUD_APPID 覆盖）
   'appid': env.VITE_DCLOUD_APPID || '',
-
-  // 2. uniCloud 阿里云/支付宝云空间配置（敏感凭证建议置于 .env.local 中）
-  'uniCloud': {
-    provider: 'alipay',
-    spaceId: env.VITE_UNICLOUD_SPACE_ID || '',
-    accessKey: env.VITE_UNICLOUD_ACCESS_KEY || '',
-    secretKey: env.VITE_UNICLOUD_SECRET_KEY || ''
-  },
 
   'description': '',
   'versionName': '1.0.0',

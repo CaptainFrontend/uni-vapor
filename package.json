@@ -98,10 +98,10 @@
     "test:mp-weixin": "uni-test mp-weixin"
   },
   "dependencies": {
-    "@dcloudio/uni-app": "3.0.0-5030420261029002",
-    "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
-    "@dcloudio/uni-components": "3.0.0-5030420261029002",
-    "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
+    "@dcloudio/uni-app": "3.0.0-5030920261208003",
+    "@dcloudio/uni-cli-shared": "3.0.0-5030920261208003",
+    "@dcloudio/uni-components": "3.0.0-5030920261208003",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
     "crypto-js": "^4.2.0",
     "json5": "^2.2.3",
     "minimatch": "^10.2.5",
