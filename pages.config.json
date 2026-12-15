@@ -3,7 +3,7 @@
     {
       "path": "src/pages/ai/ai",
       "layout": "navbar",
-      "showBack": true,
+      "showBack": false,
       "enablePullDownRefresh": false,
       "style": {
         "navigationBarTitleText": "AI 智能助手",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AiPage from '@/src/pages/ai/ai.uvue';
 import BasicPage from '@/src/pages/basic/basic.uvue';
 import FunctionPage from '@/src/pages/function/function.uvue';
 import MePage from '@/src/pages/me/me.uvue';
@@ -7,7 +8,7 @@ import { reactive, watch } from 'vue';
 import { useTabbar } from '@/src/tabbar/index.ts';
 
 const { curIdx } = useTabbar();
-const renderedTabs: Array<boolean> = reactive([false, false, false, false]);
+const renderedTabs: Array<boolean> = reactive([false, false, false, false, false]);
 
 if (curIdx.value >= 0 && curIdx.value < renderedTabs.length) {
   renderedTabs[curIdx.value] = true;
@@ -33,10 +34,13 @@ function isTabRendered(index: number): boolean {
     <TabContent v-if="isTabRendered(1)" :content-index="1" title="tabbar.basic" :enable-pull-down-refresh="true" :show-back="false">
       <BasicPage />
     </TabContent>
-    <TabContent v-if="isTabRendered(2)" :content-index="2" title="tabbar.function" :enable-pull-down-refresh="true" :show-back="false" custom-page-class="init-page" custom-page-style="background-color: transparent;">
+    <TabContent v-if="isTabRendered(2)" :content-index="2" title="AI 智能助手" :enable-pull-down-refresh="false" :show-back="false">
+      <AiPage />
+    </TabContent>
+    <TabContent v-if="isTabRendered(3)" :content-index="3" title="tabbar.function" :enable-pull-down-refresh="true" :show-back="false" custom-page-class="init-page" custom-page-style="background-color: transparent;">
       <FunctionPage />
     </TabContent>
-    <TabContent v-if="isTabRendered(3)" :content-index="3" title="tabbar.me" :enable-pull-down-refresh="true" :show-back="false">
+    <TabContent v-if="isTabRendered(4)" :content-index="4" title="tabbar.me" :enable-pull-down-refresh="true" :show-back="false">
       <MePage />
     </TabContent>
   </view>
