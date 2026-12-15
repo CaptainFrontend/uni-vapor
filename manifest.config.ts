@@ -107,14 +107,14 @@ export default defineManifestConfig({
   },
   'web': {
     router: {
-      mode: 'hash',
+      mode: 'history',
       base: './'
     },
     darkmode: true
   },
   'h5': {
     router: {
-      mode: 'hash',
+      mode: 'history',
       base: './'
     },
     darkmode: true

@@ -1,8 +1,10 @@
 @import 'tailwindcss' source(none);
+@import './src/ui/tokens/generated/tokens.css';
 @config "./tailwind.config.js";
 @source "./src/pages/**/*.{uts,uvue}";
 @source "./src/sub/**/*.{uts,uvue}";
 @source "./src/components/**/*.{uts,uvue}";
+@source "./src/layouts/**/*.{uts,uvue}";
 @custom-variant system-dark {
   @media (prefers-color-scheme: dark) {
     @slot;
@@ -97,7 +99,7 @@
     padding-bottom: 10px;
     padding-left: 18px;
     border-radius: 20px;
-    background-color: #9e58e9;
+    background-color: var(--theme-color, #37c2bc);
     color: #fff;
     font-size: 26px;
   }

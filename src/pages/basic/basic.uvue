@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
-import { useAppRoot } from '@/src/hooks/useAppRoot.ts';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
-import { useThemeStore } from '@/src/store/index.ts';
+import { getGlobalAppRootContext } from '@/src/hooks/useAppRoot.ts';
+import { useToast } from '@/src/components/index.ts';
 import { curIdx, resolveTabIndexByKey, useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
 import { useRoute, useRouter } from '@/uni_modules/route-bestX/index.uts';
 import AppText from '@/src/components/AppText/AppText.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
 
 definePage({
-  name: 'basic', // 路由名：供 router.push({ name: 'basic', params }) 命中本页
+  name: 'basic',
   debug: false,
   layout: 'navbar',
   showBack: false,
@@ -23,7 +25,6 @@ definePage({
   }
 });
 
-// 页面文件同时可作为模式 4 的 Tab 子页使用：嵌套时由 useTabPage() 接管页面生命周期
 useTabPageShell('basic');
 
 const {
@@ -34,10 +35,6 @@ const {
 
 const router = useRouter();
 const toast = useToast();
-const themeStore = useThemeStore();
-const isDark = computed((): boolean => themeStore.state.isDark);
-
-/** 本页路由（响应式、只读）：从首页「路由跳转示例」带不同 query 切进来时，query 在这里读到 */
 const route = useRoute();
 
 type RouteQueryRow = {
@@ -45,7 +42,13 @@ type RouteQueryRow = {
   value: string;
 };
 
-/** query 是 Map，模板里 v-for 前先摊成数组 */
+type BasicEntryItem = {
+  title: string;
+  desc: string;
+  path: string;
+  badge: string;
+};
+
 const routeQueryRows = computed((): RouteQueryRow[] => {
   const rows: RouteQueryRow[] = [];
   route.query.forEach((value: string, key: string): void => {
@@ -54,254 +57,126 @@ const routeQueryRows = computed((): RouteQueryRow[] => {
   return rows;
 });
 
-/** route.name 可能为 null，展示前先兜底 */
-const routeNameText = computed((): string => {
-  const name = route.name;
-  if (name == null) {
-    return 'null';
-  }
-  return name;
-});
+const routeNameText = computed((): string => (route.name != null ? route.name : '—'));
 
-const cardStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: 'var(--ui-bg-card)',
-    borderColor: 'var(--ui-border-color)'
-  };
-});
-
-const subtleStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: 'var(--ui-bg-subtle)',
-    borderColor: 'var(--ui-border-color)'
-  };
-});
-
-const guideBannerStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: isDark.value ? '#3b82f624' : '#3b82f614',
-    borderColor: isDark.value ? '#3b82f64d' : '#3b82f633'
-  };
-});
-
-const guideTextColor = computed((): string => {
-  return isDark.value ? '#93c5fd' : '#1d4ed8';
-});
-
-const warnTextColor = computed((): string => {
-  return isDark.value ? '#fcd34d' : '#b45309';
-});
-
-// 监听 navbar 自定义下拉刷新事件
-onNavbarPullDownRefresh(() => {
-  // 所有已挂载 Tab 都会收到全局刷新事件，只处理当前激活的基础页
-  if (curIdx.value != resolveTabIndexByKey('basic')) {
-    return;
-  }
-  console.log('基础页面刷新中...');
-  setTimeout(() => {
-    stopNavbarPullDownRefresh();
-    // 异步完成时再次门控：刷新期间若已切走则忽略后续业务逻辑
-    if (curIdx.value != resolveTabIndexByKey('basic')) {
-      return;
-    }
-    toast.success('基础页面刷新成功');
-  }, 1000);
-});
-
-const appRoot = useAppRoot();
-const appRootRef = ref<ComponentPublicInstance | null>(null);
-
-onBasicLoad(() => {
-  console.log('onBasicLoad', '基础 Tab 加载了👋', appRoot);
-});
-
-onMounted(() => {
-  console.log('onMounted', '基础 Tab 挂载完成🎉', appRootRef.value);
-});
-
-onBasicShow(() => {
-  console.log('onBasicShow', '基础 Tab 显示了👀');
-});
-
-onBasicHide(() => {
-  stopNavbarPullDownRefresh();
-  console.log('onBasicHide', '基础 Tab 隐藏了👉');
-});
-
-// =========================================================================
-// 【可选删除】以下数据与方法仅供脚手架基础功能演示使用。
-// =========================================================================
-type BasicDemoItem = {
-  id: string;
-  title: string;
-  desc: string;
-  btnText: string;
-  path: string;
-};
-
-const demoList: Array<BasicDemoItem> = [
+const basicEntries: BasicEntryItem[] = [
   {
-    id: 'exampleList',
-    title: '列表页示例（list-view）',
-    desc: '演示原生列表复用渲染、类型化数据模型与路由跳转传参。',
-    btnText: '进入列表页示例',
-    path: '/src/sub/examples/list'
+    title: '列表页示例',
+    desc: '基础列表数据加载与展示',
+    path: '/src/sub/examples/list',
+    badge: '列表'
   },
   {
-    id: 'exampleDetail',
-    title: '详情页示例（onLoad 参数）',
-    desc: '演示页面接收路由参数与 TypeScript 计算属性安全渲染。',
-    btnText: '进入详情页示例',
-    path: '/src/sub/examples/detail'
+    title: '详情页示例',
+    desc: '路由参数传参与详情页渲染',
+    path: '/src/sub/examples/detail?id=vapor-ts-01&title=详情示例',
+    badge: '详情'
   },
   {
-    id: 'exampleForm',
-    title: '表单页示例（校验与提交）',
-    desc: '演示强类型表单数据结构、前端校验规则与请求提交反馈。',
-    btnText: '进入表单页示例',
-    path: '/src/sub/examples/form'
+    title: '表单页示例',
+    desc: '表单校验与统一 Toast 反馈',
+    path: '/src/sub/examples/form',
+    badge: '表单'
   },
   {
-    id: 'exampleCapabilities',
-    title: '综合能力示例（弹窗/Store/API/存储）',
-    desc: '演示弹窗、Pinia Vapor 状态管理、API 请求与本地持久化能力。',
-    btnText: '进入综合能力示例',
-    path: '/src/sub/examples/capabilities'
+    title: '能力与组件实验室',
+    desc: '查看基础、UI、网络、平台与工程全量能力',
+    path: '/src/sub/examples/capabilities',
+    badge: 'Lab'
   }
 ];
 
-function navigateToDemo(url: string): void {
-  router.push({
-    path: url,
-    query: {
-      a: '1',
-      b: '2'
+onNavbarPullDownRefresh(() => {
+  if (curIdx.value != resolveTabIndexByKey('basic')) {
+    return;
+  }
+  setTimeout((): void => {
+    stopNavbarPullDownRefresh();
+    if (curIdx.value != resolveTabIndexByKey('basic')) {
+      return;
     }
-  });
-}
+    toast.success('基础页刷新完成');
+  }, 600);
+});
 
-// 复制一键清除 Demo 命令
-function copyCleanDemoCommand(): void {
-  uni.setClipboardData({
-    data: 'pnpm clean:demo',
-    showToast: false,
-    success: (): void => {
-      toast.success('已复制清除命令');
-    }
-  });
+const appRootRef = ref<ComponentPublicInstance | null>(null);
+
+onMounted(() => {
+  if (appRootRef.value != null) {
+    getGlobalAppRootContext()?.doUpdateHeight();
+  }
+});
+
+onBasicLoad(() => {});
+onBasicShow(() => {});
+onBasicHide(() => {});
+
+function navigateTo(path: string): void {
+  router.push(path);
 }
-// =================== 【可选删除】基础演示 Demo 数据与跳转方法 结束 ===================
 </script>
 
-<template root="appRootRef">
-  <view class="flex flex-col p-[16px] pb-safe">
-    <!-- 当前路由参数（useRoute） -->
-    <view class="rounded-[12px] p-[16px] mb-[16px] border-[1px] border-solid flex flex-col" :style="cardStyle">
-      <view class="flex flex-row items-center justify-between mb-[10px]">
-        <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
-          🧭 当前路由参数（useRoute）
-        </AppText>
-        <text class="text-[11px]" style="color: var(--ui-text-muted);">切走再回来自动刷新</text>
-      </view>
-      <view class="flex flex-row items-start justify-between mb-[4px]">
-        <text class="text-[12px] mr-[10px]" style="color: var(--ui-text-secondary);">route.path</text>
-        <text class="text-[12px] font-semibold flex-1 text-right" style="color: var(--ui-text-primary); font-family: monospace;">
-          {{ route.path }}
-        </text>
-      </view>
-      <view class="flex flex-row items-center justify-between mb-[4px]">
-        <text class="text-[12px] mr-[10px]" style="color: var(--ui-text-secondary);">route.name</text>
-        <text class="text-[12px] font-semibold" style="color: var(--ui-text-primary);">{{ routeNameText }}</text>
-      </view>
-      <view class="flex flex-row items-center justify-between">
-        <text class="text-[12px] mr-[10px]" style="color: var(--ui-text-secondary);">route.query</text>
-        <text class="text-[12px] font-semibold" style="color: var(--ui-text-primary);">{{ routeQueryRows.length }} 项</text>
-      </view>
-      <view v-for="row in routeQueryRows" :key="row.key" class="flex flex-row items-center justify-between mt-[4px] pl-[8px]">
-        <text class="text-[11px] mr-[10px]" style="color: var(--theme-color); font-family: monospace;">{{ row.key }}</text>
-        <text class="text-[11px] font-semibold flex-1 text-right" style="color: var(--ui-text-primary); font-family: monospace;">
-          {{ row.value }}
-        </text>
-      </view>
-      <text v-if="routeQueryRows.length == 0" class="text-[12px] leading-[18px] mt-[6px]" style="color: var(--ui-text-muted);">
-        本页暂无 query 参数：从首页「路由跳转示例」点按钮带参数进入，这里会实时显示。
-      </text>
-      <text class="text-[11px] leading-[17px] mt-[8px]" :style="{ color: warnTextColor }">
-        🔔 官方 uni.switchTab 路径不能带参数：这里能读到 query，是本项目自定义 TabBar 路由层的兼容能力，一般业务页可直接使用；特殊场景请自行改用 store / 全局状态。
-      </text>
-    </view>
-
-    <!-- 顶部开发指引提示（正式业务可直接移除） -->
-    <view class="rounded-[12px] p-[14px] mb-[16px] border-[1px] border-solid flex flex-row items-start" :style="guideBannerStyle">
-      <text class="text-[14px] mr-[8px]">💡</text>
-      <view class="flex-1 flex flex-col">
-        <text class="text-[13px] font-semibold mb-[4px]" :style="{ color: guideTextColor }">
-          开发指引（可删除）：
-        </text>
-        <text class="text-[12px] leading-[18px]" :style="{ color: guideTextColor }">
-          本页面所有卡片均为 uni-app-vapor 基础能力演示 Demo。开发正式业务时，可直接删除本列表与对应的 /src/sub/*BasicDemo 分包目录。
-        </text>
-        <text class="text-[12px] leading-[18px] mt-[4px]" :style="{ color: guideTextColor }">
-          也可执行下方命令一键清除全部 Demo 内容（加 --dry-run 可先预览删除范围）。
-        </text>
-        <view
-          class="mt-[10px] px-[12px] py-[8px] rounded-[8px] border-[1px] border-solid border-[#334155] bg-[#0f172a] flex flex-row items-center justify-between active:opacity-85"
-          @click="copyCleanDemoCommand"
-        >
-          <text class="text-[11px] text-[#38bdf8] flex-1" style="font-family: monospace;">
-            pnpm clean:demo
-          </text>
-          <text class="text-[11px] text-[#cbd5e1] ml-[8px]">
-            点击复制
-          </text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 基础能力演示列表 -->
-    <view
-      v-for="item in demoList"
-      :key="item.id"
-      class="rounded-[12px] p-[16px] mb-[16px] border-[1px] border-solid flex flex-col"
-      :style="cardStyle"
-    >
-      <view class="flex flex-row items-center justify-between mb-[10px]">
-        <view class="flex flex-row items-center flex-1 mr-[8px]">
-          <view class="w-[3px] h-[16px] rounded-[2px] mr-[8px]" style="background-color: var(--theme-color);" />
-          <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
-            {{ item.title }}
+<template>
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <AppSection title="当前路由快照 (useRoute)" description="验证 TabBar 路由参数透传与响应式读取" class="mb-4">
+      <AppCard>
+        <view class="flex flex-row items-center justify-between mb-2">
+          <AppText variant="caption" tone="secondary">
+            route.path
+          </AppText>
+          <AppText variant="caption" weight="600">
+            {{ route.path }}
           </AppText>
         </view>
-        <wd-tag type="danger" variant="light" size="small">
-          可删除 Demo
-        </wd-tag>
-      </view>
-
-      <view class="mb-[12px]">
-        <AppText variant="body" :size="13" color="var(--ui-text-secondary)">
-          {{ item.desc }}
-        </AppText>
-      </view>
-
-      <view class="p-[12px] rounded-[8px] border-[1px] border-solid mb-[14px] flex flex-col" :style="subtleStyle">
-        <view class="flex flex-row items-center flex-wrap mb-[4px]">
-          <text class="text-[11px] font-semibold mr-[6px]" style="color: var(--ui-text-secondary);">
-            对应 sub 路径:
-          </text>
-          <text class="text-[11px]" style="color: var(--theme-color); font-family: monospace;">
-            {{ item.path }}
-          </text>
+        <view class="flex flex-row items-center justify-between mb-2">
+          <AppText variant="caption" tone="secondary">
+            route.name
+          </AppText>
+          <AppText variant="caption" weight="600">
+            {{ routeNameText }}
+          </AppText>
         </view>
-        <text class="text-[11px] leading-[17px]" style="color: var(--ui-text-muted);">
-          提示：正式业务开发时，可删除此卡片及对应的 sub 演示目录与 pages.json 路由。
-        </text>
-      </view>
+        <view class="flex flex-row items-center justify-between mb-2">
+          <AppText variant="caption" tone="secondary">
+            route.query
+          </AppText>
+          <AppBadge :text="`${routeQueryRows.length} 项`" tone="primary" />
+        </view>
+        <view
+          v-for="row in routeQueryRows"
+          :key="row.key"
+          class="flex flex-row items-center justify-between py-1"
+        >
+          <AppText variant="label" tone="primary">
+            {{ row.key }}
+          </AppText>
+          <AppText variant="caption">
+            {{ row.value }}
+          </AppText>
+        </view>
+        <AppText v-if="routeQueryRows.length == 0" variant="caption" tone="muted" class="mt-1">
+          当前无 query 参数，可从首页「带参跳转 Basic Tab」触发测试。
+        </AppText>
+      </AppCard>
+    </AppSection>
 
-      <wd-button type="primary" variant="base" size="medium" @click="navigateToDemo(item.path)">
-        {{ item.btnText }}
-      </wd-button>
-    </view>
+    <AppSection title="基础示例入口" description="已与能力与组件实验室统一对齐">
+      <view v-for="item in basicEntries" :key="item.path" class="mb-3">
+        <AppCard clickable @click="navigateTo(item.path)">
+          <view class="flex flex-row items-center justify-between min-h-[44px]">
+            <view class="flex flex-col flex-1 pr-2">
+              <AppText variant="subtitle">
+                {{ item.title }}
+              </AppText>
+              <AppText variant="caption" tone="secondary" class="mt-1">
+                {{ item.desc }}
+              </AppText>
+            </view>
+            <AppBadge :text="item.badge" tone="info" />
+          </view>
+        </AppCard>
+      </view>
+    </AppSection>
   </view>
 </template>
 

@@ -139,7 +139,37 @@
           "layout": "navbar",
           "showBack": true,
           "style": {
-            "navigationBarTitleText": "核心能力示例",
+            "navigationBarTitleText": "能力与组件实验室",
+            "navigationStyle": "custom",
+            "mp-alipay": {
+              "transparentTitle": "always",
+              "titlePenetrate": "YES",
+              "defaultTitle": ""
+            }
+          }
+        },
+        {
+          "path": "components",
+          "name": "componentsShowcase",
+          "layout": "navbar",
+          "showBack": true,
+          "style": {
+            "navigationBarTitleText": "公共组件库展厅",
+            "navigationStyle": "custom",
+            "mp-alipay": {
+              "transparentTitle": "always",
+              "titlePenetrate": "YES",
+              "defaultTitle": ""
+            }
+          }
+        },
+        {
+          "path": "design-system",
+          "name": "designSystem",
+          "layout": "navbar",
+          "showBack": true,
+          "style": {
+            "navigationBarTitleText": "设计系统规范",
             "navigationStyle": "custom",
             "mp-alipay": {
               "transparentTitle": "always",

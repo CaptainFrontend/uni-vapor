@@ -1,3 +1,6 @@
+import { showToast } from '@/src/components/AppToast/toastService.ts';
+import type { ToastType } from '@/src/components/AppToast/types.ts';
+
 /**
  * UI 插件适配层（已接入 Wot UI X · uni_modules 模式）
  *
@@ -32,12 +35,15 @@ export const WOT_UI_X_META: UiPluginStatus = {
 export type FeedbackKind = 'info' | 'success' | 'warning' | 'error';
 
 /**
- * 统一轻提示适配入口（桥接至跨端原生 uni.showToast）
+ * 统一轻提示适配入口（已收敛至 AppToast 统一服务）
+ *
+ * @deprecated 请优先使用 `@/src/components/index.ts` 导出的 `showToast()` 或 `useToast()`
  */
-export function showUiFeedback(message: string, kind: FeedbackKind = 'info'): void {
-  const icon = kind === 'success' ? 'success' : (kind === 'error' ? 'error' : 'none');
-  uni.showToast({
-    title: message,
-    icon
+export function showUiFeedback(message: string, kind: FeedbackKind = 'info', duration: number = 2000): void {
+  const toastType: ToastType = kind;
+  showToast({
+    type: toastType,
+    message,
+    duration
   });
 }

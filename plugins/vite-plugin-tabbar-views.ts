@@ -624,13 +624,7 @@ export function generateTabViews(projectRoot: string, options: TabbarViewsOption
     })
     .join('\n');
 
-  const tabViewsContent = `<template>
-  <view class="tab-views-container" style="position: relative; display: flex; flex-direction: column; flex: 1; height: 100%;">
-${contentBlocks}
-  </view>
-</template>
-
-<script setup lang="ts">
+  const tabViewsContent = `<script setup lang="ts">
 ${importLines}
 import TabContent from './TabContent.uvue';
 import { reactive, watch } from 'vue';
@@ -654,6 +648,12 @@ function isTabRendered(index: number): boolean {
   return renderedTabs[index] == true;
 }
 </script>
+
+<template>
+  <view class="tab-views-container" style="position: relative; display: flex; flex-direction: column; flex: 1; height: 100%;">
+${contentBlocks}
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .tab-views-container {

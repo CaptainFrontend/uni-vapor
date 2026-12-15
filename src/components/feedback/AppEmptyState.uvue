@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+
+type EmptyPreset = {
+  icon: string;
+  title: string;
+  description: string;
+};
+
+const props = defineProps({
+  /** 预设场景：default | search | data | content */
+  preset: {
+    type: String,
+    default: 'default'
+  },
+  /** 自定义标题（传入时覆盖预设） */
+  title: {
+    type: String,
+    default: ''
+  },
+  /** 自定义描述（传入时覆盖预设） */
+  description: {
+    type: String,
+    default: ''
+  },
+  /** 自定义图标名称（uni-icons） */
+  icon: {
+    type: String,
+    default: ''
+  },
+  /** 可选操作按钮文案（非空时显示按钮） */
+  actionText: {
+    type: String,
+    default: ''
+  }
+});
+
+const emit = defineEmits<{
+  action: [];
+}>();
+
+const presetConfig = computed((): EmptyPreset => {
+  if (props.preset == 'search') {
+    return {
+      icon: 'search',
+      title: '未找到匹配结果',
+      description: '请尝试更换关键词或筛选条件'
+    };
+  }
+  if (props.preset == 'data') {
+    return {
+      icon: 'list',
+      title: '暂无数据',
+      description: '当前列表还没有任何记录'
+    };
+  }
+  if (props.preset == 'content') {
+    return {
+      icon: 'folder-add',
+      title: '暂无内容',
+      description: '稍后再来看看或尝试刷新页面'
+    };
+  }
+  return {
+    icon: 'info',
+    title: '暂无内容',
+    description: '当前页面暂无可展示的信息'
+  };
+});
+
+const resolvedIcon = computed((): string => (props.icon != '' ? props.icon : presetConfig.value.icon));
+const resolvedTitle = computed((): string => (props.title != '' ? props.title : presetConfig.value.title));
+const resolvedDescription = computed((): string => (props.description != '' ? props.description : presetConfig.value.description));
+const hasDescription = computed((): boolean => resolvedDescription.value != '');
+const hasAction = computed((): boolean => props.actionText != '');
+
+const iconWrapStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle, #f1f5f9)',
+    borderColor: 'var(--ui-border-color, #e2e8f0)'
+  };
+});
+
+function handleAction(): void {
+  emit('action');
+}
+</script>
+
+<template>
+  <view class="flex flex-col items-center justify-center px-6 py-10 w-full">
+    <view
+      class="w-[56px] h-[56px] rounded-full border flex items-center justify-center mb-4"
+      :style="iconWrapStyle"
+    >
+      <AppIcon :name="resolvedIcon" size="lg" tone="muted" />
+    </view>
+
+    <AppText variant="subtitle" class="text-ink-primary text-center mb-1">
+      {{ resolvedTitle }}
+    </AppText>
+
+    <AppText v-if="hasDescription" variant="caption" class="text-ink-secondary text-center mb-4">
+      {{ resolvedDescription }}
+    </AppText>
+
+    <view v-if="hasAction" class="mt-2">
+      <wd-button type="primary" size="medium" @click="handleAction">
+        {{ props.actionText }}
+      </wd-button>
+    </view>
+
+    <slot></slot>
+  </view>
+</template>

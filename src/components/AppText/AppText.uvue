@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useFontStore } from '@/src/store/index.ts';
+import { SEMANTIC_TOKENS } from '@/src/ui/index.ts';
 
 /** 字体排版预设 */
 type AppTextVariantStyle = {
@@ -15,6 +16,11 @@ const props = defineProps({
   variant: {
     type: String,
     default: 'body'
+  },
+  /** 语义色调：default | secondary | muted | primary | success | warning | danger | info | link */
+  tone: {
+    type: String,
+    default: 'default'
   },
   /** 覆盖基础字号（px，传入后仍会乘全局缩放） */
   size: {
@@ -36,32 +42,63 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  /** 可选文字颜色；不传时由 class 中的 text-[#...] 控制 */
+  /** 可选文字颜色；传入时优先于 tone */
   color: {
     type: String,
     default: ''
+  },
+  /** 最大显示行数（> 0 时启用多行省略） */
+  lines: {
+    type: Number,
+    default: 0
   }
 });
 
 /**
  * 解析 variant 对应的基础排版值
- * @param variant 排版预设名
- * @returns 基础字号、字重与行高（未乘全局缩放）
  */
 function resolveVariantStyle(variant: string): AppTextVariantStyle {
   if (variant == 'title') {
-    return { fontSize: 20, fontWeight: 'bold', lineHeight: 28 };
+    return { fontSize: 22, fontWeight: '600', lineHeight: 28 };
   }
   if (variant == 'subtitle') {
-    return { fontSize: 16, fontWeight: 'bold', lineHeight: 24 };
+    return { fontSize: 16, fontWeight: '600', lineHeight: 24 };
   }
   if (variant == 'caption') {
-    return { fontSize: 12, fontWeight: 'normal', lineHeight: 18 };
+    return { fontSize: 12, fontWeight: '400', lineHeight: 18 };
   }
   if (variant == 'label') {
-    return { fontSize: 13, fontWeight: '500', lineHeight: 20 };
+    return { fontSize: 11, fontWeight: '500', lineHeight: 16 };
   }
-  return { fontSize: 14, fontWeight: 'normal', lineHeight: 22 };
+  return { fontSize: 14, fontWeight: '400', lineHeight: 22 };
+}
+
+function resolveToneColor(tone: string): string {
+  if (tone == 'primary' || tone == 'link') {
+    return 'var(--theme-color, #37c2bc)';
+  }
+  if (tone == 'success') {
+    return SEMANTIC_TOKENS.success.base;
+  }
+  if (tone == 'warning') {
+    return SEMANTIC_TOKENS.warning.base;
+  }
+  if (tone == 'danger') {
+    return SEMANTIC_TOKENS.danger.base;
+  }
+  if (tone == 'info') {
+    return SEMANTIC_TOKENS.info.base;
+  }
+  if (tone == 'secondary') {
+    return 'var(--ui-text-secondary, #475569)';
+  }
+  if (tone == 'muted') {
+    return 'var(--ui-text-muted, #94a3b8)';
+  }
+  if (tone == 'default') {
+    return 'var(--ui-text-primary, #0f172a)';
+  }
+  return '';
 }
 
 /** 全局字号 Store：比例变化时，所有 AppText 自动重新计算 */
@@ -76,6 +113,7 @@ const textStyle = computed((): string => {
   const fontSize = Math.round(baseSize * scale);
   const lineHeight = Math.round(baseLineHeight * scale);
   const fontWeight = props.weight != '' ? props.weight : variantStyle.fontWeight;
+  const resolvedColor = props.color != '' ? props.color : resolveToneColor(props.tone);
 
   const styles: Array<string> = [];
   styles.push(`font-size: ${fontSize}px;`);
@@ -84,8 +122,16 @@ const textStyle = computed((): string => {
   if (props.fontFamily != '') {
     styles.push(`font-family: ${props.fontFamily};`);
   }
-  if (props.color != '') {
-    styles.push(`color: ${props.color};`);
+  if (resolvedColor != '') {
+    styles.push(`color: ${resolvedColor};`);
+  }
+  if (props.variant == 'link' || props.tone == 'link') {
+    styles.push('text-decoration: underline;');
+  }
+  if (props.lines > 0) {
+    styles.push(`lines: ${props.lines};`);
+    styles.push('overflow: hidden;');
+    styles.push('text-overflow: ellipsis;');
   }
   return styles.join('');
 });
@@ -93,7 +139,9 @@ const textStyle = computed((): string => {
 
 <template>
   <!-- 单根 text：父级 class 会自动合并到根节点，无需 custom-class -->
-  <text class="app-text" :style="textStyle"><slot /></text>
+  <text class="app-text" :style="textStyle">
+    <slot />
+  </text>
 </template>
 
 <style></style>

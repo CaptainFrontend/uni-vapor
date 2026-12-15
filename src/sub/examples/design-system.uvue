@@ -1,0 +1,435 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useThemeStore } from '@/src/store/index.ts';
+import {
+  BRAND_TOKENS,
+  NEUTRAL_TOKENS,
+  RADIUS_TOKENS,
+  SEMANTIC_TOKENS,
+  SHADOW_TOKENS,
+  SPACING_TOKENS
+} from '@/src/ui/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+
+definePage({
+  name: 'designSystem',
+  layout: 'navbar',
+  showBack: true,
+  style: {
+    navigationBarTitleText: '设计系统规范',
+    navigationStyle: 'custom'
+  }
+});
+
+type SwatchItem = {
+  label: string;
+  hex: string;
+};
+
+type ScaleBarItem = {
+  label: string;
+  value: string;
+};
+
+type TypeSpecItem = {
+  name: string;
+  size: string;
+  weight: string;
+  sample: string;
+};
+
+const themeStore = useThemeStore();
+const isDark = computed((): boolean => themeStore.state.isDark);
+const activePrimary = computed((): string => themeStore.state.activeTheme);
+const isTechBlue = computed((): boolean => themeStore.state.theme === BRAND_TOKENS.presets.techBlue);
+
+const inputNormal = ref<string>('');
+const inputError = ref<string>('格式错误示例');
+const switchChecked = ref<boolean>(true);
+const pressActive = ref<boolean>(false);
+
+const cardStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-card)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const subtleStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const brandSwatches: SwatchItem[] = [
+  { label: '50', hex: BRAND_TOKENS.scale['50'] },
+  { label: '100', hex: BRAND_TOKENS.scale['100'] },
+  { label: '200', hex: BRAND_TOKENS.scale['200'] },
+  { label: '300', hex: BRAND_TOKENS.scale['300'] },
+  { label: '400', hex: BRAND_TOKENS.scale['400'] },
+  { label: '500', hex: BRAND_TOKENS.scale['500'] },
+  { label: '600', hex: BRAND_TOKENS.scale['600'] },
+  { label: '700', hex: BRAND_TOKENS.scale['700'] },
+  { label: '800', hex: BRAND_TOKENS.scale['800'] },
+  { label: '900', hex: BRAND_TOKENS.scale['900'] }
+];
+
+const neutralSwatches: SwatchItem[] = [
+  { label: '50', hex: NEUTRAL_TOKENS['50'] },
+  { label: '100', hex: NEUTRAL_TOKENS['100'] },
+  { label: '200', hex: NEUTRAL_TOKENS['200'] },
+  { label: '300', hex: NEUTRAL_TOKENS['300'] },
+  { label: '400', hex: NEUTRAL_TOKENS['400'] },
+  { label: '500', hex: NEUTRAL_TOKENS['500'] },
+  { label: '600', hex: NEUTRAL_TOKENS['600'] },
+  { label: '700', hex: NEUTRAL_TOKENS['700'] },
+  { label: '800', hex: NEUTRAL_TOKENS['800'] },
+  { label: '900', hex: NEUTRAL_TOKENS['900'] }
+];
+
+const spacingList: ScaleBarItem[] = [
+  { label: 'space-1', value: SPACING_TOKENS['1'] },
+  { label: 'space-2', value: SPACING_TOKENS['2'] },
+  { label: 'space-3', value: SPACING_TOKENS['3'] },
+  { label: 'space-4', value: SPACING_TOKENS['4'] },
+  { label: 'space-5', value: SPACING_TOKENS['5'] },
+  { label: 'space-6', value: SPACING_TOKENS['6'] },
+  { label: 'space-8', value: SPACING_TOKENS['8'] }
+];
+
+const radiusList: ScaleBarItem[] = [
+  { label: 'none', value: RADIUS_TOKENS.none },
+  { label: 'sm', value: RADIUS_TOKENS.sm },
+  { label: 'md', value: RADIUS_TOKENS.md },
+  { label: 'lg', value: RADIUS_TOKENS.lg },
+  { label: 'xl', value: RADIUS_TOKENS.xl },
+  { label: 'full', value: RADIUS_TOKENS.full }
+];
+
+const typeSpecs: TypeSpecItem[] = [
+  { name: '2xl · 22px', size: '22px', weight: '600', sample: '页面主标题 Headline' },
+  { name: 'xl · 18px', size: '18px', weight: '600', sample: '区块标题 Section Title' },
+  { name: 'lg · 16px', size: '16px', weight: '600', sample: '卡片标题 Card Title' },
+  { name: 'md · 14px', size: '14px', weight: '400', sample: '标准正文 Body Text' },
+  { name: 'sm · 12px', size: '12px', weight: '400', sample: '辅助说明 Caption Text' },
+  { name: 'xs · 11px', size: '11px', weight: '500', sample: '标签文本 Label XS' }
+];
+
+const shadowPreviewList = computed((): ScaleBarItem[] => {
+  const s = isDark.value ? SHADOW_TOKENS.dark : SHADOW_TOKENS.light;
+  return [
+    { label: 'shadow-sm', value: s.sm },
+    { label: 'shadow-md', value: s.md },
+    { label: 'shadow-lg', value: s.lg }
+  ];
+});
+
+function toggleDarkMode(): void {
+  const nextMode = isDark.value ? 'light' : 'dark';
+  themeStore.setThemeMode(nextMode);
+}
+
+function selectBrandColor(color: string): void {
+  themeStore.setTheme(color);
+}
+
+function triggerPressDemo(): void {
+  pressActive.value = true;
+  setTimeout((): void => {
+    pressActive.value = false;
+  }, 160);
+}
+</script>
+
+<template>
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <!-- 1. 主题模式与候选品牌方案切换 -->
+    <view class="rounded-ui-lg border p-4 flex flex-col mb-4" :style="cardStyle">
+      <view class="flex flex-row items-center justify-between mb-3">
+        <view class="flex flex-col">
+          <AppText class="text-[18px] font-semibold text-ink-primary">
+            Design System 规范展厅
+          </AppText>
+          <AppText class="text-[12px] text-ink-secondary mt-1">
+            单源 Token 驱动 · 实时主题与组件验证
+          </AppText>
+        </view>
+        <wd-button type="primary" size="small" @click="toggleDarkMode">
+          {{ isDark ? '切换 Light' : '切换 Dark' }}
+        </wd-button>
+      </view>
+
+      <view class="flex flex-row items-center flex-wrap mb-3">
+        <view class="mr-2 mb-2">
+          <wd-button
+            :type="isTechBlue ? 'info' : 'primary'"
+            :variant="isTechBlue ? 'plain' : 'base'"
+            size="small"
+            @click="selectBrandColor(BRAND_TOKENS.presets.teal)"
+          >
+            方案 B：智慧青绿 (#37c2bc)
+          </wd-button>
+        </view>
+        <view class="mb-2">
+          <wd-button
+            :type="isTechBlue ? 'primary' : 'info'"
+            :variant="isTechBlue ? 'base' : 'plain'"
+            size="small"
+            @click="selectBrandColor(BRAND_TOKENS.presets.techBlue)"
+          >
+            方案 A：科技蓝 (#0957DE)
+          </wd-button>
+        </view>
+      </view>
+
+      <view class="rounded-ui-md border px-3 py-2 flex flex-row items-center justify-between" :style="subtleStyle">
+        <AppText class="text-[12px] text-ink-secondary">
+          当前激活主色
+        </AppText>
+        <AppText class="text-[12px] font-semibold text-primary">
+          {{ activePrimary }}
+        </AppText>
+      </view>
+    </view>
+
+    <!-- 2. 品牌色阶与中性色 -->
+    <view class="rounded-ui-lg border p-4 flex flex-col mb-4" :style="cardStyle">
+      <AppText class="text-[16px] font-semibold text-ink-primary mb-3">
+        品牌色阶 (Brand 50-900)
+      </AppText>
+      <view class="flex flex-row flex-wrap mb-3">
+        <view
+          v-for="item in brandSwatches"
+          :key="item.label"
+          class="flex flex-col items-center w-[56px] mr-2 mb-2"
+        >
+          <view
+            class="w-[44px] h-[32px] rounded-ui-sm border"
+            :style="{ backgroundColor: item.hex, borderColor: 'var(--ui-border-color)' }"
+          ></view>
+          <AppText class="text-[11px] text-ink-secondary mt-1">
+            {{ item.label }}
+          </AppText>
+        </view>
+      </view>
+
+      <AppText class="text-[16px] font-semibold text-ink-primary mb-3">
+        中性色阶 (Neutral 50-900)
+      </AppText>
+      <view class="flex flex-row flex-wrap">
+        <view
+          v-for="item in neutralSwatches"
+          :key="item.label"
+          class="flex flex-col items-center w-[56px] mr-2 mb-2"
+        >
+          <view
+            class="w-[44px] h-[32px] rounded-ui-sm border"
+            :style="{ backgroundColor: item.hex, borderColor: 'var(--ui-border-color)' }"
+          ></view>
+          <AppText class="text-[11px] text-ink-secondary mt-1">
+            {{ item.label }}
+          </AppText>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 语义状态色（图标+文案双通道，禁止仅靠颜色区分） -->
+    <view class="rounded-ui-lg border p-4 flex flex-col mb-4" :style="cardStyle">
+      <AppText class="text-[16px] font-semibold text-ink-primary mb-3">
+        语义状态色 (Semantic Status)
+      </AppText>
+      <view class="flex flex-row flex-wrap">
+        <view
+          class="px-3 py-2 rounded-ui-md border flex flex-row items-center mr-2 mb-2"
+          :style="{ backgroundColor: SEMANTIC_TOKENS.success.light, borderColor: SEMANTIC_TOKENS.success.border }"
+        >
+          <view class="mr-1">
+            <wd-tag type="success" variant="light" size="small">
+              成功
+            </wd-tag>
+          </view>
+          <AppText class="text-[12px]" :style="{ color: SEMANTIC_TOKENS.success.base }">
+            操作已完成
+          </AppText>
+        </view>
+        <view
+          class="px-3 py-2 rounded-ui-md border flex flex-row items-center mr-2 mb-2"
+          :style="{ backgroundColor: SEMANTIC_TOKENS.warning.light, borderColor: SEMANTIC_TOKENS.warning.border }"
+        >
+          <view class="mr-1">
+            <wd-tag type="warning" variant="light" size="small">
+              警告
+            </wd-tag>
+          </view>
+          <AppText class="text-[12px]" :style="{ color: SEMANTIC_TOKENS.warning.base }">
+            请注意核对
+          </AppText>
+        </view>
+        <view
+          class="px-3 py-2 rounded-ui-md border flex flex-row items-center mr-2 mb-2"
+          :style="{ backgroundColor: SEMANTIC_TOKENS.danger.light, borderColor: SEMANTIC_TOKENS.danger.border }"
+        >
+          <view class="mr-1">
+            <wd-tag type="danger" variant="light" size="small">
+              危险
+            </wd-tag>
+          </view>
+          <AppText class="text-[12px]" :style="{ color: SEMANTIC_TOKENS.danger.base }">
+            校验失败
+          </AppText>
+        </view>
+        <view
+          class="px-3 py-2 rounded-ui-md border flex flex-row items-center mb-2"
+          :style="{ backgroundColor: SEMANTIC_TOKENS.info.light, borderColor: SEMANTIC_TOKENS.info.border }"
+        >
+          <view class="mr-1">
+            <wd-tag type="primary" variant="light" size="small">
+              信息
+            </wd-tag>
+          </view>
+          <AppText class="text-[12px]" :style="{ color: SEMANTIC_TOKENS.info.base }">
+            系统提示
+          </AppText>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 字体与文字层级 -->
+    <view class="rounded-ui-lg border p-4 flex flex-col mb-4" :style="cardStyle">
+      <AppText class="text-[16px] font-semibold text-ink-primary mb-3">
+        字体与层级 (Typography)
+      </AppText>
+      <view
+        v-for="spec in typeSpecs"
+        :key="spec.name"
+        class="flex flex-row items-center justify-between py-2 border-b"
+        :style="{ borderColor: 'var(--ui-border-color)' }"
+      >
+        <AppText class="text-ink-primary" :style="{ fontSize: spec.size, fontWeight: spec.weight }">
+          {{ spec.sample }}
+        </AppText>
+        <AppText class="text-[11px] text-ink-muted">
+          {{ spec.name }}
+        </AppText>
+      </view>
+    </view>
+
+    <!-- 5. 间距阶梯、圆角与阴影 -->
+    <view class="rounded-ui-lg border p-4 flex flex-col mb-4" :style="cardStyle">
+      <AppText class="text-[16px] font-semibold text-ink-primary mb-3">
+        间距阶梯 (Spacing)
+      </AppText>
+      <view v-for="sp in spacingList" :key="sp.label" class="flex flex-row items-center mb-2">
+        <AppText class="text-[12px] text-ink-secondary w-[64px] mr-3">
+          {{ sp.label }}
+        </AppText>
+        <view class="h-[12px] rounded-ui-sm bg-primary mr-3" :style="{ width: sp.value }"></view>
+        <AppText class="text-[11px] text-ink-muted">
+          {{ sp.value }}
+        </AppText>
+      </view>
+
+      <AppText class="text-[16px] font-semibold text-ink-primary mt-3 mb-3">
+        圆角体系 (Radius)
+      </AppText>
+      <view class="flex flex-row flex-wrap mb-3">
+        <view
+          v-for="rd in radiusList"
+          :key="rd.label"
+          class="px-3 py-2 border flex flex-col items-center mr-2 mb-2"
+          :style="{ borderRadius: rd.value, borderColor: 'var(--ui-border-strong)', backgroundColor: 'var(--ui-bg-subtle)' }"
+        >
+          <AppText class="text-[12px] text-ink-primary">
+            {{ rd.label }}
+          </AppText>
+          <AppText class="text-[10px] text-ink-muted">
+            {{ rd.value }}
+          </AppText>
+        </view>
+      </view>
+
+      <AppText class="text-[16px] font-semibold text-ink-primary mt-2 mb-3">
+        阴影层级 (Shadow · 亮暗独立校准)
+      </AppText>
+      <view class="flex flex-row flex-wrap">
+        <view
+          v-for="sh in shadowPreviewList"
+          :key="sh.label"
+          class="px-4 py-3 rounded-ui-md border mr-3 mb-2"
+          :style="{ boxShadow: sh.value, backgroundColor: 'var(--ui-bg-elevated)', borderColor: 'var(--ui-border-color)' }"
+        >
+          <AppText class="text-[12px] text-ink-primary">
+            {{ sh.label }}
+          </AppText>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6. wot-ui-x 主题联动（按钮、输入框、开关与动效） -->
+    <view class="rounded-ui-lg border p-4 flex flex-col" :style="cardStyle">
+      <AppText class="text-[16px] font-semibold text-ink-primary mb-3">
+        Wot UI X 组件主题联动（默认热区 >= 44px）
+      </AppText>
+      <view class="flex flex-row flex-wrap mb-3">
+        <view class="mr-2 mb-2">
+          <wd-button type="primary" size="medium">
+            主按钮 (44px)
+          </wd-button>
+        </view>
+        <view class="mr-2 mb-2">
+          <wd-button type="primary" variant="plain" size="medium">
+            幽灵按钮
+          </wd-button>
+        </view>
+        <view class="mr-2 mb-2">
+          <wd-button type="primary" variant="soft" size="medium">
+            浅色按钮
+          </wd-button>
+        </view>
+        <view class="mr-2 mb-2">
+          <wd-button type="primary" disabled size="medium">
+            禁用状态
+          </wd-button>
+        </view>
+        <view class="mb-2">
+          <wd-button type="primary" loading size="medium">
+            加载中
+          </wd-button>
+        </view>
+      </view>
+
+      <view class="flex flex-col mb-3">
+        <view class="mb-2">
+          <wd-input v-model="inputNormal" label="标准输入" placeholder="请输入内容" clearable />
+        </view>
+        <wd-input v-model="inputError" label="异常输入" error placeholder="异常状态示例" />
+      </view>
+
+      <view class="flex flex-row items-center justify-between pt-3 pb-3 border-t" :style="{ borderColor: 'var(--ui-border-color)' }">
+        <AppText class="text-[14px] text-ink-primary">
+          Switch 主题开关
+        </AppText>
+        <wd-switch v-model="switchChecked" />
+      </view>
+
+      <view
+        class="mt-1 px-4 py-3 rounded-ui-md border flex flex-row items-center justify-between"
+        :style="{
+          backgroundColor: 'var(--ui-bg-subtle)',
+          borderColor: 'var(--ui-border-color)',
+          transform: pressActive ? 'scale(0.98)' : 'scale(1)',
+          transition: 'transform 120ms ease-out'
+        }"
+        @click="triggerPressDemo"
+      >
+        <AppText class="text-[13px] text-ink-primary">
+          按压反馈动效演示 (120ms · scale 0.98)
+        </AppText>
+        <AppText class="text-[12px] text-primary">
+          点击测试
+        </AppText>
+      </view>
+    </view>
+  </view>
+</template>

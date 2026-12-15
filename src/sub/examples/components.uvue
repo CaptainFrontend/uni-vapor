@@ -1,0 +1,278 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useThemeStore } from '@/src/store/index.ts';
+import { hideToast, showToast, useToast } from '@/src/components/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
+import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
+import AppLoading from '@/src/components/feedback/AppLoading.uvue';
+import AppErrorState from '@/src/components/feedback/AppErrorState.uvue';
+
+definePage({
+  name: 'componentsShowcase',
+  layout: 'navbar',
+  showBack: true,
+  style: {
+    navigationBarTitleText: '公共组件库展厅',
+    navigationStyle: 'custom'
+  }
+});
+
+const themeStore = useThemeStore();
+const toast = useToast();
+const isDark = computed((): boolean => themeStore.state.isDark);
+
+const emptyPreset = ref<string>('default');
+const errorPreset = ref<string>('network');
+const cardClickCount = ref<number>(0);
+
+function toggleTheme(): void {
+  themeStore.setThemeMode(isDark.value ? 'light' : 'dark');
+}
+
+function handleSectionAction(): void {
+  showToast({ type: 'info', message: '触发 AppSection 右侧操作', duration: 1500 });
+}
+
+function handleCardClick(): void {
+  cardClickCount.value += 1;
+  toast.success(`点击了可交互卡片 (${cardClickCount.value})`);
+}
+
+function handleDisabledClick(): void {
+  toast.warning('不应触发');
+}
+
+function triggerToast(type: 'success' | 'error' | 'warning' | 'info' | 'loading'): void {
+  if (type == 'loading') {
+    showToast({ type: 'loading', message: '加载演示中...' });
+    setTimeout((): void => {
+      hideToast();
+      showToast({ type: 'success', message: '加载完成', duration: 1500 });
+    }, 1000);
+    return;
+  }
+  showToast({ type, message: `统一 Toast：${type} 状态演示`, duration: 1800 });
+}
+
+function handleEmptyAction(): void {
+  toast.info('触发空状态操作按钮');
+}
+
+function handleErrorRetry(): void {
+  toast.success('触发错误状态重试事件');
+}
+</script>
+
+<template>
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <!-- 顶部主题切换条 -->
+    <AppCard title="公共组件体系展厅" subtitle="基础 / 展示 / 反馈 / 布局与导航" class="mb-4">
+      <template #extra>
+        <wd-button type="primary" size="small" @click="toggleTheme">
+          {{ isDark ? '切换 Light' : '切换 Dark' }}
+        </wd-button>
+      </template>
+      <AppText variant="caption" tone="secondary">
+        所有组件均基于 TASK-002 Design Tokens 与 wot-ui-x 构建，支持暗黑模式与全局字号缩放。
+      </AppText>
+    </AppCard>
+
+    <!-- 1. 基础组件 -->
+    <AppSection title="1. 基础组件 (Base)" description="AppText、AppIcon、AppDivider、AppBadge" class="mb-4">
+      <AppCard>
+        <AppText variant="title" class="mb-1">
+          Title 主标题 (22px)
+        </AppText>
+        <AppText variant="subtitle" class="mb-1">
+          Subtitle 副标题 (16px)
+        </AppText>
+        <AppText variant="body" class="mb-1">
+          Body 标准正文 (14px)
+        </AppText>
+        <AppText variant="caption" tone="secondary" class="mb-1">
+          Caption 辅助说明 (12px)
+        </AppText>
+        <AppText variant="label" tone="primary" class="mb-2">
+          Label 品牌标签文字 (11px)
+        </AppText>
+        <AppText variant="body" tone="link" class="mb-2">
+          Link 语义链接文字
+        </AppText>
+
+        <AppDivider label="图标与徽标" />
+
+        <view class="flex flex-row items-center mb-3">
+          <view class="mr-3">
+            <AppIcon name="home" size="sm" tone="default" />
+          </view>
+          <view class="mr-3">
+            <AppIcon name="star" size="md" tone="primary" />
+          </view>
+          <view class="mr-3">
+            <AppIcon name="checkbox-filled" size="lg" tone="success" />
+          </view>
+          <view class="mr-3">
+            <AppIcon name="info" size="md" tone="warning" />
+          </view>
+          <AppIcon name="close-empty" size="md" tone="danger" />
+        </view>
+
+        <view class="flex flex-row flex-wrap">
+          <view class="mr-2 mb-1">
+            <AppBadge text="默认" tone="neutral" />
+          </view>
+          <view class="mr-2 mb-1">
+            <AppBadge text="主色" tone="primary" />
+          </view>
+          <view class="mr-2 mb-1">
+            <AppBadge text="成功" tone="success" />
+          </view>
+          <view class="mr-2 mb-1">
+            <AppBadge text="警告" tone="warning" />
+          </view>
+          <view class="mr-2 mb-1">
+            <AppBadge text="错误" tone="danger" />
+          </view>
+          <view class="mb-1">
+            <AppBadge text="信息" tone="info" />
+          </view>
+        </view>
+      </AppCard>
+    </AppSection>
+
+    <!-- 2. 展示组件 -->
+    <AppSection
+      title="2. 展示组件 (Display)"
+      description="AppCard 与 AppSection 规范"
+      action-text="更多"
+      class="mb-4"
+      @action="handleSectionAction"
+    >
+      <AppCard
+        title="可点击卡片 (Clickable)"
+        subtitle="点击测试交互反馈"
+        variant="bordered"
+        clickable
+        class="mb-3"
+        @click="handleCardClick"
+      >
+        <AppText variant="body" tone="secondary">
+          已触发点击次数：{{ cardClickCount }}
+        </AppText>
+        <template #footer>
+          <AppText variant="caption" tone="primary">
+            底部插槽 Footer
+          </AppText>
+        </template>
+      </AppCard>
+
+      <AppCard
+        title="禁用卡片 (Disabled)"
+        subtitle="禁用态不可触发点击"
+        variant="subtle"
+        clickable
+        disabled
+        @click="handleDisabledClick"
+      >
+        <AppText variant="caption" tone="muted">
+          当前卡片处于 disabled 状态
+        </AppText>
+      </AppCard>
+    </AppSection>
+
+    <!-- 3. 反馈组件 -->
+    <AppSection title="3. 反馈组件 (Feedback)" description="Toast、Empty、Loading、Error" class="mb-4">
+      <AppCard title="统一 Toast (showToast / useToast)" class="mb-3">
+        <view class="flex flex-row flex-wrap">
+          <view class="mr-2 mb-2">
+            <wd-button type="success" size="small" @click="triggerToast('success')">
+              成功
+            </wd-button>
+          </view>
+          <view class="mr-2 mb-2">
+            <wd-button type="error" size="small" @click="triggerToast('error')">
+              失败
+            </wd-button>
+          </view>
+          <view class="mr-2 mb-2">
+            <wd-button type="warning" size="small" @click="triggerToast('warning')">
+              警告
+            </wd-button>
+          </view>
+          <view class="mr-2 mb-2">
+            <wd-button type="info" size="small" @click="triggerToast('info')">
+              信息
+            </wd-button>
+          </view>
+          <view class="mb-2">
+            <wd-button type="primary" size="small" @click="triggerToast('loading')">
+              加载
+            </wd-button>
+          </view>
+        </view>
+      </AppCard>
+
+      <AppCard title="AppLoading 加载状态" class="mb-3">
+        <AppLoading mode="inline" text="局部加载中..." />
+        <AppDivider />
+        <AppLoading mode="list" text="正在加载更多列表..." />
+      </AppCard>
+
+      <AppCard title="AppEmptyState 空状态" class="mb-3">
+        <view class="flex flex-row flex-wrap mb-2">
+          <view class="mr-2 mb-1">
+            <wd-button size="small" variant="plain" @click="emptyPreset = 'default'">
+              默认
+            </wd-button>
+          </view>
+          <view class="mr-2 mb-1">
+            <wd-button size="small" variant="plain" @click="emptyPreset = 'search'">
+              搜索无结果
+            </wd-button>
+          </view>
+          <view class="mb-1">
+            <wd-button size="small" variant="plain" @click="emptyPreset = 'data'">
+              暂无数据
+            </wd-button>
+          </view>
+        </view>
+        <AppEmptyState :preset="emptyPreset" action-text="去逛逛" @action="handleEmptyAction" />
+      </AppCard>
+
+      <AppCard title="AppErrorState 错误与重试">
+        <view class="flex flex-row flex-wrap mb-2">
+          <view class="mr-2 mb-1">
+            <wd-button size="small" variant="plain" @click="errorPreset = 'network'">
+              网络异常
+            </wd-button>
+          </view>
+          <view class="mr-2 mb-1">
+            <wd-button size="small" variant="plain" @click="errorPreset = 'request'">
+              请求失败
+            </wd-button>
+          </view>
+          <view class="mb-1">
+            <wd-button size="small" variant="plain" @click="errorPreset = 'load'">
+              加载失败
+            </wd-button>
+          </view>
+        </view>
+        <AppErrorState :preset="errorPreset" @retry="handleErrorRetry" />
+      </AppCard>
+    </AppSection>
+
+    <!-- 4. 布局与导航组件 -->
+    <AppSection title="4. 布局与导航组件 (Layout & Navigation)" description="NavBar、NestedScroll、layouts/navbar">
+      <AppCard>
+        <AppText variant="body" tone="secondary">
+          本页面由 `layouts/navbar` 托管顶部 `NavBar` 导航栏、安全区占位与底部 `pb-safe`；长列表吸顶场景请配合 `NestedScroll` 使用。
+        </AppText>
+      </AppCard>
+    </AppSection>
+  </view>
+</template>

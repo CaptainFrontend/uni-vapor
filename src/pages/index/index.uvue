@@ -1,65 +1,43 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
-import { useAppRoot } from '@/src/hooks/useAppRoot.ts';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
+import { getGlobalAppRootContext } from '@/src/hooks/useAppRoot.ts';
+import { useToast } from '@/src/components/index.ts';
 import {
   curIdx,
   resolveTabIndexByKey,
+  switchTabbar,
   useTabPage,
   useTabPageShell
 } from '@/src/tabbar/index.ts';
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
-
+import { useAppStore, useThemeStore } from '@/src/store/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 import TabPageHost from '@/src/tabbar/components/TabPageHost.uvue';
-import IndexHeader from './components/IndexHeader.uvue';
-import AiSkillSection from './components/AiSkillSection.uvue';
-import IdeSection from './components/IdeSection.uvue';
-import FeatureGrid from './components/FeatureGrid.uvue';
-import EngineeringSection from './components/EngineeringSection.uvue';
-import RouterDemoSection from './components/RouterDemoSection.uvue';
-import ToastDemoSection from './components/ToastDemoSection.uvue';
-import ToolLibSection from './components/ToolLibSection.uvue';
-import DevWorkflowGuide from './components/DevWorkflowGuide.uvue';
-import IndexFooter from './components/IndexFooter.uvue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
 
-// 👇 这段基本可以满足随意搭配，满足基本的业务需求啦！
-// 💡 tabbar模式4的情况下,映射关系
-// / ----> /src/pages/index/index
-// /?tab=basic&a=1 ----> /src/pages/basic/basic?a=1
-// 🔔 可以使用统一tabbar路径，router统一调用，这样切换模式页不会影响业务
-// router.push({
-//   path: '/src/pages/index/index',
-//   query: {
-//     a: '1'
-//   }
-// });
 definePage((options) => {
-  const { platform, appName: _appName } = options;
+  const { platform } = options;
   const { isH5, isAppIOS, isAppAndroid, isAppHarmony, isMpAlipay, isMpWeixin } = platform;
   return {
-    // --- 1. 页面标识与基础路由 ---
-    name: 'index', // 路由名：useRoute().name 优先读取此值，未显式声明时默认读取路径最后一个单词（如 index）
-    type: 'home', // 页面类型标识（仅首页配置 'home'，标记当前页面为应用全局启动首页，自动排在 pages.json 第 1 位）
-    needLogin: false, // 登录拦截标记：配置为 true 时，路由守卫拦截未登录访问并重定向至登录页,⚠️ 要重启
-
-    // --- 2. 本地沙盒独立调试 ---
-    debug: false, // 是否开启当前页面沙盒独立调试（设为 true 可单独编译此页；⚠️ 调试完成后改回 false）
-    debugHome: false, // 沙盒调试模式下是否将当前页面指定为启动首页（全局仅允许 1 个页面设为 true，排在 pages[0]）
-
-    // --- 3. 布局与容器外观 ---
-    layout: 'navbar', // 页面通用布局模板（'navbar' | 'default' | 'empty' | false | string）
-    customPageClass: 'init-page', // 页面根容器自定义类名（配合 layout 布局使用，支持配置全局样式类）
-    customPageStyle: 'background-color: transparent;', // 页面根容器自定义行内样式（穿透任何样式隔离，全端绝对生效）
-
-    // --- 4. 导航栏与交互控制（配合 navbar 布局） ---
-    showBack: false, // 导航栏左侧是否显示返回箭头（TabBar 首页无需返回按钮）
-    hideStatusBar: false, // 是否隐藏手机顶部系统状态栏占位（true 为隐藏占位）
-    hideNavbar: false, // 是否隐藏顶部导航栏（false 为正常显示）
-    showNavbar: true, // 是否显示顶部导航栏（hideNavbar 的反向语义配置项）
-    enablePullDownRefresh: !isH5, // 是否开启自定义下拉刷新（由 navbar 布局内的 scroll-view 驱动）
-
-    // --- 5. 窗口原生底层表现配置（写入 pages.json 中的 style） ---
+    name: 'index',
+    type: 'home',
+    needLogin: false,
+    debug: false,
+    debugHome: false,
+    layout: 'navbar',
+    customPageClass: 'init-page',
+    customPageStyle: 'background-color: transparent;',
+    showBack: false,
+    hideStatusBar: false,
+    hideNavbar: false,
+    showNavbar: true,
+    enablePullDownRefresh: !isH5,
     style: {
       navigationBarTitleText: isH5
         ? 'h5'
@@ -73,15 +51,22 @@ definePage((options) => {
                 ? 'alipay'
                 : isMpWeixin
                   ? 'weixin'
-                  : 'tabbar.home', // 页面与导航栏标题文本（支持 i18n 自动翻译）
-      navigationStyle: 'custom', // 导航栏样式设为自定义（隐藏系统原生固定导航栏，每页必须配置）
-      navigationStatusBarBackgroundColor: 'transparent', // 状态栏区域背景色
-      navigationContentBackgroundColor: 'transparent' // 内容区域背景色
+                  : 'tabbar.home',
+      navigationStyle: 'custom',
+      navigationStatusBarBackgroundColor: 'transparent',
+      navigationContentBackgroundColor: 'transparent'
     }
   };
 });
 
-// 页面生命周期、入口深链、可见性桥接、模式判断与 Android 返回键统一由 TabBar hook 处理
+type QuickEntryItem = {
+  title: string;
+  desc: string;
+  icon: string;
+  path: string;
+  badge: string;
+};
+
 useTabPageShell('index');
 
 const {
@@ -90,98 +75,276 @@ const {
   onHide: onIndexHide
 } = useTabPage();
 
-/** 引入高颜值统一 Toast 组合式 Hook */
+const router = useRouter();
 const toast = useToast();
+const appStore = useAppStore();
+const themeStore = useThemeStore();
 
-// 监听 navbar 自定义下拉刷新事件（在 enablePullDownRefresh: true 且处于当前 Tab 时生效）
+const isDark = computed((): boolean => themeStore.state.isDark);
+const appVersion = computed((): string => `${import.meta.env.VITE_PKG_VERSION ?? '4.0.0'}`);
+
+const stackBadges: string[] = [
+  'uni-app X',
+  'Vue 3.5',
+  'TypeScript 5.8',
+  'Vapor Only',
+  'Wot UI X 2.5',
+  'Tailwind v4'
+];
+
+const coreLabEntries: QuickEntryItem[] = [
+  {
+    title: '能力与组件实验室',
+    desc: '基础、UI、网络、平台与工程能力统一入口',
+    icon: 'gear',
+    path: '/src/sub/examples/capabilities',
+    badge: 'Lab'
+  },
+  {
+    title: 'Design System 规范展厅',
+    desc: '单源 Token、色阶、字体、圆角、阴影与暗黑验证',
+    icon: 'color',
+    path: '/src/sub/examples/design-system',
+    badge: 'Token'
+  },
+  {
+    title: '公共组件库展厅',
+    desc: '基础、展示与反馈组件真实交互验证',
+    icon: 'list',
+    path: '/src/sub/examples/components',
+    badge: 'UI'
+  }
+];
+
+const devSampleEntries: QuickEntryItem[] = [
+  {
+    title: '表单示例',
+    desc: '表单校验与提交流程演示',
+    icon: 'compose',
+    path: '/src/sub/examples/form',
+    badge: '示例'
+  },
+  {
+    title: '列表示例',
+    desc: '示例列表数据加载与展示',
+    icon: 'bars',
+    path: '/src/sub/examples/list',
+    badge: '示例'
+  },
+  {
+    title: '详情示例',
+    desc: '路由参数传参与详情渲染',
+    icon: 'info',
+    path: '/src/sub/examples/detail?id=vapor-ts-01&title=详情示例',
+    badge: '示例'
+  },
+  {
+    title: '登录鉴权',
+    desc: '统一登录页与路由守卫回跳',
+    icon: 'person',
+    path: '/src/sub/auth/login',
+    badge: '鉴权'
+  },
+  {
+    title: '隐私协议',
+    desc: '隐私合规内容与同意状态页',
+    icon: 'locked',
+    path: '/src/sub/privacy/privacy',
+    badge: '合规'
+  },
+  {
+    title: 'WebView 容器',
+    desc: '跨端外链网页承载分包页',
+    icon: 'paperplane',
+    path: '/src/sub/webview/webview',
+    badge: '容器'
+  }
+];
+
 onNavbarPullDownRefresh(() => {
-  // 所有已挂载 Tab 都会收到全局刷新事件，只处理当前激活的首页
   if (curIdx.value != resolveTabIndexByKey('index')) {
     return;
   }
-  console.log('首页刷新中...');
-  setTimeout(() => {
+  setTimeout((): void => {
     stopNavbarPullDownRefresh();
-    // 异步完成时再次门控：刷新期间若已切走则忽略后续业务逻辑
     if (curIdx.value != resolveTabIndexByKey('index')) {
       return;
     }
-    console.log('首页刷新成功');
-    toast.success('首页刷新成功');
-  }, 1000);
+    toast.success('工作台已刷新');
+  }, 600);
 });
 
-// 与普通页面一致的首次进入 / 显示 / 隐藏生命周期
-/** 方式 1：公共能力 Hook（推荐：在 setup / onLoad 期间即可同步获取公共实例方法、对象与属性，无需等待挂载） */
-const appRoot = useAppRoot();
-
-/** 方式 2：模板 Ref（需配合 template 声明 root="appRootRef"，在 onMounted 挂载完成后即可获取组件实例） */
 const appRootRef = ref<ComponentPublicInstance | null>(null);
 
-// 页面加载阶段：此时组件 DOM 与模板尚未渲染完成，AppRoot 尚未挂载，因此为 null
-onIndexLoad(() => {
-  console.log('onIndexLoad', '首页加载了👋');
-  console.log(' - onLoad 阶段 AppRoot 尚未挂载 (此时为 null):', appRoot, appRootRef.value);
-});
-
-// onMounted 阶段：组件与 DOM 真正挂载完成，AppRoot 实例已就绪
 onMounted(() => {
-  console.log('onMounted', '首页挂载完成🎉');
-  console.log(' - 此时通过 appRootRef.value 访问 AppRoot 实例:', appRootRef.value);
-  const mountedAppRoot = useAppRoot();
-  console.log(' - 挂载后通过 useAppRoot() 访问公共上下文:', mountedAppRoot);
-  if (mountedAppRoot != null) {
-    console.log('   * 是否展示 TabBar:', mountedAppRoot.showTabbar.value);
-    console.log('   * 根主题样式变量:', mountedAppRoot.themeStyle.value);
+  if (appRootRef.value != null) {
+    getGlobalAppRootContext()?.doUpdateHeight();
   }
-  // 使用独立的 useToast() 组合式 Hook
-  toast.info('欢迎体验 uni-app-vapor');
 });
 
-// onPageShow
-onIndexShow(() => {
-  console.log('onIndexShow', '首页显示了👀', 'AppRoot 实例:', appRootRef.value);
-});
+onIndexLoad(() => {});
+onIndexShow(() => {});
+onIndexHide(() => {});
 
-// onPageHide
-onIndexHide(() => {
-  stopNavbarPullDownRefresh();
-  console.log('onIndexHide', '首页隐藏了👉');
-});
+function toggleTheme(): void {
+  const nextMode = isDark.value ? 'light' : 'dark';
+  themeStore.setThemeMode(nextMode);
+  toast.success(`已切换为${nextMode == 'dark' ? '深色' : '浅色'}主题`);
+}
+
+function navigateTo(path: string): void {
+  router.push(path);
+}
+
+function switchToBasicWithQuery(): void {
+  switchTabbar('/src/pages/basic/basic?from=workbench&mode=vapor');
+}
+
+function triggerToastSample(): void {
+  toast.success('统一 AppToast 反馈正常');
+}
 </script>
 
 <template root="appRootRef">
   <TabPageHost>
-    <view class="flex flex-col w-full pb-safe">
-      <!-- 1. 顶部 Header、环境信息卡片与简介 -->
-      <IndexHeader />
+    <view class="flex flex-col w-full px-4 py-4 pb-safe">
+      <!-- 1. 品牌与工程信息区 -->
+      <AppCard class="mb-4">
+        <view class="flex flex-row items-start justify-between mb-3">
+          <view class="flex flex-col flex-1 pr-3">
+            <view class="flex flex-row items-center mb-1">
+              <AppText variant="title" class="mr-2">
+                uni-app-vapor
+              </AppText>
+              <AppBadge :text="`v${appVersion}`" tone="primary" />
+            </view>
+            <AppText variant="caption" tone="secondary">
+              开发者工作台 · Vapor Only + TypeScript 跨端基础工程
+            </AppText>
+          </view>
+          <wd-button type="primary" size="small" @click="toggleTheme">
+            {{ isDark ? 'Light' : 'Dark' }}
+          </wd-button>
+        </view>
 
-      <!-- 2. 🧭 路由跳转示例（useRouter / useRoute） -->
-      <RouterDemoSection />
+        <!-- 2. 核心技术栈展示 -->
+        <view class="flex flex-row flex-wrap mb-2">
+          <view v-for="tech in stackBadges" :key="tech" class="mr-2 mb-2">
+            <AppBadge :text="tech" tone="neutral" />
+          </view>
+        </view>
 
-      <!-- 3. ✨ 自定义高颜值 Toast 示例（useToast · AppToast） -->
-      <ToastDemoSection />
+        <AppDivider :margin-y="8" />
 
-      <!-- 4. 🤖 内置 uni-app-vapor-skill（AI 极速开发与 Token 节流引擎） -->
-      <AiSkillSection />
+        <view class="flex flex-row items-center justify-between">
+          <AppText variant="caption" tone="muted">
+            运行模式：{{ appStore.state.mode }} · 主题：{{ themeStore.state.activeTheme }}
+          </AppText>
+          <AppText variant="label" tone="primary">
+            TS Strict
+          </AppText>
+        </view>
+      </AppCard>
 
-      <!-- 4. 推荐 IDE 与开发环境 -->
-      <IdeSection />
+      <!-- 3. 核心能力快捷入口 -->
+      <AppSection
+        title="核心能力快捷入口"
+        description="设计系统、公共组件与能力实验室直达"
+        class="mb-4"
+      >
+        <view v-for="item in coreLabEntries" :key="item.path" class="mb-3">
+          <AppCard clickable @click="navigateTo(item.path)">
+            <view class="flex flex-row items-center justify-between min-h-[44px]">
+              <view class="flex flex-row items-center flex-1 pr-2">
+                <view class="mr-3">
+                  <AppIcon :name="item.icon" size="md" tone="primary" />
+                </view>
+                <view class="flex flex-col flex-1">
+                  <AppText variant="subtitle">
+                    {{ item.title }}
+                  </AppText>
+                  <AppText variant="caption" tone="secondary" class="mt-1">
+                    {{ item.desc }}
+                  </AppText>
+                </view>
+              </view>
+              <view class="flex flex-row items-center">
+                <view class="mr-2">
+                  <AppBadge :text="item.badge" tone="info" />
+                </view>
+                <AppIcon name="right" size="sm" tone="muted" />
+              </view>
+            </view>
+          </AppCard>
+        </view>
+      </AppSection>
 
-      <!-- 5. ⚡ 核心特性网格 -->
-      <FeatureGrid />
+      <!-- 4. 常用开发功能入口 -->
+      <AppSection
+        title="常用开发与示例入口"
+        description="路由传参、反馈调试与标准分包页面"
+        class="mb-4"
+      >
+        <view class="flex flex-row flex-wrap mb-3">
+          <view class="mr-2 mb-2">
+            <wd-button type="primary" variant="plain" size="medium" @click="switchToBasicWithQuery">
+              带参跳转 Basic Tab
+            </wd-button>
+          </view>
+          <view class="mb-2">
+            <wd-button type="primary" variant="soft" size="medium" @click="triggerToastSample">
+              测试 Toast 反馈
+            </wd-button>
+          </view>
+        </view>
 
-      <!-- 6. 🧬 OpenAPI 接口生成与工程化套件 -->
-      <EngineeringSection />
+        <view v-for="entry in devSampleEntries" :key="entry.path" class="mb-2">
+          <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
+            <view class="flex flex-row items-center justify-between min-h-[44px]">
+              <view class="flex flex-row items-center flex-1 pr-2">
+                <view class="mr-3">
+                  <AppIcon :name="entry.icon" size="md" tone="secondary" />
+                </view>
+                <view class="flex flex-col flex-1">
+                  <AppText variant="body" weight="600">
+                    {{ entry.title }}
+                  </AppText>
+                  <AppText variant="caption" tone="muted">
+                    {{ entry.desc }}
+                  </AppText>
+                </view>
+              </view>
+              <view class="flex flex-row items-center">
+                <view class="mr-2">
+                  <AppBadge :text="entry.badge" tone="neutral" />
+                </view>
+                <AppIcon name="right" size="sm" tone="muted" />
+              </view>
+            </view>
+          </AppCard>
+        </view>
+      </AppSection>
 
-      <!-- 7. 🧰 内置与生态工具库 -->
-      <ToolLibSection />
-
-      <!-- 8. ⚡ 多端热重载与调试体验指南 -->
-      <DevWorkflowGuide />
-
-      <!-- 9. 底部提示 -->
-      <IndexFooter />
+      <!-- 5. 工程质量与文档信息 -->
+      <AppSection title="工程质量与开发指南" description="规范校验命令与文档索引">
+        <AppCard variant="bordered">
+          <view class="flex flex-row items-center justify-between mb-2">
+            <AppText variant="body" weight="600">
+              本地质检门禁
+            </AppText>
+            <AppBadge text="4 项全通" tone="success" />
+          </view>
+          <AppText variant="caption" tone="secondary" class="mb-1">
+            类型校验：pnpm typecheck ｜ 代码规范：pnpm lint
+          </AppText>
+          <AppText variant="caption" tone="secondary" class="mb-1">
+            样式校验：pnpm lint:style ｜ 单元测试：pnpm test
+          </AppText>
+          <AppText variant="caption" tone="muted">
+            设计规范与架构文档位于仓库 docs/ 与 DESIGN.md，执行 pnpm docs:dev 可本地预览文档站。
+          </AppText>
+        </AppCard>
+      </AppSection>
     </view>
   </TabPageHost>
 </template>

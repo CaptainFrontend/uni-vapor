@@ -84,7 +84,7 @@ function collectDemoDirs(suffix) {
     throw new Error(`目录不存在: ${subDir}`);
   }
   return fs.readdirSync(subDir, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && entry.name.endsWith(suffix))
+    .filter(entry => entry.isDirectory() && (entry.name.endsWith(suffix) || (suffix === 'Demo' && entry.name === 'examples')))
     .map(entry => entry.name)
     .sort();
 }

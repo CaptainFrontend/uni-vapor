@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed, useSlots } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+
+const props = defineProps({
+  /** 模块标题 */
+  title: {
+    type: String,
+    required: true
+  },
+  /** 模块描述（可选） */
+  description: {
+    type: String,
+    default: ''
+  },
+  /** 右侧操作文案（如“更多”） */
+  actionText: {
+    type: String,
+    default: ''
+  }
+});
+
+const emit = defineEmits<{
+  action: [];
+}>();
+
+const slots = useSlots();
+const hasDescription = computed((): boolean => props.description != '');
+const hasAction = computed((): boolean => props.actionText != '' || slots.action != null);
+
+function handleAction(): void {
+  emit('action');
+}
+</script>
+
+<template>
+  <view class="flex flex-col w-full">
+    <view class="flex flex-row items-center justify-between mb-3">
+      <view class="flex flex-col flex-1 pr-2">
+        <AppText variant="subtitle" class="text-ink-primary">
+          {{ props.title }}
+        </AppText>
+        <AppText v-if="hasDescription" variant="caption" class="text-ink-secondary mt-1">
+          {{ props.description }}
+        </AppText>
+      </view>
+
+      <slot name="action">
+        <view
+          v-if="hasAction"
+          class="flex flex-row items-center min-h-[44px] pl-2"
+          @click="handleAction"
+        >
+          <AppText variant="label" tone="primary" class="mr-1">
+            {{ props.actionText }}
+          </AppText>
+          <AppIcon name="right" size="sm" tone="primary" />
+        </view>
+      </slot>
+    </view>
+
+    <view class="flex flex-col w-full">
+      <slot></slot>
+    </view>
+  </view>
+</template>

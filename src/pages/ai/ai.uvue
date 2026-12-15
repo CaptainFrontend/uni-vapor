@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { safeAreaInsets } from '@/src/utils/systemInfo/index.ts';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { availableHeight, safeAreaInsets } from '@/src/utils/systemInfo/index.ts';
 import { useThemeStore } from '@/src/store/index.ts';
-import { useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
+import { isSinglePageTabbar, tabbarType, useTabbarMetrics, useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
+import { DARK_SURFACE_CONFIG, LIGHT_SURFACE_CONFIG } from '@/src/ui/index.ts';
 import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
 
 definePage({
   layout: 'navbar',
@@ -24,6 +27,7 @@ const {
 } = useTabPage();
 
 const themeStore = useThemeStore();
+const { tabbarBottomPaddingHeight } = useTabbarMetrics();
 
 type ChatMessage = {
   id: string;
@@ -36,6 +40,51 @@ const messages = ref<ChatMessage[]>([]);
 const inputText = ref<string>('');
 const isTyping = ref<boolean>(false);
 const scrollTop = ref<number>(0);
+const keyboardHeight = ref<number>(0);
+const hasMessages = computed((): boolean => messages.value.length > 0);
+let scrollTimer: number | null = null;
+let replyTimer: number | null = null;
+let isUnmounted = false;
+
+// #ifdef H5
+let onVisualViewportResize: (() => void) | null = null;
+// #endif
+
+onMounted(() => {
+  // #ifdef H5
+  if (typeof window != 'undefined' && window.visualViewport != null) {
+    const vv = window.visualViewport;
+    onVisualViewportResize = (): void => {
+      const nextKb = Math.max(0, Math.round(window.innerHeight - vv.height));
+      if (nextKb != keyboardHeight.value) {
+        keyboardHeight.value = nextKb;
+        if (nextKb > 0) {
+          scrollToBottom();
+        }
+      }
+    };
+    vv.addEventListener('resize', onVisualViewportResize);
+  }
+  // #endif
+});
+
+onUnmounted(() => {
+  isUnmounted = true;
+  // #ifdef H5
+  if (typeof window != 'undefined' && window.visualViewport != null && onVisualViewportResize != null) {
+    window.visualViewport.removeEventListener('resize', onVisualViewportResize);
+    onVisualViewportResize = null;
+  }
+  // #endif
+  if (scrollTimer != null) {
+    clearTimeout(scrollTimer as number);
+    scrollTimer = null;
+  }
+  if (replyTimer != null) {
+    clearTimeout(replyTimer as number);
+    replyTimer = null;
+  }
+});
 
 function isAiMessage(sender: string): boolean {
   return sender == 'ai';
@@ -63,11 +112,52 @@ const userAvatarStyle = computed((): Record<string, string> => {
   };
 });
 
+const needsDeductTabbar = computed((): boolean => {
+  if (tabbarBottomPaddingHeight.value <= 0) {
+    return false;
+  }
+  return tabbarType == 'capsule' || isSinglePageTabbar;
+});
+
+const chatRootHeight = computed((): number => {
+  const ah = availableHeight.value;
+  if (ah <= 0) {
+    return 0;
+  }
+  const baseHeight = needsDeductTabbar.value
+    ? Math.max(0, ah - tabbarBottomPaddingHeight.value)
+    : ah;
+  if (keyboardHeight.value <= 0) {
+    return baseHeight;
+  }
+  const extraDeduction = needsDeductTabbar.value
+    ? Math.max(0, keyboardHeight.value - tabbarBottomPaddingHeight.value)
+    : keyboardHeight.value;
+  return Math.max(0, baseHeight - extraDeduction);
+});
+
+function onKeyboardHeightChange(event: UniInputKeyboardHeightChangeEvent): void {
+  const nextHeight = event.detail.height;
+  keyboardHeight.value = nextHeight > 0 ? nextHeight : 0;
+  if (nextHeight > 0) {
+    scrollToBottom();
+  }
+}
+
+const pageRootStyle = computed((): Record<string, string> => {
+  if (chatRootHeight.value > 0) {
+    return {
+      height: `${chatRootHeight.value}px`
+    };
+  }
+  return {};
+});
+
 const footerStyle = computed((): Record<string, string> => {
+  const padBottom = tabbarBottomPaddingHeight.value > 0 ? 10 : safeAreaBottom.value + 10;
   return {
-    backgroundColor: 'var(--ui-bg-card)',
-    borderColor: 'var(--ui-border-color)',
-    paddingBottom: `${safeAreaBottom.value + 10}px`
+    backgroundColor: 'transparent',
+    paddingBottom: `${padBottom}px`
   };
 });
 
@@ -79,7 +169,7 @@ const inputBoxStyle = computed((): Record<string, string> => {
 });
 
 const placeholderStyle = computed((): string => {
-  return themeStore.state.isDark ? 'color: #64748b' : 'color: #94a3b8';
+  return `color: ${themeStore.state.isDark ? DARK_SURFACE_CONFIG.textMuted : LIGHT_SURFACE_CONFIG.textMuted}`;
 });
 
 function getCurrentTime(): string {
@@ -92,9 +182,15 @@ function getCurrentTime(): string {
 }
 
 function scrollToBottom(): void {
-  setTimeout((): void => {
+  if (scrollTimer != null) {
+    clearTimeout(scrollTimer as number);
+  }
+  scrollTimer = (setTimeout((): void => {
+    if (isUnmounted) {
+      return;
+    }
     scrollTop.value = scrollTop.value + 1000;
-  }, 100);
+  }, 100) as any) as number;
 }
 
 function sendMessage(): void {
@@ -116,7 +212,13 @@ function sendMessage(): void {
 
   isTyping.value = true;
 
-  setTimeout((): void => {
+  if (replyTimer != null) {
+    clearTimeout(replyTimer as number);
+  }
+  replyTimer = (setTimeout((): void => {
+    if (isUnmounted) {
+      return;
+    }
     isTyping.value = false;
     let replyContent = '收到你的消息！目前这只是一个模拟的 AI 对话窗口，你可以在此基础上接入你自己的大语言模型（如 DeepSeek、OpenAI、Gemini 等）。';
 
@@ -138,7 +240,7 @@ function sendMessage(): void {
     } as ChatMessage);
 
     scrollToBottom();
-  }, 1200);
+  }, 1200) as any) as number;
 }
 
 onAiLoad(() => {
@@ -160,14 +262,21 @@ onAiHide(() => {
 </script>
 
 <template>
-  <view class="page-root flex-1 flex flex-col">
+  <view class="page-root flex flex-col" :style="pageRootStyle">
     <!-- 消息滚动区 -->
     <scroll-view
-      class="flex-1 px-[16px] py-[12px]"
+      class="flex-1 min-h-0 px-[16px] py-[12px]"
       direction="vertical"
       :scroll-top="scrollTop"
       :scroll-with-animation="true"
     >
+      <AppEmptyState
+        v-if="!hasMessages"
+        preset="content"
+        title="AI 体验助理已就绪"
+        description="发送消息体验本地模拟对话与安全区适配"
+      />
+
       <view v-for="msg in messages" :key="msg.id" class="mb-[16px] flex flex-col">
         <!-- AI 消息 -->
         <view v-if="isAiMessage(msg.sender)" class="msg-row-start">
@@ -227,13 +336,10 @@ onAiHide(() => {
           <text class="text-[14px]" style="color: var(--ui-text-secondary);">AI 正在思考中...</text>
         </view>
       </view>
-
-      <!-- 底部安全间距占位 -->
-      <view :style="{ height: `${safeAreaBottom + 76}px` }" />
     </scroll-view>
 
     <!-- 底部输入框区 -->
-    <view class="footer-fixed border-t-[1px] border-solid p-[10px] flex flex-col" :style="footerStyle">
+    <view class="shrink-0 p-[10px] flex flex-col" :style="footerStyle">
       <view class="flex flex-row items-center rounded-[24px] border-[1px] border-solid px-[12px] py-[4px]" :style="inputBoxStyle">
         <input
           v-model="inputText"
@@ -242,14 +348,16 @@ onAiHide(() => {
           :placeholder-style="placeholderStyle"
           class="chat-input"
           confirm-type="send"
+          :adjust-position="false"
+          @keyboardheightchange="onKeyboardHeightChange"
           @confirm="sendMessage"
         />
         <view
-          class="w-[38px] h-[38px] rounded-[19px] flex items-center justify-center ml-[8px] active:opacity-80"
+          class="w-[44px] h-[44px] rounded-[22px] flex items-center justify-center ml-[8px] active:opacity-80"
           style="background-color: var(--theme-color);"
           @click="sendMessage"
         >
-          <uni-icons type="paperplane-filled" size="18" color="#ffffff" />
+          <AppIcon name="paperplane-filled" size="md" color="#ffffff" />
         </view>
       </view>
     </view>
@@ -262,14 +370,7 @@ onAiHide(() => {
   width: 100%;
   height: 100%;
   background-color: var(--ui-bg-page);
-}
-
-.footer-fixed {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
+  overflow: hidden;
 }
 
 .msg-row-start {

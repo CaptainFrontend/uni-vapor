@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+
+const props = defineProps({
+  /** 可选分隔文案 */
+  label: {
+    type: String,
+    default: ''
+  },
+  /** 上下外边距（px） */
+  marginY: {
+    type: Number,
+    default: 12
+  }
+});
+
+const hasLabel = computed((): boolean => props.label != '');
+
+const containerStyle = computed((): Record<string, string> => {
+  return {
+    marginTop: `${props.marginY}px`,
+    marginBottom: `${props.marginY}px`
+  };
+});
+
+const lineStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-border-color, #e2e8f0)'
+  };
+});
+</script>
+
+<template>
+  <view class="flex flex-row items-center w-full" :style="containerStyle">
+    <view class="flex-1 h-[1px]" :style="lineStyle"></view>
+    <AppText v-if="hasLabel" variant="caption" class="px-3 text-ink-muted">
+      {{ props.label }}
+    </AppText>
+    <view v-if="hasLabel" class="flex-1 h-[1px]" :style="lineStyle"></view>
+  </view>
+</template>

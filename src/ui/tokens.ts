@@ -1,12 +1,45 @@
 /**
- * UI 设计 Token 与主题变量映射规范（已接入 Wot UI X）
+ * UI 设计 Token 与主题变量映射规范（由 `src/ui/tokens/design_tokens.json` 单源派生）
  *
  * 说明：
- * 1. 定义模板自身的语义化 Token 与 CSS 变量映射契约；
- * 2. 提供 `resolveWotTheme()` 与 `buildWotThemeVars()`，将全局主题状态同步注入
- *    Wot UI X 的 `<wd-config-provider>`（camelCase `theme-vars`，如 `primary6`）。
+ * 1. 所有基础 Token 常量均从 `src/ui/tokens/generated/tokens.ts` 派生，严禁多处手写重复维护；
+ * 2. 提供 `buildThemeCssVars()`，将全局主题状态同步注入根容器 CSS 变量；
+ * 3. `resolveWotTheme()` 与 `buildWotThemeVars()` 桥接至 `@/src/theme/wot-ui.ts`。
  */
-import type { ConfigProviderThemeVars, Theme } from '@/uni_modules/wot-ui-x/index.ts';
+import {
+  BRAND_TOKENS,
+  COMPONENT_SIZE_TOKENS,
+  DARK_SURFACE_CONFIG,
+  DESIGN_TOKENS,
+  LIGHT_SURFACE_CONFIG,
+  MOTION_TOKENS,
+  NEUTRAL_TOKENS,
+  RADIUS_TOKENS,
+  SEMANTIC_TOKENS,
+  SHADOW_TOKENS,
+  SPACING_TOKENS,
+  TYPOGRAPHY_TOKENS,
+  Z_INDEX_TOKENS
+} from './tokens/generated/tokens.ts';
+import { buildWotThemeVars, resolveWotTheme } from '@/src/theme/wot-ui.ts';
+
+export {
+  BRAND_TOKENS,
+  buildWotThemeVars,
+  COMPONENT_SIZE_TOKENS,
+  DARK_SURFACE_CONFIG,
+  DESIGN_TOKENS,
+  LIGHT_SURFACE_CONFIG,
+  MOTION_TOKENS,
+  NEUTRAL_TOKENS,
+  RADIUS_TOKENS,
+  resolveWotTheme,
+  SEMANTIC_TOKENS,
+  SHADOW_TOKENS,
+  SPACING_TOKENS,
+  TYPOGRAPHY_TOKENS,
+  Z_INDEX_TOKENS
+};
 
 export type UiThemePalette = {
   /** 主品牌色 */
@@ -53,73 +86,68 @@ export type UiScaleTokens = {
 };
 
 export const DEFAULT_UI_PALETTE: UiThemePalette = {
-  primary: '#37c2bc',
-  primaryDark: '#2ba8a2',
-  success: '#10b981',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  info: '#3b82f6'
+  primary: BRAND_TOKENS.primary,
+  primaryDark: BRAND_TOKENS.primaryDark,
+  success: SEMANTIC_TOKENS.success.base,
+  warning: SEMANTIC_TOKENS.warning.base,
+  danger: SEMANTIC_TOKENS.danger.base,
+  info: SEMANTIC_TOKENS.info.base
 };
 
 export const LIGHT_SURFACE_TOKENS: UiSurfaceTokens = {
-  bgPage: '#f8fafc',
-  bgCard: '#ffffff',
-  bgSubtle: '#f1f5f9',
-  textPrimary: '#0f172a',
-  textSecondary: '#475569',
-  textMuted: '#94a3b8',
-  borderColor: '#e2e8f0'
+  bgPage: LIGHT_SURFACE_CONFIG.bgPage,
+  bgCard: LIGHT_SURFACE_CONFIG.bgCard,
+  bgSubtle: LIGHT_SURFACE_CONFIG.bgSubtle,
+  textPrimary: LIGHT_SURFACE_CONFIG.textPrimary,
+  textSecondary: LIGHT_SURFACE_CONFIG.textSecondary,
+  textMuted: LIGHT_SURFACE_CONFIG.textMuted,
+  borderColor: LIGHT_SURFACE_CONFIG.border
 };
 
 export const DARK_SURFACE_TOKENS: UiSurfaceTokens = {
-  bgPage: '#0f172a',
-  bgCard: '#1e293b',
-  bgSubtle: '#334155',
-  textPrimary: '#f8fafc',
-  textSecondary: '#cbd5e1',
-  textMuted: '#64748b',
-  borderColor: '#334155'
+  bgPage: DARK_SURFACE_CONFIG.bgPage,
+  bgCard: DARK_SURFACE_CONFIG.bgCard,
+  bgSubtle: DARK_SURFACE_CONFIG.bgSubtle,
+  textPrimary: DARK_SURFACE_CONFIG.textPrimary,
+  textSecondary: DARK_SURFACE_CONFIG.textSecondary,
+  textMuted: DARK_SURFACE_CONFIG.textMuted,
+  borderColor: DARK_SURFACE_CONFIG.border
 };
 
 export const DEFAULT_UI_SCALE: UiScaleTokens = {
-  radiusSm: '4px',
-  radiusMd: '8px',
-  radiusLg: '12px',
-  spaceXs: '4px',
-  spaceSm: '8px',
-  spaceMd: '16px',
-  spaceLg: '24px'
+  radiusSm: RADIUS_TOKENS.sm,
+  radiusMd: RADIUS_TOKENS.md,
+  radiusLg: RADIUS_TOKENS.lg,
+  spaceXs: SPACING_TOKENS['1'],
+  spaceSm: SPACING_TOKENS['2'],
+  spaceMd: SPACING_TOKENS['4'],
+  spaceLg: SPACING_TOKENS['6']
 };
 
 /**
  * 将当前主题主色与亮/暗模式映射为通用 CSS 变量字典，供根容器 `:style` 或主题适配层消费。
  */
 export function buildThemeCssVars(primaryColor: string, isDark: boolean): Record<string, string> {
-  const surface = isDark ? DARK_SURFACE_TOKENS : LIGHT_SURFACE_TOKENS;
+  const surface = isDark ? DARK_SURFACE_CONFIG : LIGHT_SURFACE_CONFIG;
+  const shadow = isDark ? SHADOW_TOKENS.dark : SHADOW_TOKENS.light;
   return {
     '--theme-color': primaryColor,
+    '--ui-brand-primary': primaryColor,
     '--ui-bg-page': surface.bgPage,
     '--ui-bg-card': surface.bgCard,
+    '--ui-bg-elevated': surface.bgElevated,
     '--ui-bg-subtle': surface.bgSubtle,
     '--ui-text-primary': surface.textPrimary,
     '--ui-text-secondary': surface.textSecondary,
     '--ui-text-muted': surface.textMuted,
-    '--ui-border-color': surface.borderColor
-  };
-}
-
-/**
- * 将模板暗黑模式布尔值映射为 Wot UI X ConfigProvider 的 `theme` 属性
- */
-export function resolveWotTheme(isDark: boolean): Theme {
-  return isDark ? 'dark' : 'light';
-}
-
-/**
- * 将模板主题主色映射为 Wot UI X ConfigProvider 的 `theme-vars` 对象
- */
-export function buildWotThemeVars(primaryColor: string): ConfigProviderThemeVars {
-  return {
-    primary6: primaryColor
+    '--ui-text-inverse': surface.textInverse,
+    '--ui-border-color': surface.border,
+    '--ui-border-strong': surface.borderStrong,
+    '--ui-overlay': surface.overlay,
+    '--ui-shadow-none': shadow.none,
+    '--ui-shadow-sm': shadow.sm,
+    '--ui-shadow-md': shadow.md,
+    '--ui-shadow-lg': shadow.lg,
+    '--ui-shadow-overlay': shadow.overlay
   };
 }

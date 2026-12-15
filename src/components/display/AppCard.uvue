@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import { computed, useSlots } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+
+const props = defineProps({
+  /** 卡片标题（可选） */
+  title: {
+    type: String,
+    default: ''
+  },
+  /** 卡片副标题（可选） */
+  subtitle: {
+    type: String,
+    default: ''
+  },
+  /** 外观变体：default | bordered | subtle */
+  variant: {
+    type: String,
+    default: 'default'
+  },
+  /** 是否可点击 */
+  clickable: {
+    type: Boolean,
+    default: false
+  },
+  /** 是否禁用 */
+  disabled: {
+    type: Boolean,
+    default: false
+  },
+  /** 内边距（px，默认 16） */
+  padding: {
+    type: Number,
+    default: 16
+  }
+});
+
+const emit = defineEmits<{
+  click: [];
+}>();
+
+const slots = useSlots();
+const hasHeader = computed((): boolean => props.title != '' || props.subtitle != '' || slots.header != null);
+const hasSubtitle = computed((): boolean => props.subtitle != '');
+const hasFooter = computed((): boolean => slots.footer != null);
+const isInteractive = computed((): boolean => props.clickable && !props.disabled);
+
+const cardStyle = computed((): Record<string, string> => {
+  const isSubtle = props.variant == 'subtle';
+  const isBordered = props.variant == 'bordered';
+  return {
+    backgroundColor: isSubtle ? 'var(--ui-bg-subtle, #f1f5f9)' : 'var(--ui-bg-card, #ffffff)',
+    borderColor: isBordered ? 'var(--ui-border-strong, #cbd5e1)' : 'var(--ui-border-color, #e2e8f0)',
+    padding: `${props.padding}px`,
+    opacity: props.disabled ? '0.55' : '1'
+  };
+});
+
+function handleClick(): void {
+  if (!isInteractive.value) {
+    return;
+  }
+  emit('click');
+}
+</script>
+
+<template>
+  <view
+    class="flex flex-col w-full rounded-ui-lg border"
+    :class="isInteractive ? 'active:opacity-90' : ''"
+    :style="cardStyle"
+    @click="handleClick"
+  >
+    <view v-if="hasHeader" class="flex flex-row items-center justify-between mb-3">
+      <slot name="header">
+        <view class="flex flex-col flex-1">
+          <AppText v-if="props.title != ''" variant="subtitle" class="text-ink-primary">
+            {{ props.title }}
+          </AppText>
+          <AppText v-if="hasSubtitle" variant="caption" class="text-ink-secondary mt-1">
+            {{ props.subtitle }}
+          </AppText>
+        </view>
+      </slot>
+      <slot name="extra"></slot>
+    </view>
+
+    <view class="flex flex-col w-full">
+      <slot></slot>
+    </view>
+
+    <view
+      v-if="hasFooter"
+      class="mt-3 pt-3 border-t flex flex-row items-center justify-end"
+      :style="{ borderColor: 'var(--ui-border-color, #e2e8f0)' }"
+    >
+      <slot name="footer"></slot>
+    </view>
+  </view>
+</template>

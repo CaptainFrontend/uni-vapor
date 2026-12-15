@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   buildThemeCssVars,
   buildWotThemeVars,
@@ -9,6 +9,7 @@ import {
   showUiFeedback,
   WOT_UI_X_META
 } from '@/src/ui/index.ts';
+import { hideToast, toastState } from '@/src/components/index.ts';
 
 describe('uI 适配层与 Wot UI X 配置', () => {
   it('wot UI X 已通过 uni_modules 单一方式完成接入', () => {
@@ -21,7 +22,16 @@ describe('uI 适配层与 Wot UI X 配置', () => {
   it('resolveWotTheme 与 buildWotThemeVars 正确映射主题参数', () => {
     expect(resolveWotTheme(false)).toBe('light');
     expect(resolveWotTheme(true)).toBe('dark');
-    expect(buildWotThemeVars('#37c2bc')).toEqual({ primary6: '#37c2bc' });
+    expect(buildWotThemeVars('#37c2bc', false)).toMatchObject({
+      primary6: '#37c2bc',
+      buttonPrimaryBg: '#37c2bc',
+      buttonHeightMedium: '44px',
+      cardBg: LIGHT_SURFACE_TOKENS.bgCard
+    });
+    expect(buildWotThemeVars('#2ba8a2', true)).toMatchObject({
+      primary6: '#2ba8a2',
+      cardBg: DARK_SURFACE_TOKENS.bgCard
+    });
   });
 
   it('buildThemeCssVars 在浅色与深色模式下正确映射 CSS 变量', () => {
@@ -36,13 +46,12 @@ describe('uI 适配层与 Wot UI X 配置', () => {
     expect(darkVars['--ui-text-primary']).toBe(DARK_SURFACE_TOKENS.textPrimary);
   });
 
-  it('showUiFeedback 调用原生 uni.showToast 并映射 icon', () => {
-    const spy = vi.spyOn(uni, 'showToast');
+  it('showUiFeedback 已收敛至 AppToast 统一状态', () => {
+    hideToast(true);
     showUiFeedback('操作成功', 'success');
-    expect(spy).toHaveBeenCalledWith({
-      title: '操作成功',
-      icon: 'success'
-    });
-    spy.mockRestore();
+    expect(toastState.visible).toBe(true);
+    expect(toastState.title).toBe('操作成功');
+    expect(toastState.type).toBe('success');
+    hideToast(true);
   });
 });

@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
-import { useAppRoot } from '@/src/hooks/useAppRoot.ts';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
+import { getGlobalAppRootContext } from '@/src/hooks/useAppRoot.ts';
+import { useToast } from '@/src/components/index.ts';
 import { useThemeStore, useTokenStore, useUserStore } from '@/src/store/index.ts';
 import { LOGIN_PAGE } from '@/src/utils/auth/toLoginPage.ts';
 import { curIdx, resolveTabIndexByKey, useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+import { NEUTRAL_TOKENS } from '@/src/ui/index.ts';
 import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
 
 definePage({
   debug: false,
@@ -40,55 +45,40 @@ const tokenStore = useTokenStore();
 const isDark = computed((): boolean => themeStore.state.isDark);
 const isLoggedIn = computed((): boolean => tokenStore.hasValidLogin());
 
-const cardStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: 'var(--ui-bg-card)',
-    borderColor: 'var(--ui-border-color)'
-  };
-});
-
 onNavbarPullDownRefresh(() => {
   if (curIdx.value != resolveTabIndexByKey('me')) {
     return;
   }
-  setTimeout(() => {
+  setTimeout((): void => {
     stopNavbarPullDownRefresh();
     if (curIdx.value != resolveTabIndexByKey('me')) {
       return;
     }
     toast.success('我的页面刷新成功');
-  }, 1000);
+  }, 600);
 });
 
-const appRoot = useAppRoot();
 const appRootRef = ref<ComponentPublicInstance | null>(null);
 
-onMeLoad(() => {
-  console.log('onMeLoad', '我的 Tab 加载了👋', appRoot);
-});
-
+onMeLoad(() => {});
 onMounted(() => {
-  console.log('onMounted', '我的 Tab 挂载完成🎉', appRootRef.value);
+  if (appRootRef.value != null) {
+    getGlobalAppRootContext()?.doUpdateHeight();
+  }
 });
-
-onMeShow(() => {
-  console.log('onMeShow', '我的 Tab 显示了👀');
-});
-
+onMeShow(() => {});
 onMeHide(() => {
   stopNavbarPullDownRefresh();
-  console.log('onMeHide', '我的 Tab 隐藏了👉');
 });
 
 const ME_PAGE_PATH: string = '/src/pages/me/me';
 
-const avatarUrl = computed((): string => {
-  if (userStore.state.userInfo.avatar.length > 0) {
-    return userStore.state.userInfo.avatar;
-  }
-  return '/static/logo.png';
+const hasAvatar = computed((): boolean => {
+  const avatar = userStore.state.userInfo.avatar;
+  return avatar.length > 0 && avatar != '/static/logo.png';
 });
 
+const avatarUrl = computed((): string => userStore.state.userInfo.avatar);
 const displayName = computed((): string => {
   if (userStore.state.userInfo.username.length > 0) {
     return userStore.state.userInfo.username;
@@ -108,6 +98,26 @@ const userInfoJson = computed((): string => {
   };
   return JSON.stringify(info, null, 2);
 });
+
+const avatarBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: 'var(--ui-bg-subtle)',
+    borderColor: 'var(--ui-border-color)'
+  };
+});
+
+const jsonBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: isDark.value ? NEUTRAL_TOKENS['950'] : NEUTRAL_TOKENS['900'],
+    borderColor: NEUTRAL_TOKENS['700']
+  };
+});
+
+function handleToggleTheme(): void {
+  const nextMode = isDark.value ? 'light' : 'dark';
+  themeStore.setThemeMode(nextMode);
+  toast.success(`已切换为${nextMode == 'dark' ? '深色' : '浅色'}主题`);
+}
 
 function handleLogin(): void {
   router.push({
@@ -134,70 +144,75 @@ function handleLogout(): void {
 </script>
 
 <template root="appRootRef">
-  <view class="flex flex-col items-center p-[16px] pb-safe">
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
     <!-- 头部卡片：用户头像及状态 -->
-    <view
-      class="w-full rounded-[12px] border-[1px] border-solid p-[20px] mb-[16px] flex flex-col items-center"
-      :style="cardStyle"
-    >
-      <image
-        class="w-[80px] h-[80px] rounded-[40px] mb-[12px] border-[2px] border-solid"
-        style="border-color: var(--ui-border-color);"
-        :src="avatarUrl"
-      />
-      <view class="mb-[4px]">
-        <AppText variant="title" :size="18" color="var(--ui-text-primary)">
+    <AppCard class="mb-4">
+      <view class="flex flex-col items-center py-2">
+        <image
+          v-if="hasAvatar"
+          class="w-[72px] h-[72px] rounded-full mb-3 border"
+          :style="{ borderColor: 'var(--ui-border-color)' }"
+          :src="avatarUrl"
+        />
+        <view
+          v-else
+          class="w-[72px] h-[72px] rounded-full border flex items-center justify-center mb-3"
+          :style="avatarBoxStyle"
+        >
+          <AppIcon name="person" size="lg" tone="primary" />
+        </view>
+
+        <AppText variant="title" class="mb-1">
           {{ displayName }}
         </AppText>
-      </view>
-      <view v-if="hasUsername" class="mb-[10px]">
-        <AppText variant="caption" :size="13" color="var(--ui-text-secondary)">
+        <AppText v-if="hasUsername" variant="caption" tone="secondary" class="mb-2">
           {{ userStore.state.userInfo.nickname }}
         </AppText>
+        <AppBadge :text="isLoggedIn ? '已登录' : '未登录'" :tone="isLoggedIn ? 'success' : 'neutral'" />
       </view>
-      <view class="mt-[4px]">
-        <wd-tag :type="isLoggedIn ? 'success' : 'default'" variant="light" size="medium" round>
-          {{ isLoggedIn ? '已登录' : '未登录' }}
-        </wd-tag>
-      </view>
-    </view>
+    </AppCard>
+
+    <!-- 外观与偏好 -->
+    <AppSection title="外观与偏好" description="实时同步全局 Light / Dark 主题" class="mb-4">
+      <AppCard>
+        <view class="flex flex-row items-center justify-between min-h-[44px]">
+          <view class="flex flex-row items-center">
+            <view class="mr-2">
+              <AppIcon name="color" size="md" tone="primary" />
+            </view>
+            <AppText variant="body">
+              当前外观模式：{{ isDark ? '深色 (Dark)' : '浅色 (Light)' }}
+            </AppText>
+          </view>
+          <wd-button type="primary" size="small" @click="handleToggleTheme">
+            {{ isDark ? '切换 Light' : '切换 Dark' }}
+          </wd-button>
+        </view>
+      </AppCard>
+    </AppSection>
 
     <!-- 信息区域：序列化数据展示 -->
-    <view
-      class="w-full rounded-[12px] border-[1px] border-solid p-[16px] mb-[16px] flex flex-col"
-      :style="cardStyle"
-    >
-      <view
-        class="pb-[10px] mb-[10px] border-b-[1px] border-solid flex flex-row items-center justify-between"
-        style="border-color: var(--ui-border-color);"
-      >
-        <AppText variant="subtitle" :size="14" color="var(--ui-text-primary)">
-          用户信息 (JSON)
-        </AppText>
-      </view>
-      <scroll-view
-        class="rounded-[8px] border-[1px] border-solid p-[12px] h-[136px]"
-        :style="{
-          backgroundColor: isDark ? '#020617' : '#0f172a',
-          borderColor: '#334155'
-        }"
-        direction="vertical"
-      >
-        <text class="text-[12px] text-[#38bdf8] leading-[18px]" style="font-family: monospace;">
-          {{ userInfoJson }}
-        </text>
-      </scroll-view>
-    </view>
+    <AppSection title="用户信息快照 (Pinia)" description="展示当前本地持久化状态" class="mb-4">
+      <AppCard>
+        <scroll-view
+          class="rounded-ui-md border p-3 h-[136px]"
+          :style="jsonBoxStyle"
+          direction="vertical"
+        >
+          <text class="text-[12px] text-[#38bdf8] leading-[18px]" style="font-family: monospace;">
+            {{ userInfoJson }}
+          </text>
+        </scroll-view>
+      </AppCard>
+    </AppSection>
 
-    <!-- 按钮区域 -->
-    <view class="w-full flex flex-col">
-      <wd-button v-if="isLoggedIn" type="danger" variant="base" size="medium" @click="handleLogout">
-        退出登录
-      </wd-button>
-      <wd-button v-else type="primary" variant="base" size="medium" @click="handleLogin">
-        登录
-      </wd-button>
-    </view>
+    <!-- 登录 / 退出按钮区域 -->
+    <wd-button v-if="isLoggedIn" type="error" variant="base" size="large" block @click="handleLogout">
+      退出登录
+    </wd-button>
+    <wd-button v-else type="primary" variant="base" size="large" block @click="handleLogin">
+      前往登录
+    </wd-button>
   </view>
 </template>
 

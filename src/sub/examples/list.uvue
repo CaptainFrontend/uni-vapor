@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { LOCAL_EXAMPLE_ITEMS } from '@/src/api/examples/index.ts';
+import { computed, onUnmounted, ref } from 'vue';
+import { fetchExampleList, LOCAL_EXAMPLE_ITEMS } from '@/src/api/examples/index.ts';
 import type { ExampleListItem } from '@/src/api/examples/types.ts';
+import { useToast } from '@/src/components/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
+import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
+import AppLoading from '@/src/components/feedback/AppLoading.uvue';
+import AppErrorState from '@/src/components/feedback/AppErrorState.uvue';
 
 definePage({
   name: 'exampleList',
@@ -15,7 +24,18 @@ definePage({
 });
 
 const router = useRouter();
+const toast = useToast();
 const items = ref<ExampleListItem[]>(LOCAL_EXAMPLE_ITEMS);
+const loading = ref<boolean>(false);
+const hasError = ref<boolean>(false);
+let isUnmounted = false;
+
+const isEmpty = computed((): boolean => !loading.value && !hasError.value && items.value.length == 0);
+const showList = computed((): boolean => !loading.value && !hasError.value && items.value.length > 0);
+
+onUnmounted(() => {
+  isUnmounted = true;
+});
 
 function handleOpenDetail(item: ExampleListItem): void {
   router.push({
@@ -27,42 +47,114 @@ function handleOpenDetail(item: ExampleListItem): void {
     }
   });
 }
+
+async function handleReloadFromApi(): Promise<void> {
+  if (loading.value) {
+    return;
+  }
+  loading.value = true;
+  hasError.value = false;
+  try {
+    const res = await fetchExampleList();
+    if (isUnmounted) {
+      return;
+    }
+    items.value = res;
+    toast.success(`已刷新（${res.length} 条）`);
+  }
+  catch {
+    if (isUnmounted) {
+      return;
+    }
+    hasError.value = true;
+    toast.warning('接口暂不可达，已展示错误状态');
+  }
+  finally {
+    if (!isUnmounted) {
+      loading.value = false;
+    }
+  }
+}
+
+function handleClearList(): void {
+  hasError.value = false;
+  items.value = [];
+}
+
+function handleRestoreLocal(): void {
+  hasError.value = false;
+  items.value = LOCAL_EXAMPLE_ITEMS;
+  toast.info('已恢复本地示例数据');
+}
 </script>
 
 <template>
-  <view class="flex-1 bg-slate-50 dark:bg-slate-900 p-4">
-    <view class="mb-3">
-      <text class="text-base font-bold text-slate-900 dark:text-slate-100">
-        列表页最小示例（list-view）
-      </text>
-      <text class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        点击任意列表项，通过 useRouter().push 携带参数进入详情页
-      </text>
-    </view>
-
-    <list-view class="flex-1">
-      <list-item
-        v-for="item in items"
-        :key="item.id"
-        class="mb-3 rounded-lg bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700"
-        @click="handleOpenDetail(item)"
-      >
-        <view class="flex flex-row items-center justify-between">
-          <text class="text-sm font-bold text-slate-900 dark:text-slate-100">
-            {{ item.title }}
-          </text>
-          <text class="text-xs text-teal-600 dark:text-teal-400">
-            {{ item.category }}
-          </text>
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <AppSection
+      title="列表数据与状态示例"
+      description="点击列表项传参进入详情；支持加载、空态与错误重试"
+      action-text="恢复本地"
+      class="mb-4"
+      @action="handleRestoreLocal"
+    >
+      <view class="flex flex-row flex-wrap mb-3">
+        <view class="mr-2 mb-2">
+          <wd-button type="primary" size="small" :loading="loading" @click="handleReloadFromApi">
+            请求接口刷新
+          </wd-button>
         </view>
-        <text class="mt-2 text-xs text-slate-600 dark:text-slate-300">
-          {{ item.summary }}
-        </text>
-        <text class="mt-2 text-2xs text-slate-400">
-          更新日期：{{ item.updatedAt }}
-        </text>
-      </list-item>
-    </list-view>
+        <view class="mb-2">
+          <wd-button type="info" variant="plain" size="small" @click="handleClearList">
+            预览空状态
+          </wd-button>
+        </view>
+      </view>
+
+      <AppLoading v-if="loading" mode="page" text="正在拉取列表数据..." />
+
+      <AppErrorState
+        v-else-if="hasError"
+        preset="request"
+        description="未连接后端接口时，可点击重新请求或右上角恢复本地示例"
+        @retry="handleReloadFromApi"
+      />
+
+      <AppEmptyState
+        v-else-if="isEmpty"
+        preset="data"
+        action-text="恢复示例数据"
+        @action="handleRestoreLocal"
+      />
+
+      <list-view v-else-if="showList" class="flex-1">
+        <list-item v-for="item in items" :key="item.id" class="mb-3">
+          <AppCard clickable @click="handleOpenDetail(item)">
+            <view class="flex flex-row items-center justify-between mb-2">
+              <AppText variant="subtitle" class="flex-1 pr-2">
+                {{ item.title }}
+              </AppText>
+              <AppBadge :text="item.category" tone="primary" />
+            </view>
+
+            <AppText variant="body" tone="secondary" class="mb-3">
+              {{ item.summary }}
+            </AppText>
+
+            <view class="flex flex-row items-center justify-between">
+              <AppText variant="caption" tone="muted">
+                更新日期：{{ item.updatedAt }}
+              </AppText>
+              <view class="flex flex-row items-center">
+                <AppText variant="label" tone="primary" class="mr-1">
+                  查看详情
+                </AppText>
+                <AppIcon name="right" size="sm" tone="primary" />
+              </view>
+            </view>
+          </AppCard>
+        </list-item>
+      </list-view>
+    </AppSection>
   </view>
 </template>
 

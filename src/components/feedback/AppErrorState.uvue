@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { SEMANTIC_TOKENS } from '@/src/ui/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+
+type ErrorPreset = {
+  icon: string;
+  title: string;
+  description: string;
+};
+
+const props = defineProps({
+  /** 错误预设：network | request | load | generic */
+  preset: {
+    type: String,
+    default: 'generic'
+  },
+  /** 自定义标题 */
+  title: {
+    type: String,
+    default: ''
+  },
+  /** 自定义错误描述（仅展示安全提示） */
+  description: {
+    type: String,
+    default: ''
+  },
+  /** 重试按钮文案 */
+  retryText: {
+    type: String,
+    default: '重新加载'
+  },
+  /** 是否显示重试按钮 */
+  showRetry: {
+    type: Boolean,
+    default: true
+  }
+});
+
+const emit = defineEmits<{
+  retry: [];
+}>();
+
+const presetConfig = computed((): ErrorPreset => {
+  if (props.preset == 'network') {
+    return {
+      icon: 'wifi-off',
+      title: '网络连接异常',
+      description: '请检查当前网络设置后重试'
+    };
+  }
+  if (props.preset == 'request') {
+    return {
+      icon: 'close-empty',
+      title: '请求失败',
+      description: '服务暂时不可用，请稍后再试'
+    };
+  }
+  if (props.preset == 'load') {
+    return {
+      icon: 'refresh',
+      title: '数据加载失败',
+      description: '页面数据获取异常，请点击重试'
+    };
+  }
+  return {
+    icon: 'info',
+    title: '发生了一些错误',
+    description: '请稍后重试或返回上一页'
+  };
+});
+
+const resolvedTitle = computed((): string => (props.title != '' ? props.title : presetConfig.value.title));
+const resolvedDescription = computed((): string => (props.description != '' ? props.description : presetConfig.value.description));
+const hasDescription = computed((): boolean => resolvedDescription.value != '');
+
+const iconBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: SEMANTIC_TOKENS.danger.light,
+    borderColor: SEMANTIC_TOKENS.danger.border
+  };
+});
+
+function handleRetry(): void {
+  emit('retry');
+}
+</script>
+
+<template>
+  <view class="flex flex-col items-center justify-center px-6 py-10 w-full">
+    <view
+      class="w-[56px] h-[56px] rounded-full border flex items-center justify-center mb-4"
+      :style="iconBoxStyle"
+    >
+      <AppIcon :name="presetConfig.icon" size="lg" tone="danger" />
+    </view>
+
+    <AppText variant="subtitle" class="text-ink-primary text-center mb-1">
+      {{ resolvedTitle }}
+    </AppText>
+
+    <AppText v-if="hasDescription" variant="caption" class="text-ink-secondary text-center mb-4">
+      {{ resolvedDescription }}
+    </AppText>
+
+    <view v-if="props.showRetry" class="mt-2">
+      <wd-button type="primary" size="medium" @click="handleRetry">
+        {{ props.retryText }}
+      </wd-button>
+    </view>
+
+    <slot></slot>
+  </view>
+</template>

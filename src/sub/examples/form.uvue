@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { computed, onUnmounted, reactive, ref } from 'vue';
 import { submitExampleForm } from '@/src/api/examples/index.ts';
 import type { ExampleFormPayload } from '@/src/api/examples/types.ts';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
-import { showUiFeedback } from '@/src/ui/index.ts';
+import { useToast } from '@/src/components/index.ts';
+import { SEMANTIC_TOKENS } from '@/src/ui/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
 
 definePage({
   name: 'exampleForm',
@@ -19,6 +24,9 @@ const toast = useToast();
 const submitting = ref<boolean>(false);
 const errorTip = ref<string>('');
 const submitSummary = ref<string>('');
+const titleError = ref<boolean>(false);
+const contactError = ref<boolean>(false);
+let isUnmounted = false;
 
 const form = reactive<ExampleFormPayload>({
   title: '',
@@ -26,21 +34,44 @@ const form = reactive<ExampleFormPayload>({
   remark: ''
 });
 
+const hasError = computed((): boolean => errorTip.value.length > 0);
+const hasSummary = computed((): boolean => submitSummary.value.length > 0);
+
+const errorBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: SEMANTIC_TOKENS.danger.light,
+    borderColor: SEMANTIC_TOKENS.danger.border
+  };
+});
+
+onUnmounted(() => {
+  isUnmounted = true;
+});
+
 function validateForm(): string {
+  titleError.value = false;
+  contactError.value = false;
+
   if (form.title.trim().length < 2) {
-    return '标题至少需要 2 个字符';
+    titleError.value = true;
+    return '申请标题至少需要 2 个字符';
   }
   if (form.contact.trim().length < 3) {
-    return '请填写有效的联系方式';
+    contactError.value = true;
+    return '请填写有效的联系方式（至少 3 个字符）';
   }
   return '';
 }
 
 async function handleSubmit(): Promise<void> {
+  if (submitting.value) {
+    return;
+  }
+
   const err = validateForm();
   errorTip.value = err;
   if (err.length > 0) {
-    showUiFeedback(err, 'warning');
+    toast.warning(err);
     return;
   }
 
@@ -51,77 +82,140 @@ async function handleSubmit(): Promise<void> {
       contact: form.contact.trim(),
       remark: form.remark.trim()
     });
+    if (isUnmounted) {
+      return;
+    }
     submitSummary.value = `提交成功：${res.echoTitle}（${res.submittedAt}）`;
     toast.success('提交成功');
   }
   catch {
-    // 无真实后端接口时，清晰告知当前为网络演示请求失败
+    if (isUnmounted) {
+      return;
+    }
     submitSummary.value = '本地校验通过；因未连接后端接口，实际网络请求已按预期进入错误处理分支。';
-    showUiFeedback('校验通过（无后端服务）', 'info');
+    toast.info('校验通过（无后端服务）');
   }
   finally {
-    submitting.value = false;
+    if (!isUnmounted) {
+      submitting.value = false;
+    }
   }
+}
+
+function handleReset(): void {
+  if (submitting.value) {
+    return;
+  }
+  form.title = '';
+  form.contact = '';
+  form.remark = '';
+  errorTip.value = '';
+  submitSummary.value = '';
+  titleError.value = false;
+  contactError.value = false;
+  toast.info('已重置表单');
 }
 </script>
 
 <template>
-  <view class="flex-1 bg-slate-50 dark:bg-slate-900 p-4">
-    <view class="rounded-lg bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700">
-      <text class="text-base font-bold text-slate-900 dark:text-slate-100">
-        表单校验与提交示例
-      </text>
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <AppSection title="表单校验与提交" description="遵循 Token 规范与 Wot UI X 输入标准" class="mb-4">
+      <AppCard title="基本信息" subtitle="带 * 号为必填字段" class="mb-4">
+        <template #extra>
+          <AppBadge text="必填" tone="primary" />
+        </template>
 
-      <view class="mt-4">
-        <text class="text-xs font-bold text-slate-700 dark:text-slate-300">
-          申请标题 *
-        </text>
-        <input
-          v-model="form.title"
-          class="mt-1 h-10 px-3 rounded border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-slate-100"
-          placeholder="请输入标题（至少 2 个字）"
-        />
-      </view>
+        <view class="mb-3">
+          <view class="flex flex-row items-center mb-1">
+            <AppText variant="label" tone="danger" class="mr-1">
+              *
+            </AppText>
+            <AppText variant="caption" weight="600">
+              申请标题
+            </AppText>
+          </view>
+          <wd-input
+            v-model="form.title"
+            :error="titleError"
+            placeholder="请输入标题（至少 2 个字）"
+            clearable
+          />
+        </view>
 
-      <view class="mt-3">
-        <text class="text-xs font-bold text-slate-700 dark:text-slate-300">
-          联系方式 *
-        </text>
-        <input
-          v-model="form.contact"
-          class="mt-1 h-10 px-3 rounded border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-slate-100"
-          placeholder="请输入手机号或邮箱"
-        />
-      </view>
+        <view>
+          <view class="flex flex-row items-center mb-1">
+            <AppText variant="label" tone="danger" class="mr-1">
+              *
+            </AppText>
+            <AppText variant="caption" weight="600">
+              联系方式
+            </AppText>
+          </view>
+          <wd-input
+            v-model="form.contact"
+            :error="contactError"
+            placeholder="请输入手机号或邮箱"
+            clearable
+          />
+        </view>
+      </AppCard>
 
-      <view class="mt-3">
-        <text class="text-xs font-bold text-slate-700 dark:text-slate-300">
-          备注说明
-        </text>
-        <textarea
+      <AppCard title="补充信息" subtitle="选填备注说明" class="mb-4">
+        <wd-textarea
           v-model="form.remark"
-          class="mt-1 w-full h-20 p-3 rounded border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-slate-100"
           placeholder="选填备注信息"
+          :maxlength="200"
+          show-word-limit
         />
-      </view>
-
-      <text v-if="errorTip.length > 0" class="mt-3 text-xs text-red-500">
-        {{ errorTip }}
-      </text>
+      </AppCard>
 
       <view
-        class="mt-4 rounded-lg bg-teal-600 py-3 items-center justify-center"
-        @click="handleSubmit"
+        v-if="hasError"
+        class="rounded-ui-md border px-3 py-2 mb-4 flex flex-row items-center"
+        :style="errorBoxStyle"
       >
-        <text class="text-sm font-bold text-white">
-          {{ submitting ? '提交中...' : '提交表单' }}
-        </text>
+        <view class="mr-2">
+          <AppIcon name="info" size="sm" tone="danger" />
+        </view>
+        <AppText variant="caption" tone="danger" class="flex-1">
+          {{ errorTip }}
+        </AppText>
       </view>
 
-      <text v-if="submitSummary.length > 0" class="mt-3 text-xs text-slate-500 dark:text-slate-400">
-        {{ submitSummary }}
-      </text>
-    </view>
+      <view class="flex flex-row items-center mb-3">
+        <view class="flex-1 mr-3">
+          <wd-button
+            type="primary"
+            variant="plain"
+            size="large"
+            block
+            :disabled="submitting"
+            @click="handleReset"
+          >
+            重置表单
+          </wd-button>
+        </view>
+        <view class="flex-1">
+          <wd-button
+            type="primary"
+            variant="base"
+            size="large"
+            block
+            :loading="submitting"
+            :disabled="submitting"
+            @click="handleSubmit"
+          >
+            {{ submitting ? '提交中...' : '提交表单' }}
+          </wd-button>
+        </view>
+      </view>
+
+      <AppCard v-if="hasSummary" variant="subtle" :padding="12">
+        <AppText variant="caption" tone="secondary">
+          {{ submitSummary }}
+        </AppText>
+      </AppCard>
+    </AppSection>
   </view>
 </template>
 

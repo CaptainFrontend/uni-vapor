@@ -1,0 +1,75 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { SEMANTIC_TOKENS } from '@/src/ui/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+
+const props = defineProps({
+  /** 徽标文本 */
+  text: {
+    type: String,
+    default: ''
+  },
+  /** 语义色调：neutral | primary | success | warning | danger | info */
+  tone: {
+    type: String,
+    default: 'neutral'
+  }
+});
+
+const hasText = computed((): boolean => props.text != '');
+
+const badgeStyle = computed((): Record<string, string> => {
+  if (props.tone == 'primary') {
+    return {
+      backgroundColor: 'var(--ui-bg-subtle, #f1f5f9)',
+      borderColor: 'var(--theme-color, #37c2bc)',
+      color: 'var(--theme-color, #37c2bc)'
+    };
+  }
+  if (props.tone == 'success') {
+    return {
+      backgroundColor: SEMANTIC_TOKENS.success.light,
+      borderColor: SEMANTIC_TOKENS.success.border,
+      color: SEMANTIC_TOKENS.success.base
+    };
+  }
+  if (props.tone == 'warning') {
+    return {
+      backgroundColor: SEMANTIC_TOKENS.warning.light,
+      borderColor: SEMANTIC_TOKENS.warning.border,
+      color: SEMANTIC_TOKENS.warning.base
+    };
+  }
+  if (props.tone == 'danger') {
+    return {
+      backgroundColor: SEMANTIC_TOKENS.danger.light,
+      borderColor: SEMANTIC_TOKENS.danger.border,
+      color: SEMANTIC_TOKENS.danger.base
+    };
+  }
+  if (props.tone == 'info') {
+    return {
+      backgroundColor: SEMANTIC_TOKENS.info.light,
+      borderColor: SEMANTIC_TOKENS.info.border,
+      color: SEMANTIC_TOKENS.info.base
+    };
+  }
+  return {
+    backgroundColor: 'var(--ui-bg-subtle, #f1f5f9)',
+    borderColor: 'var(--ui-border-color, #e2e8f0)',
+    color: 'var(--ui-text-secondary, #475569)'
+  };
+});
+</script>
+
+<template>
+  <view
+    class="inline-flex flex-row items-center px-2 py-1 rounded-ui-sm border"
+    :style="badgeStyle"
+  >
+    <AppText v-if="hasText" variant="label" :color="badgeStyle.color">
+      {{ props.text }}
+    </AppText>
+    <slot v-else></slot>
+  </view>
+</template>

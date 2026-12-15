@@ -6,27 +6,51 @@ const darkMode = [
   ]
 ];
 
-// 原 a-hua-unocss 自定义规则迁移到 Tailwind CSS v4：
-// - p-safe / pt-safe / pb-safe：安全区适配工具类，Tailwind 无内置，需显式注册
-// - flex-center：等同于 flex justify-center items-center（水平垂直居中）
-// - flex-col-center：等同于 flex justify-center items-center flex-col（纵向水平垂直居中）
-// - justify-start/end、self-start/end、items-start/end：Tailwind v4 原生输出
-//   flex-start/flex-end（uni-app X 原生不支持 start/end 简写），无需额外配置
-// - table/grid/block/inline/inline-block/break-all/break-words/break-normal：
-//   Tailwind v4 原生支持，且项目未使用；v4 无 blocklist 配置项，无需处理
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
     './src/pages/**/*.{uts,uvue}',
     './src/sub/**/*.{uts,uvue}',
-    './src/components/**/*.{uts,uvue}'
+    './src/components/**/*.{uts,uvue}',
+    './src/layouts/**/*.{uts,uvue}'
   ],
   darkMode,
   theme: {
     extend: {
       colors: {
-        primary: 'var(--theme-color, #0957DE)'
+        primary: 'var(--theme-color, #37c2bc)',
+        success: 'var(--ui-success, #10b981)',
+        warning: 'var(--ui-warning, #f59e0b)',
+        danger: 'var(--ui-danger, #ef4444)',
+        info: 'var(--ui-info, #3b82f6)',
+        surface: {
+          page: 'var(--ui-bg-page, #f8fafc)',
+          card: 'var(--ui-bg-card, #ffffff)',
+          elevated: 'var(--ui-bg-elevated, #ffffff)',
+          subtle: 'var(--ui-bg-subtle, #f1f5f9)'
+        },
+        ink: {
+          primary: 'var(--ui-text-primary, #0f172a)',
+          secondary: 'var(--ui-text-secondary, #475569)',
+          muted: 'var(--ui-text-muted, #94a3b8)',
+          inverse: 'var(--ui-text-inverse, #ffffff)'
+        },
+        line: {
+          DEFAULT: 'var(--ui-border-color, #e2e8f0)',
+          strong: 'var(--ui-border-strong, #cbd5e1)'
+        }
+      },
+      borderRadius: {
+        'ui-none': 'var(--ui-radius-none, 0px)',
+        'ui-sm': 'var(--ui-radius-sm, 4px)',
+        'ui-md': 'var(--ui-radius-md, 8px)',
+        'ui-lg': 'var(--ui-radius-lg, 12px)',
+        'ui-xl': 'var(--ui-radius-xl, 16px)'
+      },
+      boxShadow: {
+        'ui-sm': 'var(--ui-shadow-sm)',
+        'ui-md': 'var(--ui-shadow-md)',
+        'ui-lg': 'var(--ui-shadow-lg)'
       },
       fontSize: {
         /** 提供更小号的字体，用法如：text-2xs */

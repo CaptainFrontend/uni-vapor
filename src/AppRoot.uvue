@@ -273,7 +273,7 @@ setGlobalAppRootContext(appRootExposed);
 provide(APP_ROOT_INSTANCE_KEY, currentInstance?.proxy ?? currentInstance);
 provide(APP_ROOT_CONTEXT_KEY, appRootExposed);
 const wotTheme = computed(() => resolveWotTheme(themeStore.state.isDark));
-const wotThemeVars = computed(() => buildWotThemeVars(themeStore.state.activeTheme));
+const wotThemeVars = computed(() => buildWotThemeVars(themeStore.state.activeTheme, themeStore.state.isDark));
 defineExpose({
   doUpdateHeight: appRootExposed.doUpdateHeight,
   setHideStatusBar,

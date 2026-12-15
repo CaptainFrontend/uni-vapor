@@ -12,6 +12,7 @@ function buildFullTabbarList(config: TabBarConfig): CustomTabBarItem[] {
   const mid = config.midButton;
   if (mid != null) {
     const midItem: CustomTabBarItem = {
+      tabType: mid.tabType,
       text: mid.text ?? 'AI',
       pagePath: mid.pagePath ?? '',
       iconType: mid.iconType ?? 'icon',
@@ -56,6 +57,7 @@ function normalizeList(): CustomTabBarItem[] {
   for (let i = 0; i < customTabbarList.length; i++) {
     const item = customTabbarList[i];
     result.push({
+      tabType: item.tabType,
       text: item.text,
       pagePath: item.pagePath.startsWith('/') ? item.pagePath : `/${item.pagePath}`,
       iconType: item.iconType,

@@ -8,25 +8,27 @@
  * 2. 版本再确认：已同意但 policyVersion 变更时跳入（?mode=reconfirm），
  *    按钮为「同意并继续」，且不展示拒绝按钮，避免把老用户挡在门外
  */
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { fetchPrivacyContentApi } from '@/src/api/privacy/privacy.ts';
 import type { PrivacyContent } from '@/src/api/privacy/privacy.ts';
 import { getAppTitle, MODE_RECONFIRM, privacyConfig, setPrivacyAgreed } from '@/src/config/index.ts';
 import AppText from '@/src/components/AppText/AppText.uvue';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 
 const router = useRouter();
 const toast = useToast();
+let isUnmounted = false;
 
-// 协议条目：key 用于 v-for 的 :key，url 由隐私配置注入（空串表示未配置）
 type AgreementItem = {
   key: string;
   label: string;
   url: string;
 };
 
-// 兜底文案：接口返回前首帧即有内容，避免标题 / 按钮闪空
 const FALLBACK_CONTENT: PrivacyContent = {
   title: '用户协议与隐私政策',
   summary: '',
@@ -57,9 +59,16 @@ const isReconfirm = ref<boolean>(false);
 
 const content = ref<PrivacyContent>(FALLBACK_CONTENT);
 
+onUnmounted(() => {
+  isUnmounted = true;
+});
+
 function loadContent(): void {
   fetchPrivacyContentApi()
     .then((data: PrivacyContent): void => {
+      if (isUnmounted) {
+        return;
+      }
       content.value = data;
     }, (err: any): void => {
       console.error('隐私页文案加载失败:', err);
@@ -132,47 +141,50 @@ onLoad((options: UTSJSONObject | null) => {
 </script>
 
 <template>
-  <!-- 页面根容器：view + flex-1 弹性撑满，滚动交给内部 scroll-view；跟随主题画布底色 -->
-  <view class="flex flex-col flex-1 px-[24px] pt-[24px]" style="background-color: var(--ui-bg-page);">
+  <view class="flex flex-col flex-1 px-4 pt-4" style="background-color: var(--ui-bg-page);">
     <scroll-view direction="vertical" class="flex-1 flex flex-col" :show-scrollbar="false">
-      <view class="w-full">
-        <AppText variant="title" :size="18" color="var(--ui-text-primary)">
-          {{ title }}
-        </AppText>
-      </view>
+      <AppCard class="mb-4">
+        <view class="flex flex-row items-center mb-3">
+          <view class="mr-2">
+            <AppIcon name="locked" size="md" tone="primary" />
+          </view>
+          <AppText variant="title" class="flex-1">
+            {{ title }}
+          </AppText>
+        </view>
 
-      <view class="w-full pt-[16px]">
-        <AppText variant="body" :size="14" color="var(--ui-text-secondary)">
+        <AppText variant="body" tone="secondary" class="mb-3">
           {{ summaryText }}
         </AppText>
-      </view>
 
-      <view class="w-full pt-[20px]">
+        <AppDivider :margin-y="8" />
+
         <view
           v-for="item in agreements"
           :key="item.key"
-          class="flex flex-row items-center min-h-[44px] py-[8px]"
+          class="flex flex-row items-center justify-between min-h-[44px] py-2"
           @click="openAgreement(item)"
         >
-          <text class="text-[14px]" style="color: var(--theme-color);">
+          <AppText variant="body" tone="primary">
             {{ `《${item.label}》` }}
-          </text>
+          </AppText>
+          <AppIcon name="right" size="sm" tone="primary" />
         </view>
-      </view>
+      </AppCard>
 
-      <view class="w-full pt-[16px]">
-        <AppText variant="caption" :size="13" color="var(--ui-text-muted)">
+      <AppCard variant="subtle" :padding="12">
+        <AppText variant="caption" tone="muted">
           {{ footerTip }}
         </AppText>
-      </view>
+      </AppCard>
     </scroll-view>
 
     <!-- 底部操作区 -->
-    <view class="w-full pt-[16px] pb-[24px] pb-safe flex flex-col">
+    <view class="w-full pt-4 pb-6 pb-safe flex flex-col">
       <wd-button type="primary" variant="base" size="large" @click="onAgree">
         {{ agreeText }}
       </wd-button>
-      <view v-if="showRejectButton" class="mt-[12px] flex flex-col">
+      <view v-if="showRejectButton" class="mt-3 flex flex-col">
         <wd-button type="info" variant="plain" size="large" @click="onReject">
           {{ rejectText }}
         </wd-button>

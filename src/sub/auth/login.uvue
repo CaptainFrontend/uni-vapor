@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { computed, onUnmounted, ref } from 'vue';
 import type { IDoubleTokenRes, IUserInfo } from '@/src/store/index.ts';
 import { useTokenStore, useUserStore } from '@/src/store/index.ts';
 import { isPageTabbar, switchTabbar } from '@/src/tabbar/index.ts';
 import type { AuthUserInfo, LoginResult } from '@/src/api/auth/auth.ts';
 import { useRoute, useRouter } from '@/uni_modules/route-bestX/index.uts';
 import { DEFAULT_HOME_PAGE } from '@/src/router/config.ts';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
+import { useToast } from '@/src/components/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
 
 const router = useRouter();
 const route = useRoute();
@@ -13,8 +19,11 @@ const toast = useToast();
 const tokenStore = useTokenStore();
 const userStore = useUserStore();
 
+const loggingIn = ref<boolean>(false);
+let loginTimer: number | null = null;
+let isUnmounted = false;
+
 definePage(async () => {
-  // 比如如果我要在这里调用接口
   const p = new Promise((resolve) => {
     setTimeout(() => {
       resolve('登录');
@@ -36,6 +45,20 @@ definePage(async () => {
   };
 });
 
+const isAlreadyLoggedIn = computed((): boolean => tokenStore.hasValidLogin());
+const redirectPreview = computed((): string => {
+  const target = getRedirectTarget();
+  return target != '' ? target : DEFAULT_HOME_PAGE;
+});
+
+onUnmounted(() => {
+  isUnmounted = true;
+  if (loginTimer != null) {
+    clearTimeout(loginTimer as number);
+    loginTimer = null;
+  }
+});
+
 /**
  * 获取重定向回跳地址（统一从 route-bestX 路由快照中读取已自动解码的目标路径）
  */
@@ -47,7 +70,7 @@ function getRedirectTarget(): string {
 /**
  * 执行回跳目标页面
  */
-function navigateToTarget() {
+function navigateToTarget(): void {
   const target = getRedirectTarget();
   if (target != '') {
     if (isPageTabbar(target)) {
@@ -58,7 +81,6 @@ function navigateToTarget() {
     }
   }
   else {
-    // 若无明确回跳地址，默认回跳首页
     if (isPageTabbar(DEFAULT_HOME_PAGE)) {
       switchTabbar(DEFAULT_HOME_PAGE);
     }
@@ -71,7 +93,7 @@ function navigateToTarget() {
 /**
  * 登录成功后统一状态写入与延迟回跳
  */
-function onLoginSuccess(res: LoginResult) {
+function onLoginSuccess(res: LoginResult): void {
   tokenStore.setDoubleToken({
     accessToken: res.token,
     accessExpiresIn: res.expiresIn,
@@ -86,20 +108,28 @@ function onLoginSuccess(res: LoginResult) {
     permissions: res.userInfo.permissions
   } as IUserInfo);
   toast.success('登录成功');
-  setTimeout(() => {
+  loginTimer = (setTimeout((): void => {
+    if (isUnmounted) {
+      return;
+    }
+    loggingIn.value = false;
     navigateToTarget();
-  }, 800);
+  }, 800) as any) as number;
 }
 
 /**
  * 本地模拟登录：纯前端生成有效 Token 与用户信息，不发任何网络请求，
  * 彻底杜绝小程序控制台报「未配置域名白名单」错误，用于演示与页面跳转流程验证。
  */
-function doLogin() {
+function doLogin(): void {
+  if (loggingIn.value) {
+    return;
+  }
   if (tokenStore.hasValidLogin()) {
     navigateToTarget();
     return;
   }
+  loggingIn.value = true;
   const mockRes: LoginResult = {
     token: `mock-token-${Date.now()}`,
     expiresIn: 7200,
@@ -118,15 +148,60 @@ function doLogin() {
 </script>
 
 <template>
-  <view class="flex-1 p-[30px] items-center justify-center">
-    <view class="mb-[30px]">
-      <text class="text-[20px] font-bold text-[#1e293b]">登录页</text>
-    </view>
-    <view
-      class="w-[200px] h-[44px] rounded-[8px] bg-[#3b82f6] flex flex-row items-center justify-center"
-      @click="doLogin"
-    >
-      <text class="text-[#ffffff] text-[14px] font-bold">点击登录</text>
-    </view>
+  <view class="flex flex-col flex-1 w-full px-4 py-8 pb-safe justify-center">
+    <AppCard class="mb-4">
+      <view class="flex flex-row items-center justify-between mb-3">
+        <view class="flex flex-row items-center">
+          <view class="mr-3">
+            <AppIcon name="person" size="lg" tone="primary" />
+          </view>
+          <view class="flex flex-col">
+            <AppText variant="title">
+              统一登录认证
+            </AppText>
+            <AppText variant="caption" tone="secondary">
+              uni-app-vapor 鉴权与路由守卫示例
+            </AppText>
+          </view>
+        </view>
+        <AppBadge :text="isAlreadyLoggedIn ? '已登录' : '未登录'" :tone="isAlreadyLoggedIn ? 'success' : 'neutral'" />
+      </view>
+
+      <AppDivider :margin-y="10" />
+
+      <view class="flex flex-col mb-4">
+        <view class="flex flex-row items-center justify-between mb-2">
+          <AppText variant="caption" tone="secondary">
+            模拟账号
+          </AppText>
+          <AppText variant="caption" weight="600">
+            UNIX 开发者 (ID: 1001)
+          </AppText>
+        </view>
+        <view class="flex flex-row items-center justify-between">
+          <AppText variant="caption" tone="secondary">
+            登录后回跳
+          </AppText>
+          <AppText variant="caption" tone="primary" class="flex-1 text-right ml-3">
+            {{ redirectPreview }}
+          </AppText>
+        </view>
+      </view>
+
+      <wd-button
+        type="primary"
+        size="large"
+        block
+        :loading="loggingIn"
+        :disabled="loggingIn"
+        @click="doLogin"
+      >
+        {{ isAlreadyLoggedIn ? '继续进入应用' : (loggingIn ? '登录中...' : '一键模拟登录') }}
+      </wd-button>
+    </AppCard>
+
+    <AppText variant="caption" tone="muted" class="text-center">
+      本地模拟登录仅写入 Pinia Token 状态，不触发真实网络请求。
+    </AppText>
   </view>
 </template>

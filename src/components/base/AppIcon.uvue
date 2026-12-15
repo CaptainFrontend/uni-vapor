@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { SEMANTIC_TOKENS } from '@/src/ui/index.ts';
+
+const props = defineProps({
+  /** 图标名称（uni-icons 图标名，或 source='wot' 时为 wd-icon 名称） */
+  name: {
+    type: String,
+    required: true
+  },
+  /** 图标来源：uni（默认 uni-icons） | wot（wot-ui-x wd-icon） */
+  source: {
+    type: String,
+    default: 'uni'
+  },
+  /** 尺寸预设：sm(16) | md(20) | lg(24) */
+  size: {
+    type: String,
+    default: 'md'
+  },
+  /** 自定义像素大小（> 0 时覆盖预设） */
+  customSize: {
+    type: Number,
+    default: 0
+  },
+  /** 语义色调：default | secondary | muted | primary | success | warning | danger | info */
+  tone: {
+    type: String,
+    default: 'default'
+  },
+  /** 自定义颜色（传入时覆盖 tone） */
+  color: {
+    type: String,
+    default: ''
+  }
+});
+
+const isWotSource = computed((): boolean => props.source == 'wot');
+
+const resolvedSize = computed((): number => {
+  if (props.customSize > 0) {
+    return props.customSize;
+  }
+  if (props.size == 'sm') {
+    return 16;
+  }
+  if (props.size == 'lg') {
+    return 24;
+  }
+  return 20;
+});
+
+const resolvedSizePx = computed((): string => `${resolvedSize.value}px`);
+
+const resolvedColor = computed((): string => {
+  if (props.color != '') {
+    return props.color;
+  }
+  if (props.tone == 'primary') {
+    return 'var(--theme-color, #37c2bc)';
+  }
+  if (props.tone == 'success') {
+    return SEMANTIC_TOKENS.success.base;
+  }
+  if (props.tone == 'warning') {
+    return SEMANTIC_TOKENS.warning.base;
+  }
+  if (props.tone == 'danger') {
+    return SEMANTIC_TOKENS.danger.base;
+  }
+  if (props.tone == 'info') {
+    return SEMANTIC_TOKENS.info.base;
+  }
+  if (props.tone == 'secondary') {
+    return 'var(--ui-text-secondary, #475569)';
+  }
+  if (props.tone == 'muted') {
+    return 'var(--ui-text-muted, #94a3b8)';
+  }
+  return 'var(--ui-text-primary, #0f172a)';
+});
+</script>
+
+<template>
+  <view class="inline-flex items-center justify-center">
+    <wd-icon
+      v-if="isWotSource"
+      :name="props.name"
+      :size="resolvedSizePx"
+      :color="resolvedColor"
+    />
+    <uni-icons
+      v-else
+      :type="props.name"
+      :size="resolvedSize"
+      :color="resolvedColor"
+    />
+  </view>
+</template>

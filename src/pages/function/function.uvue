@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
-import { useAppRoot } from '@/src/hooks/useAppRoot.ts';
-import { useToast } from '@/src/components/AppToast/useToast.ts';
-import { useThemeStore } from '@/src/store/index.ts';
+import { getGlobalAppRootContext } from '@/src/hooks/useAppRoot.ts';
+import { useToast } from '@/src/components/index.ts';
 import { curIdx, resolveTabIndexByKey, useTabPage, useTabPageShell } from '@/src/tabbar/index.ts';
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppSection from '@/src/components/display/AppSection.uvue';
 
 definePage(() => {
   return {
@@ -28,6 +31,14 @@ definePage(() => {
   };
 });
 
+type FunctionEntryItem = {
+  title: string;
+  desc: string;
+  path: string;
+  icon: string;
+  badge: string;
+};
+
 useTabPageShell('function');
 
 const {
@@ -38,198 +49,137 @@ const {
 
 const router = useRouter();
 const toast = useToast();
-const themeStore = useThemeStore();
-const isDark = computed((): boolean => themeStore.state.isDark);
 
-const cardStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: 'var(--ui-bg-card)',
-    borderColor: 'var(--ui-border-color)'
-  };
-});
+const labOverviewEntries: FunctionEntryItem[] = [
+  {
+    title: '能力与组件实验室',
+    desc: '基础、UI、网络、平台与工程能力聚合中心',
+    path: '/src/sub/examples/capabilities',
+    icon: 'gear',
+    badge: 'Lab'
+  },
+  {
+    title: 'Design System 规范展厅',
+    desc: '单源 Token、色阶、字体、阴影与暗黑验证',
+    path: '/src/sub/examples/design-system',
+    icon: 'color',
+    badge: 'Token'
+  },
+  {
+    title: '公共组件库展厅',
+    desc: '基础、展示与反馈组件真实交互验证',
+    path: '/src/sub/examples/components',
+    icon: 'list',
+    badge: 'UI'
+  }
+];
 
-const subtleStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: 'var(--ui-bg-subtle)',
-    borderColor: 'var(--ui-border-color)'
-  };
-});
-
-const guideBannerStyle = computed((): Record<string, string> => {
-  return {
-    backgroundColor: isDark.value ? '#3b82f624' : '#3b82f614',
-    borderColor: isDark.value ? '#3b82f64d' : '#3b82f633'
-  };
-});
-
-const guideTextColor = computed((): string => {
-  return isDark.value ? '#93c5fd' : '#1d4ed8';
-});
+const infraEntries: FunctionEntryItem[] = [
+  {
+    title: '登录鉴权页',
+    desc: '通用登录页与路由守卫重定向示例',
+    path: '/src/sub/auth/login',
+    icon: 'person',
+    badge: '鉴权'
+  },
+  {
+    title: '隐私协议页',
+    desc: '隐私合规内容与同意状态展示',
+    path: '/src/sub/privacy/privacy',
+    icon: 'locked',
+    badge: '合规'
+  },
+  {
+    title: 'WebView 容器页',
+    desc: '跨端外链网页承载分包页',
+    path: '/src/sub/webview/webview',
+    icon: 'paperplane',
+    badge: '容器'
+  }
+];
 
 onNavbarPullDownRefresh(() => {
   if (curIdx.value != resolveTabIndexByKey('function')) {
     return;
   }
-  console.log('功能页面刷新中...');
-  setTimeout(() => {
+  setTimeout((): void => {
     stopNavbarPullDownRefresh();
     if (curIdx.value != resolveTabIndexByKey('function')) {
       return;
     }
-    toast.success('功能页面刷新成功');
-  }, 1000);
+    toast.success('功能实验室已刷新');
+  }, 600);
 });
 
-const appRoot = useAppRoot();
 const appRootRef = ref<ComponentPublicInstance | null>(null);
 
-onFunctionLoad(() => {
-  console.log('onFunctionLoad', '功能 Tab 加载了👋', appRoot);
-});
-
 onMounted(() => {
-  console.log('onMounted', '功能 Tab 挂载完成🎉', appRootRef.value);
-});
-
-onFunctionShow(() => {
-  console.log('onFunctionShow', '功能 Tab 显示了👀');
-});
-
-onFunctionHide(() => {
-  stopNavbarPullDownRefresh();
-  console.log('onFunctionHide', '功能 Tab 隐藏了👉');
-});
-
-// =========================================================================
-// 【可选删除】以下数据与方法仅供脚手架扩展功能演示使用。
-// =========================================================================
-type FunctionDemoItem = {
-  id: string;
-  title: string;
-  desc: string;
-  btnText: string;
-  path: string;
-};
-
-const demoList: Array<FunctionDemoItem> = [
-  {
-    id: 'authLogin',
-    title: '登录鉴权分包页',
-    desc: '保留的通用登录页与路由守卫重定向示例。',
-    btnText: '进入登录页',
-    path: '/src/sub/auth/login'
-  },
-  {
-    id: 'privacy',
-    title: '隐私协议合规页',
-    desc: '保留的 App 启动隐私合规闸门与协议展示页。',
-    btnText: '进入隐私协议页',
-    path: '/src/sub/privacy/privacy'
-  },
-  {
-    id: 'webview',
-    title: 'WebView 容器页',
-    desc: '保留的跨端外链网页承载分包页。',
-    btnText: '进入 WebView 页',
-    path: '/src/sub/webview/webview'
-  },
-  {
-    id: 'capabilities',
-    title: '模板核心能力示例',
-    desc: '汇总弹窗、Pinia 状态管理、API 请求与本地持久化示例。',
-    btnText: '进入核心能力示例',
-    path: '/src/sub/examples/capabilities'
+  if (appRootRef.value != null) {
+    getGlobalAppRootContext()?.doUpdateHeight();
   }
-];
+});
 
-function navigateToDemo(url: string): void {
-  router.push(url);
-}
+onFunctionLoad(() => {});
+onFunctionShow(() => {});
+onFunctionHide(() => {});
 
-function copyCleanDemoCommand(): void {
-  uni.setClipboardData({
-    data: 'pnpm clean:demo',
-    showToast: false,
-    success: (): void => {
-      toast.success('已复制清除命令');
-    }
-  });
+function navigateTo(path: string): void {
+  router.push(path);
 }
-// =================== 【可选删除】功能演示 Demo 数据与跳转方法 结束 ===================
 </script>
 
-<template root="appRootRef">
-  <view class="flex flex-col p-[16px] pb-safe">
-    <!-- 顶部开发指引提示（正式业务可直接移除） -->
-    <view class="rounded-[12px] p-[14px] mb-[16px] border-[1px] border-solid flex flex-row items-start" :style="guideBannerStyle">
-      <text class="text-[14px] mr-[8px]">💡</text>
-      <view class="flex-1 flex flex-col">
-        <text class="text-[13px] font-semibold mb-[4px]" :style="{ color: guideTextColor }">
-          开发指引（可删除）：
-        </text>
-        <text class="text-[12px] leading-[18px]" :style="{ color: guideTextColor }">
-          本页面所有卡片均为 uni-app-vapor 扩展功能演示 Demo。开发正式业务时，可直接删除本列表与对应的 /src/sub/*FunctionDemo 分包目录。
-        </text>
-        <text class="text-[12px] leading-[18px] mt-[4px]" :style="{ color: guideTextColor }">
-          也可执行下方命令一键清除全部 Demo 内容（加 --dry-run 可先预览删除范围）。
-        </text>
-        <view
-          class="mt-[10px] px-[12px] py-[8px] rounded-[8px] border-[1px] border-solid border-[#334155] bg-[#0f172a] flex flex-row items-center justify-between active:opacity-85"
-          @click="copyCleanDemoCommand"
-        >
-          <text class="text-[11px] text-[#38bdf8] flex-1" style="font-family: monospace;">
-            pnpm clean:demo
-          </text>
-          <text class="text-[11px] text-[#cbd5e1] ml-[8px]">
-            点击复制
-          </text>
-        </view>
+<template>
+  <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <AppSection title="能力与组件实验室" description="统一收口模板核心能力与组件展厅" class="mb-4">
+      <view v-for="item in labOverviewEntries" :key="item.path" class="mb-3">
+        <AppCard clickable @click="navigateTo(item.path)">
+          <view class="flex flex-row items-center justify-between min-h-[44px]">
+            <view class="flex flex-row items-center flex-1 pr-2">
+              <view class="mr-3">
+                <AppIcon :name="item.icon" size="md" tone="primary" />
+              </view>
+              <view class="flex flex-col flex-1">
+                <AppText variant="subtitle">
+                  {{ item.title }}
+                </AppText>
+                <AppText variant="caption" tone="secondary" class="mt-1">
+                  {{ item.desc }}
+                </AppText>
+              </view>
+            </view>
+            <view class="flex flex-row items-center">
+              <view class="mr-2">
+                <AppBadge :text="item.badge" tone="info" />
+              </view>
+              <AppIcon name="right" size="sm" tone="muted" />
+            </view>
+          </view>
+        </AppCard>
       </view>
-    </view>
+    </AppSection>
 
-    <!-- 功能能力演示列表 -->
-    <view
-      v-for="item in demoList"
-      :key="item.id"
-      class="rounded-[12px] p-[16px] mb-[16px] border-[1px] border-solid flex flex-col"
-      :style="cardStyle"
-    >
-      <view class="flex flex-row items-center justify-between mb-[10px]">
-        <view class="flex flex-row items-center flex-1 mr-[8px]">
-          <view class="w-[3px] h-[16px] rounded-[2px] mr-[8px]" style="background-color: var(--theme-color);" />
-          <AppText variant="subtitle" :size="15" color="var(--ui-text-primary)">
-            {{ item.title }}
-          </AppText>
-        </view>
-        <wd-tag type="danger" variant="light" size="small">
-          可删除 Demo
-        </wd-tag>
+    <AppSection title="通用业务分包入口" description="登录鉴权、隐私合规与 WebView 容器">
+      <view v-for="item in infraEntries" :key="item.path" class="mb-3">
+        <AppCard variant="subtle" clickable @click="navigateTo(item.path)">
+          <view class="flex flex-row items-center justify-between min-h-[44px]">
+            <view class="flex flex-row items-center flex-1 pr-2">
+              <view class="mr-3">
+                <AppIcon :name="item.icon" size="md" tone="secondary" />
+              </view>
+              <view class="flex flex-col flex-1">
+                <AppText variant="body" weight="600">
+                  {{ item.title }}
+                </AppText>
+                <AppText variant="caption" tone="muted">
+                  {{ item.desc }}
+                </AppText>
+              </view>
+            </view>
+            <AppBadge :text="item.badge" tone="neutral" />
+          </view>
+        </AppCard>
       </view>
-
-      <view class="mb-[12px]">
-        <AppText variant="body" :size="13" color="var(--ui-text-secondary)">
-          {{ item.desc }}
-        </AppText>
-      </view>
-
-      <view class="p-[12px] rounded-[8px] border-[1px] border-solid mb-[14px] flex flex-col" :style="subtleStyle">
-        <view class="flex flex-row items-center flex-wrap mb-[4px]">
-          <text class="text-[11px] font-semibold mr-[6px]" style="color: var(--ui-text-secondary);">
-            对应 sub 路径:
-          </text>
-          <text class="text-[11px]" style="color: var(--theme-color); font-family: monospace;">
-            {{ item.path }}
-          </text>
-        </view>
-        <text class="text-[11px] leading-[17px]" style="color: var(--ui-text-muted);">
-          提示：正式业务开发时，可删除此卡片及对应的 sub 演示目录与 pages.json 路由。
-        </text>
-      </view>
-
-      <wd-button type="primary" variant="base" size="medium" @click="navigateToDemo(item.path)">
-        {{ item.btnText }}
-      </wd-button>
-    </view>
+    </AppSection>
   </view>
 </template>
 

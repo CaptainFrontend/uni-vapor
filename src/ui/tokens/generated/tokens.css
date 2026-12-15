@@ -1,0 +1,83 @@
+/* ============================================================================ */
+/* AUTO-GENERATED FILE — DO NOT EDIT MANUALLY                                   */
+/* Source: src/ui/tokens/design_tokens.json                                     */
+/* Script: scripts/generate-tokens.mjs                                          */
+/* ============================================================================ */
+
+page,
+:root {
+  --theme-color: #37c2bc;
+  --ui-brand-primary: #37c2bc;
+  --ui-brand-primary-dark: #2ba8a2;
+  --ui-success: #10b981;
+  --ui-success-soft: #ecfdf5;
+  --ui-warning: #f59e0b;
+  --ui-warning-soft: #fffbeb;
+  --ui-danger: #ef4444;
+  --ui-danger-soft: #fef2f2;
+  --ui-info: #3b82f6;
+  --ui-info-soft: #eff6ff;
+  --ui-bg-page: #f8fafc;
+  --ui-bg-card: #ffffff;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-subtle: #f1f5f9;
+  --ui-text-primary: #0f172a;
+  --ui-text-secondary: #475569;
+  --ui-text-muted: #94a3b8;
+  --ui-text-inverse: #ffffff;
+  --ui-border: #e2e8f0;
+  --ui-border-strong: #cbd5e1;
+  --ui-overlay: rgba(15, 23, 42, 0.45);
+  --ui-border-color: #e2e8f0;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-10: 40px;
+  --ui-space-12: 48px;
+  --ui-radius-none: 0px;
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 12px;
+  --ui-radius-xl: 16px;
+  --ui-radius-full: 9999px;
+  --ui-shadow-none: none;
+  --ui-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --ui-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --ui-shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.12);
+  --ui-shadow-overlay: 0 16px 36px rgba(15, 23, 42, 0.18);
+  --ui-duration-fast: 120ms;
+  --ui-duration-normal: 220ms;
+  --ui-duration-slow: 320ms;
+  --ui-z-base: 1;
+  --ui-z-dropdown: 100;
+  --ui-z-sticky: 200;
+  --ui-z-header: 300;
+  --ui-z-overlay: 900;
+  --ui-z-modal: 1000;
+  --ui-z-toast: 2000;
+}
+
+.dark {
+  --theme-color: #2ba8a2;
+  --ui-bg-page: #0f172a;
+  --ui-bg-card: #1e293b;
+  --ui-bg-elevated: #263449;
+  --ui-bg-subtle: #334155;
+  --ui-text-primary: #f8fafc;
+  --ui-text-secondary: #cbd5e1;
+  --ui-text-muted: #94a3b8;
+  --ui-text-inverse: #0f172a;
+  --ui-border: #334155;
+  --ui-border-strong: #475569;
+  --ui-overlay: rgba(2, 6, 23, 0.72);
+  --ui-border-color: #334155;
+  --ui-shadow-none: none;
+  --ui-shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+  --ui-shadow-md: 0 4px 14px rgba(2, 6, 23, 0.45);
+  --ui-shadow-lg: 0 10px 28px rgba(2, 6, 23, 0.55);
+  --ui-shadow-overlay: 0 16px 40px rgba(2, 6, 23, 0.7);
+}

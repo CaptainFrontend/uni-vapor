@@ -12,8 +12,10 @@ export type ToastPosition = 'top' | 'center' | 'bottom';
  * Toast 参数选项
  */
 export type ToastOptions = {
-  /** 提示标题/文本 */
-  title: string;
+  /** 提示文本（推荐，与 message 语义一致） */
+  message?: string;
+  /** 提示标题/文本（兼容旧版字段） */
+  title?: string;
   /** 提示类型（默认 'text'） */
   type?: ToastType;
   /** 持续展示时长（毫秒，默认 2000ms；设为 0 时不自动关闭，多用于 loading） */

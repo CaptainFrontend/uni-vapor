@@ -12,6 +12,7 @@ export const toastState: ToastState = reactive<ToastState>({
 });
 
 let toastTimer: number | null = null;
+let lastShownAt: number = 0;
 
 function clearCurrentTimer(): void {
   if (toastTimer != null) {
@@ -33,12 +34,10 @@ export function hideToast(immediate: boolean = false): void {
 /**
  * 呼出通用 Toast 轻提示
  *
- * @param optionsOrTitle 提示文本内容，或完整的配置对象
+ * @param optionsOrTitle 提示文本内容，或完整的配置对象（支持 `message` 与兼容字段 `title`）
  * @param defaultType 当第一个参数为字符串时，可指定类型（默认 'text'）
  */
 export function showToast(optionsOrTitle: any, defaultType: ToastType = 'text'): void {
-  clearCurrentTimer();
-
   let title = '';
   let type: ToastType = defaultType;
   let duration: number = 2000;
@@ -51,7 +50,10 @@ export function showToast(optionsOrTitle: any, defaultType: ToastType = 'text'):
   }
   else if (optionsOrTitle != null && typeof optionsOrTitle == 'object') {
     const opts = optionsOrTitle as UTSJSONObject;
-    if (opts.title != null) {
+    if (opts.message != null) {
+      title = `${opts.message}`;
+    }
+    else if (opts.title != null) {
       title = `${opts.title}`;
     }
     if (opts.type != null) {
@@ -74,6 +76,14 @@ export function showToast(optionsOrTitle: any, defaultType: ToastType = 'text'):
     }
   }
 
+  // 避免短时间内重复弹出完全相同的可见提示
+  const now = Date.now();
+  if (toastState.visible && toastState.title == title && toastState.type == type && now - lastShownAt < 300) {
+    return;
+  }
+
+  clearCurrentTimer();
+  lastShownAt = now;
   toastState.title = title;
   toastState.type = type;
   toastState.position = position;
