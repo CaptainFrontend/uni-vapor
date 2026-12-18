@@ -1,6 +1,6 @@
 # T6 模板验收与冻结清单（Release Checklist）
 
-> 分支：`refactor/vapor-ts-template`（基线 `main` `d34d1710fa86ac8139f71d4ebd6e6a9e8ace38a6`）  
+> 分支：`vapor-ts` / `main`（已合并至主线）  
 > 验收日期：2026-12-01  
 
 ---
@@ -24,7 +24,7 @@
 
 | 验收项 | 当前状态 | 阻塞原因与放行操作 |
 | :--- | :---: | :--- |
-| H5 构建 (`pnpm build:h5`) | **待本机配置 AppID 后验证** | `manifest.json` 已清空模板作者个人 AppID，需在 `.env.local` 配置 `VITE_DCLOUD_APPID` 后由 HBuilderX CLI 执行 |
+| H5 构建 (`pnpm build:h5`) | **待本机配置 AppID 后验证** | `manifest.json` 默认留空 AppID，需在 `.env.local` 配置 `VITE_DCLOUD_APPID` 后由 HBuilderX CLI 执行 |
 | Android 编译 (`pnpm dev:app-android`) | **未在本机终端执行** | 依赖本地 HBuilderX 与 Android SDK/模拟器真机环境 |
 | HarmonyOS 编译 (`pnpm dev:app-harmony`) | **未在本机终端执行** | 依赖本地 HBuilderX、DevEco Studio 及 `.env.local` 中的 `VITE_HARMONY_*` 签名证书配置 |
 
@@ -34,7 +34,7 @@
 
 > 根据仓库安全规范，AI 不擅自执行 `git commit`、`git push` 或 `git tag`。请在人工核验上述清单及真机/H5 打包后，下达提交指令：
 
-1. **精确暂存并提交 `apps/uni-app-vapor` 变更**（使用简体中文 Conventional Commits）。
+1. **精确暂存并提交项目变更**（使用简体中文 Conventional Commits）。
 2. **合并并冻结模板 Tag**（示例）：
    ```bash
    git tag -a v2.0.0-vapor-ts -m "chore(template): 冻结 uni-app-vapor Vapor Only + TypeScript 基础模板"

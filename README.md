@@ -1,17 +1,13 @@
-<p align="center">
-  <img width="140" src="static/logo-rounded.png" alt="uni-app-vapor logo">
-</p>
-
 <h1 align="center">uni-app-vapor</h1>
 
 <p align="center">
-  <strong>面向 uni-app X 的现代工业级全端开发模板 · 开箱即用</strong><br>
-  一套代码直通 <b>iOS · 安卓 · 鸿蒙 · Web · 微信小程序 · 支付宝小程序</b><br>
-  Vue 3 组合式 API · uni-app X · Vue 3 · TypeScript · Vite 5 · Tailwind CSS · Vapor Only
+  <strong>面向 uni-app X 的 Vapor Only + TypeScript 跨端工程模板</strong><br>
+  一套代码编译至 <b>iOS · Android · 鸿蒙 · Web · 微信小程序 · 支付宝小程序</b><br>
+  Vue 3 · TypeScript · Vite 5 · Tailwind CSS v4 · Wot UI X · Pinia
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platforms-iOS%20|%20Android%20|%20Harmony%20|%20Web%20|%20MiniProgram-10b981?style=flat-square" alt="Platforms">
+  <img src="https://img.shields.io/badge/Mode-Vapor%20Only-10b981?style=flat-square" alt="Vapor Only">
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.22.2-green?style=flat-square" alt="Node.js">
   <img src="https://img.shields.io/badge/pnpm-%3E%3D10.0.0-orange?style=flat-square" alt="pnpm">
   <img src="https://img.shields.io/badge/HBuilderX-%3E%3D5.26-blue?style=flat-square" alt="HBuilderX">
@@ -19,87 +15,55 @@
 
 ---
 
-> [!TIP]
-> **🚀 如果你熟悉 Vue 全家桶，你可以极速上手本项目！**  
-> uni-app-vapor 内置了与 **`vue-router`（`useRoute` / `useRouter` / 守卫）**、**`Pinia`**、**`Axios`**、**`Tailwind CSS`** 等对标相等的原生 API 与工具链。  
-> **全面支持 iOS、安卓、鸿蒙、Web、微信小程序、支付宝小程序，开箱即用！**
+## 核心架构与能力
 
----
+### 1. 全端原生覆盖（Vapor Only）
 
-## 🌟 核心高光速览
+统一运行在 `uni-app-x.vapor = true` 模式，告别 VDOM 双轨维护成本，一套 TypeScript 业务代码直通主流终端：
 
-### 📱 1. 全端原生覆盖 · 真正开箱即用
-
-无需为每个平台重写业务逻辑或手搓脚手架，一套规范代码直接编译到主流终端：
-
-| 平台端 | 底层技术 / 编译链路 | 开箱即用体验 |
+| 平台端 | 编译产物 / 运行时 | 工程化支持 |
 | :--- | :--- | :--- |
-| **🍎 iOS** | Swift 原生编译 | 原生液态玻璃效果、原生页面栈导航、极致流畅启动 |
-| **🤖 安卓 (Android)** | Kotlin 原生编译 | 沉浸式状态栏、硬件物理返回键精确拦截、高刷原生渲染 |
-| **🌺 鸿蒙 (HarmonyOS)** | ArkTS 原生编译 | 全量消除 ArkTS 模板解析深坑，满足鸿蒙生态严苛标准 |
-| **🌐 Web / H5** | Vite 5 + Vapor | 浏览器地址栏双向同步、Vue Router 历史记录平滑互通 |
-| **💚 微信小程序** | 小程序原生运行时 | 自动分包编排、生命周期完全对齐、开箱即用接口层 |
-| **💙 支付宝小程序** | 小程序原生运行时 | 针对宿主页与 TabBar 容器深度解耦，无生命周期冲突 |
+| **iOS** | Swift 原生编译 | 原生液态玻璃效果、原生页面栈导航 |
+| **Android** | Kotlin 原生编译 | 沉浸式状态栏、物理返回键拦截 |
+| **HarmonyOS** | ArkTS 原生编译 | 规避 ArkTS 模板解析与 prop 解构限制 |
+| **Web / H5** | Vite 5 + Vapor | 浏览器历史同步、Docker + Nginx 部署 |
+| **微信小程序** | 小程序原生运行时 | 自动分包编排、包体积预算检查 |
+| **支付宝小程序** | 小程序原生运行时 | 宿主页与 TabBar 容器解耦 |
 
-### ⚡ 2. Vue 全家桶同款体验 · 零学习成本
+### 2. Vue 全家桶等价开发体验
 
-保留 Web 工程师最习惯的开发手感，所有核心能力均提供等价对标 API：
-
-| Vue 全家桶能力 | uni-app-vapor 内置等价实现 | 特性亮点 |
+| 能力域 | 内置实现 | 核心特性 |
 | :--- | :--- | :--- |
-| **`vue-router`** | `route-bestX` (`useRoute` / `useRouter`) | 支持 `push()` / `replace()` / `back()`，内置流水线责任链守卫与深度返回拦截 |
-| **`pinia`** | 官方 Pinia Vapor | 全端统一使用官方 Pinia + 持久化插件，TypeScript 强类型支持 |
-| **`axios`** | `request-bestX` (`http` / 异步 Hooks) | 支持全局拦截器、Token 自动刷新、缓存重放、防抖重试与 SSE 流式请求 |
-| **`tailwindcss`** | 内置移动端原子化 CSS 引擎 | 原生级原子类支持，预置高品质设计令牌，支持亮暗色主题自由切换 |
+| **路由** | `route-bestX`（`useRoute` / `useRouter`） | 对标 Vue Router 4，支持责任链守卫、TabBar 拦截与深度返回控制 |
+| **状态** | 官方 Pinia Vapor | 全端统一状态管理与持久化存储，TypeScript 强类型约束 |
+| **网络** | `request-bestX`（`http` / `useQuery` / `useMutation`） | 多实例、拦截器、Token 自动刷新、请求去重、缓存与 SSE 流式请求 |
+| **样式** | Tailwind CSS v4 + Design Tokens | 原子化样式、`theme.json` 亮暗主题与安全区适配 |
+
+### 3. 设计系统与公共组件
+
+- **组件库**：集成 `Wot UI X`（`uni_modules/wot-ui-x`），并通过 [src/theme/wot-ui.ts](src/theme/wot-ui.ts) 对接项目主题变量。
+- **Token 流水线**：以 [DESIGN.md](DESIGN.md) 与 [src/ui/tokens/design_tokens.json](src/ui/tokens/design_tokens.json) 为数据源，通过 `node scripts/generate-tokens.mjs` 自动生成 CSS / SCSS / TS Token 产物。
+- **公共组件体系**：[src/components/index.ts](src/components/index.ts) 统一导出 `base/`（`AppBadge`、`AppDivider`、`AppIcon`）、`display/`（`AppCard`、`AppSection`）、`feedback/`（`AppEmptyState`、`AppErrorState`、`AppLoading`）及 `AppText`、`AppToast`、`NavBar`。
+- **内置演示与 TabBar**：提供 5 种 TabBar 运行模式与 2 种 UI 形态（含中部 AI 智能助手入口 [src/pages/ai/ai.uvue](src/pages/ai/ai.uvue)），以及设计系统/组件示例页。
 
 ---
 
-## 为什么要有这个项目？
+## AI 协作与工程护栏
 
-### 「不是已经有 AI 了吗？」
+本项目针对 AI 编程工具（Antigravity、Codex、Claude Code）设计了完整的工程规范与门禁，避免生成不可维护的“一次性代码”：
 
-现在各类 AI 编程助手与 Agent 已经非常强大，往往几句提示词就能刷刷生成出代码和页面。但真正用在实际业务中时，大家普遍会发现一个致命痛点：
-
-> **AI 虽能帮你迅速生成代码，但它缺乏全局的「工程化」概念，生成出来的代码可维护性会差很多。**
-
-- **缺乏全局架构思维**：AI 擅长局部单函数或单个组件片段的输出，但它无法自发为你设计清晰的目录分层、路由守卫体系、统一网络拦截层、状态流转以及跨端环境兼容；任由 AI 随意生成，各页面各自为政，逻辑重复散落。
-- **“一次性代码”难以长期维护**：缺乏工程规范约束的 AI 代码，充斥着硬编码假数据、随意的全局状态、隐式类型推导以及缺失的边界异常处理。Demo 跑通看似很快，但一旦业务迭代、接口联调或多人协作，重构和维护成本极高。
-- **uni-app X 严苛底层对工程化要求极高**：uni-app X 采用严格的 UTS 静态编译与原生多端渲染（Android Kotlin · iOS Swift · 鸿蒙 ArkTS），对强类型契约、零 `interface`、显式类型推导有着严苛的底线要求。没有系统级规范沉淀，AI 生成的代码极易在多端编译期触发各种转译深坑。
+- **规范入口**：[AGENTS.md](AGENTS.md) 与 [CLAUDE.md](CLAUDE.md) 定义统一的技术栈锁定、复杂度分级与跨端红线。
+- **分层规则与知识库**：`.agents/rules/`（Always On 底线 + Glob 按需规则）与 `uni-app-vapor-skill`（**1 个入口 + 11 个专业分册**），覆盖 UTS 类型边界、样式布局、跨端运行时坑点、页面/接口/路由/TabBar 模板。
+- **自动化门禁**：内置 `eslint-plugin-uts`、Stylelint、`tsc --strict`、Vitest、Husky 提交钩子与 `pnpm health` 健康自检。
 
 ---
-
-### uni-app-vapor 的使命：为 AI 与开发者构筑「工程化底座与轨道护栏」
-
-**uni-app-vapor 为抹平痛点、重塑工业级跨端体验而生：**
-
-- 🧱 **完备的企业级工程基建**：内置成熟的脚手架、`route-bestX` 业务守卫、`request-bestX` 网络请求与异步缓存、Vapor Only + TypeScript 架构与 TabBar 运行时深度集成，开箱即是规范的工程底座。
-- 🛡️ **让 AI 生成具备高可维护性的健壮代码**：
-  - **独创的 Skill 规范知识库体系**：内置结构化 `uni-app-vapor-skill`（**1 个顶层入口 + 11 个领域专业分册**），全方位涵盖 UTS 语法、Tailwind 样式、跨端运行时报错、API 契约冻结、路由编排与前端美学设计；
-  - **精细的 Agent 规则与代码门禁**：结合自研 `eslint-plugin-uts` 与项目底线规则（Always On），给 AI 戴上“工程化护栏”，让 AI 从“放飞自我瞎写”变成“严格按照生产级规范输出代码”，从源头杜绝屎山代码与编译报错；
-  - **极致的 Token 控制与 Vibe Coding 体验**：通过精确分册索引与任务复杂度分级门槛，杜绝 AI 盲目全量扫描上百万行依赖文件，大幅缩短往返纠错时间并节约 Token。
-- 🧠 **抹平前端开发者心智负担（极速上手 Vue 全家桶体验）**：如果你熟悉 Vue 全家桶的话，可以很快上手本项目！项目内置了与 `vue-router`（`useRoute`、`useRouter`、路由守卫）、`Pinia` 状态管理、`Axios`（请求拦截器与异步状态 hooks）等 API 对标相等的原生实现，全面沿用 Web 工程师最熟悉的 Vue 3 组合式 API 开发体验。底层提前踩平对象字面量赋值、隐式类型转换、鸿蒙 ArkTS 模板解析异常等数百个底层转译深坑，让前端开发者零障碍迈入原生跨端时代。
-
-## 特性
-
-- **全端覆盖，开箱即用**：一套代码支持 iOS、安卓、鸿蒙、Web、微信小程序、支付宝小程序，开箱即用。
-- **Vue 全家桶同款体验**：如果你熟悉 Vue 全家桶的话，可以很快上手本项目，项目内置与 `useRoute`、`useRouter`、`vue-router` 路由守卫、`Pinia`、`Axios` 等能力相等的 API 实现。
-- 5 种 TabBar 运行模式、2 种 UI 形态，并支持原生液态玻璃。
-- 内置 `route-bestX` 路由守卫与 `request-bestX` 请求、缓存和异步状态 hooks。
-- 官方 Pinia Vapor 单一状态管理，全端一致持久化。
-- 自动文件路由、OpenAPI 接口生成、多语言、主题、上传下载与 SSE 流式请求。
-- 内置 ESLint、Stylelint、TypeScript、Vitest、Husky 和 GitHub Actions。
-- 自带 `uni-app-vapor-skill`，让 AI Agent 按项目规范生成和检查代码。
 
 ## 快速开始
 
 ### 环境要求
 
-- Node.js `>= 22.22.2`
-- pnpm `>= 10.0.0`
-- HBuilderX `>= 5.26`
-- Android：JDK 17 + Android SDK
-- iOS：macOS + Xcode
-- 鸿蒙：DevEco Studio
+- **Node.js** `>= 22.22.2` · **pnpm** `>= 10.0.0` · **HBuilderX** `>= 5.26`
+- **原生端工具**：Android（JDK 17 + Android SDK）、iOS（macOS + Xcode）、鸿蒙（DevEco Studio）
 
 ### 安装与运行
 
@@ -108,70 +72,81 @@ pnpm install
 pnpm dev:web
 ```
 
-> App 与小程序编译依赖本机已启动的 HBuilderX。完整环境说明见[快速开始](docs/guide/getting-started.md)。
+> 运行 App 或小程序前，请先复制 `.env.local.example` 为 `.env.local` 并补充 `VITE_DCLOUD_APPID` 等配置，且确保本机 HBuilderX 已启动。完整步骤见[快速开始](docs/guide/getting-started.md)。
 
-## 文档
-
-| 文档 | 内容 |
-| :--- | :--- |
-| [介绍](docs/guide/introduction.md) | 技术栈、能力与分支说明 |
-| [快速开始](docs/guide/getting-started.md) | 创建项目、安装依赖与运行 |
-| [TabBar 专题](docs/guide/tabbar.md) | 模式、配置、UI 形态与 hooks |
-| [路由篇](docs/guide/route.md) | 路由跳转、参数读取、守卫与错误码 |
-| [请求篇](docs/guide/request.md) | 请求实例、异步 hooks、缓存、上传下载 |
-| [自动生成接口](docs/guide/api-generator.md) | Apifox / OpenAPI 生成 UTS 类型 |
-| [CLI 开发指南](docs/guide/cli.md) | 各平台运行与构建命令 |
-
-完整目录见[文档首页](docs/index.md)。
+---
 
 ## 常用命令
 
-| 命令 | 说明 |
-| :--- | :--- |
-| `pnpm dev:web` | 运行到 H5 |
-| `pnpm dev:app-android` | 运行到 Android |
-| `pnpm dev:app-ios` | 运行到 iOS 模拟器 |
-| `pnpm dev:app-harmony` | 运行到鸿蒙 |
-| `pnpm dev:mp-weixin` | 运行到微信小程序 |
-| `pnpm build:h5` | 构建 H5 |
-| `pnpm build:test` / `pnpm build:prod` | 按环境构建 H5 |
-| `pnpm api:gen` | 生成强类型接口 |
-| `pnpm manifest` | 同步 `manifest.json` |
-| `pnpm docs:dev` | 启动本地文档站 |
-| `pnpm typecheck` | TypeScript 类型检查 |
-| `pnpm lint:all` | ESLint + Stylelint |
-| `pnpm test` | 运行单元测试 |
-| `pnpm health` | 项目健康检查 |
-| `pnpm clean:demo` | 清理演示页面与入口 |
+| 分类 | 命令 | 说明 |
+| :--- | :--- | :--- |
+| **运行调试** | `pnpm dev:web` / `pnpm dev:mock` | 启动 H5 开发服务 / 开启 Mock 数据模式 |
+| | `pnpm dev:app-android` / `pnpm dev:app-ios` / `pnpm dev:app-harmony` | 运行到 Android / iOS / 鸿蒙 |
+| | `pnpm dev:mp-weixin` / `pnpm dev:mp-alipay` | 运行到微信 / 支付宝小程序 |
+| **构建脚手架** | `pnpm build:h5` / `pnpm build:test` / `pnpm build:prod` | 构建 H5（默认 / 测试 / 生产环境） |
+| | `pnpm api:gen` / `pnpm gen` / `pnpm manifest` | 生成 OpenAPI 接口 / Plop 模板 / 同步 `manifest.json` |
+| | `pnpm clean:demo` / `pnpm clean:mock` / `pnpm clean:tests` | 清理模板演示页面 / Mock / 示例单测 |
+| **质量与文档** | `pnpm typecheck` / `pnpm lint:all` / `pnpm test` | TS 类型检查 / ESLint + Stylelint / Vitest 单测 |
+| | `pnpm health` / `pnpm size:check` | 项目健康自检 / 小程序包体积检查 |
+| | `pnpm docs:dev` / `pnpm docs:build` | 启动或构建 VitePress 文档站 |
+
+---
 
 ## 项目结构
 
 ```text
 uni-app-vapor/
-├── docs/                 # VitePress 文档
-├── plugins/              # Vite 构建插件
-├── scripts/              # 开发、构建与发布脚本
+├── docs/                     # VitePress 文档
+├── plugins/                  # 自研 Vite 插件（路由、分包、布局、TabBar 等）
+├── scripts/                  # 工程化脚本（Token 生成、接口生成、自检与发布）
 ├── src/
-│   ├── api/              # 业务接口层
-│   ├── components/       # 公共组件
-│   ├── http/             # 业务请求实例
-│   ├── pages/            # 主包页面
-│   ├── router/           # 路由与守卫
-│   ├── store/            # 状态管理
-│   ├── sub/              # 分包页面
-│   ├── tabbar/           # TabBar 配置与运行时
-│   ├── theme/            # 主题与设计令牌
-│   └── utils/            # 通用工具
-├── uni_modules/          # 跨端插件
-├── pages.config.json     # 页面配置源
-├── manifest.config.ts    # manifest 配置源
-└── theme.json            # 亮色 / 暗色配色源
+│   ├── api/                  # 业务接口层
+│   ├── components/           # 公共组件（base / display / feedback / AppText / AppToast / NavBar）
+│   ├── config/               # 环境变量、平台常量与隐私配置
+│   ├── http/                 # 请求实例、拦截器与错误处理
+│   ├── pages/                # 主包 Tab 页面（index / basic / function / ai / me）
+│   ├── router/               # 路由与全局守卫
+│   ├── store/                # Pinia 状态管理
+│   ├── sub/                  # 分包页面（auth / examples / privacy / webview）
+│   ├── tabbar/               # TabBar 配置与运行时
+│   ├── theme/                # 主题状态与 Wot UI X 映射
+│   ├── ui/                   # UI 适配层与 Design Tokens
+│   └── utils/                # 通用工具
+├── tests/                    # Vitest 单元测试
+├── uni_modules/              # 跨端插件（含 wot-ui-x、z-paging-x 等）
+├── AGENTS.md                 # AI / 工程开发总规约
+├── DESIGN.md                 # UI/UX 设计系统规范
+├── manifest.config.ts        # manifest.json 配置源
+├── pages.config.json         # pages.json 配置源
+└── theme.json                # 亮色 / 暗色原生配色源
 ```
 
-## 贡献
+---
 
-提交前请运行 `pnpm health`、`pnpm typecheck`、`pnpm lint:all` 和 `pnpm test`。页面、接口与路由代码请遵循 [AGENTS.md](AGENTS.md) 和 `uni-app-vapor-skill` 中的项目规范。
+## 文档导航
 
-## License
+| 文档 | 内容 |
+| :--- | :--- |
+| [介绍](docs/guide/introduction.md) | 技术栈、内置能力与分支说明 |
+| [快速开始](docs/guide/getting-started.md) | 环境准备、项目初始化与多端运行 |
+| [架构说明](docs/template-architecture.md) | Vapor Only + TypeScript 分层架构 |
+| [设计规范](DESIGN.md) | 色彩、排版、间距与亮暗主题 Token |
+| [TabBar 专题](docs/guide/tabbar.md) | 运行模式、UI 形态与配置说明 |
+| [路由篇](docs/guide/route.md) | 路由跳转、参数解析与守卫体系 |
+| [请求篇](docs/guide/request.md) | 请求实例、缓存、上传下载与 SSE |
+| [自动生成接口](docs/guide/api-generator.md) | OpenAPI / Apifox 强类型接口生成 |
 
-[MIT](LICENSE)
+完整目录见[文档首页](docs/index.md)。
+
+---
+
+## 开发与提交
+
+提交前请确保通过以下检查，并遵循 [AGENTS.md](AGENTS.md) 与 `uni-app-vapor-skill` 中的编码及 Conventional Commits 简体中文提交规范：
+
+```bash
+pnpm health
+pnpm typecheck
+pnpm lint:all
+pnpm test
+```

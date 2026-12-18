@@ -225,7 +225,7 @@ function sendMessage(): void {
     if (text.includes('你好') || text.includes('hello')) {
       replyContent = '你好！我是你的 AI 助手，很高兴为你提供服务。有什么我可以帮你的吗？😊';
     }
-    else if (text.includes('模板') || text.includes('unibest')) {
+    else if (text.includes('模板') || text.includes('uni-app-vapor')) {
       replyContent = 'uni-app-vapor 是基于 uni-app X 的极速开发模板。它支持 TypeScript、Tailwind CSS v4、Wot UI X，并能编译为原生 Android/iOS/HarmonyOS App 与小程序！';
     }
     else if (text.includes('组件')) {

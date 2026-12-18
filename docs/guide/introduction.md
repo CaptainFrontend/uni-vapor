@@ -8,25 +8,26 @@
 
 | 类别 | 技术 | 说明 |
 | :--- | :--- | :--- |
-| 框架 | uni-app X | 原生渲染，默认 Vapor，兼容 VDOM |
-| 语言 | UTS | 编译为 Kotlin / Swift / ArkTS / JS |
-| UI 框架 | Vue 3 | Composition API + `<script setup>` |
+| 框架 | uni-app X | 原生渲染，Vapor Only 模式 |
+| 语言 | TypeScript + UTS | 业务全量 TypeScript，`uni_modules/` 边界保留 UTS |
+| UI 框架 | Vue 3 | Composition API + `<script setup lang="ts">` |
+| 组件库 | Wot UI X | 跨端 UI 组件库，配合 `src/components/` 公共组件体系 |
 | 构建 | Vite 5 | 快速启动与热更新 |
-| 样式 | Tailwind CSS v4 | 原子化样式 + SCSS |
+| 样式 | Tailwind CSS v4 | 原子化样式 + Design Tokens + SCSS |
 | 路由 | `route-bestX` | 对标 Vue Router 4 的路由与守卫体系 |
 | 请求 | `request-bestX` | 请求实例、拦截器、缓存、`useQuery` / `useMutation` |
-| 状态 | Pinia / `x-pinia-s` | 按运行模式自动切换实现 |
+| 状态 | Pinia | 官方 Pinia Vapor + 统一持久化 |
 | 国际化 | `lime-i18n` | 中英文语言包与运行时切换 |
 | 列表 | `z-paging-x` | 原生下拉刷新、分页与嵌套滚动 |
 
 ## 内置能力
 
-- 自定义 TabBar：5 种运行模式、2 种 UI 形态、角标与中间鼓包按钮。
+- 自定义 TabBar：5 种运行模式、2 种 UI 形态（含中部 AI 智能助手入口）、角标与中间鼓包按钮。
 - 文件路由：自动扫描 `src/pages`、`src/sub`，通过 `definePage` 声明页面元数据。
 - 路由守卫：登录、维护、权限编排与 TabBar 页面拦截。
 - 请求体系：多域名实例、Token 注入、统一错误处理、上传下载与流式请求。
-- 状态管理：Vapor、Web、小程序与 App VDOM 双实现自适应。
-- 主题系统：`theme.json` 单源维护亮色 / 暗色配色，支持动态换肤。
+- 状态管理：全端统一使用官方 Pinia Vapor 与持久化能力。
+- 主题与设计系统：`theme.json`、`src/ui/tokens/design_tokens.json` 与 `scripts/generate-tokens.mjs` 协同管理亮色 / 暗色主题与 Wot UI X 映射。
 - 工程化：ESLint、Stylelint、TypeScript、Vitest、Husky、Release 与包体积检查。
 - AI 原生：内置 `uni-app-vapor-skill`，约束 UTS、页面、请求、路由和 TabBar 写法。
 
@@ -45,11 +46,10 @@
 
 | 分支 | 定位 |
 | :--- | :--- |
-| `main` | 无内置 UI 组件库的纯净基线，原生组件 + Tailwind CSS |
-| `uniX-rice-ui` | 集成 Rice UI，适合希望开箱即用的项目 |
-| `uniX-uview-ultra` | 集成项目深度修复版 uview-ultra |
+| `main` | 模板主线：Vapor Only + TypeScript + Wot UI X + 完整设计系统 |
+| `vapor-ts` | 当前开发演进分支，与 `main` 基线一致 |
 
-新项目若需要长期维护和完整组件生态，优先评估 `uniX-rice-ui`；需要保持最薄底座则使用 `main`。
+新项目建议直接基于 `main` 创建业务分支；模板自身的演进迭代在 `vapor-ts` 进行。
 
 ## 下一步
 

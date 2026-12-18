@@ -54,10 +54,6 @@ export default defineConfig({
     docFooter: {
       prev: '上一篇',
       next: '下一篇'
-    },
-
-    footer: {
-      message: 'Released under the MIT License.'
     }
   }
 });

@@ -11,7 +11,6 @@ SVG 在 uni-app X 中不是完全等价的跨端能力。是否可用取决于**
 
 ## 项目现状
 
-- `static/copyright.svg` 作为静态资源存在。
 - `lime-icon` 支持 SVG 图标模式，但依赖 `lime-svg` 原生插件，需要授权与自定义基座。
 - 不建议在业务组件里直接写内联 `<svg>` 并假设 Android / iOS / 小程序都支持。
 
@@ -19,7 +18,7 @@ SVG 在 uni-app X 中不是完全等价的跨端能力。是否可用取决于**
 
 ```html
 <!-- ✅ 普通图片资源：先确认目标端能解码 SVG -->
-<image src="/static/copyright.svg" class="w-[80px] h-[20px]" />
+<image src="/static/icon.svg" class="w-[80px] h-[20px]" />
 
 <!-- ✅ 需要全端稳定时：改用字体图标 -->
 <uni-icons type="info" size="20" color="#64748b" />

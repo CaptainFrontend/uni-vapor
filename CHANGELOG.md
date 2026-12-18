@@ -6,11 +6,11 @@
 * **首页亮/暗主题与 uni-app X 跨端组件改造**：
   * 新增首页共享类型 `src/pages/index/components/types.ts` 与两个局部基础原语 `IndexSectionCard.uvue`、`IndexCodeBlock.uvue`。
   * 改造 `src/pages/index/index.uvue` 及全部 10 个子组件（`IndexHeader`、`RouterDemoSection`、`ToastDemoSection`、`AiSkillSection`、`IdeSection`、`FeatureGrid`、`EngineeringSection`、`ToolLibSection`、`DevWorkflowGuide`、`IndexFooter`）：清零 228 处手写 HTML 标签、统一接入 `--ui-*` 变量、`<wd-button>`、`<wd-tag>`、`<AppText>` 与 `useToast()`，消除卡片嵌套与窄屏挤压风险。
-* **多工具独立开发规范补全**：精简 `CLAUDE.md` 为薄入口，新增 `docs/development/{architecture,database,api}.md` 规范入口文档，更新 `docs/ai-frontend-design/AGENT_WORKFLOW.md` 验收状态。
+* **多工具独立开发规范补全**：精简 `CLAUDE.md` 为薄入口，新增 `docs/development/{architecture,database,api}.md` 规范入口文档。
 
 * **主题单源与工程门禁优化**：
   * 对齐 `theme.json` 默认主色为 `#37c2bc`（暗色 `#2ba8a2`）并提亮暗色 `tabBarColor` 为 `#94a3b8`，清理 `src/pages/index/index.uvue` `definePage` 中硬编码的浅色导航配置。
-  * 移除无用 `devDependencies`（`@meng-xi/vite-plugin`、`gh-pages`），在 `scripts/doctor.mjs` 中为脚手架预留类型/测试依赖补充白名单，并在 `vitest.config.ts` 中启用 `sass` `modern` API 消除 `legacy-js-api` 弃用警告。
+  * 移除无用 `devDependencies`（`gh-pages` 等），在 `scripts/doctor.mjs` 中为脚手架预留类型/测试依赖补充白名单，并在 `vitest.config.ts` 中启用 `sass` `modern` API 消除 `legacy-js-api` 弃用警告。
 * **全 Tab 页与核心分包页亮/暗主题改造**：
   * 改造 `src/pages/basic/basic.uvue`、`src/pages/function/function.uvue`、`src/pages/ai/ai.uvue`、`src/pages/me/me.uvue` 与 `src/sub/privacy/privacy.uvue`、`src/sub/webview/webview.uvue`，统一接入 `--ui-*` / `--theme-color` 变量、`<wd-button>` / `<wd-tag>`、`<AppText>` 与 `useToast()`。
 
@@ -25,7 +25,7 @@
 ### TODO & Known Issues
 
 * **TODO**：在 H5、微信小程序及 App（Android / iOS / HarmonyOS）真机上完成全 Tab 页亮/暗模式、5 组主题色与 `fontScale = 1.35` 视觉验收。
-* **TODO**：按需在 Codex 与 Claude Code 中各自独立执行一次验证任务，补齐 `docs/ai-frontend-design/AGENT_WORKFLOW.md` 的三工具实测勾选。
+* **TODO**：按需在 Codex 与 Claude Code 中各自独立执行一次验证任务，完成多工具独立开发验证。
 
 ---
 
