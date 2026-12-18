@@ -27,4 +27,4 @@
 4. **CSS 条件编译**：
    - `<style>` 块内的条件编译禁止写 `||` 或 `&&`，仅允许单平台宏（如 `/* #ifdef H5 */`）。
 5. **Android / HarmonyOS 应用退出**：
-   - Vapor Only 模式下统一使用 [useBackPressExit.ts](file:///f:/project/hxxt-assessment/apps/uni-app-vapor/src/hooks/useBackPressExit.ts) 中的 `uni.exit()`，不再依赖 VDOM 专有的 `UTSAndroid.getUniActivity().finishAffinity()`。
+   - Vapor Only 模式下统一使用 `src/hooks/useBackPressExit.ts` 中的 `uni.exit()`，不再依赖 VDOM 专有的 `UTSAndroid.getUniActivity().finishAffinity()`。

@@ -6,7 +6,7 @@ description: 面向 uni-app X (Vapor Only) 全端移动应用（H5 / 微信小�
 
 # uni-app-vapor Design System (`DESIGN.md`)
 
-> 本规范基于 `F:\project\hxxt-assessment\apps\uni-app-vapor` 现有架构提炼，以 `src/ui/tokens.ts`、`theme.json`、`src/theme/index.ts`、`tailwind.config.js` 及 `uni_modules/wot-ui-x` 为唯一事实来源。所有 AI Agent（Antigravity、Codex、Claude Code）在执行 UI 设计与编码前均须阅读并遵循本规范。
+> 本规范基于 `uni-app-vapor` 现有架构提炼，以 `src/ui/tokens.ts`、`theme.json`、`src/theme/index.ts`、`tailwind.config.js` 及 `uni_modules/wot-ui-x` 为唯一事实来源。所有 AI Agent（Antigravity、Codex、Claude Code）在执行 UI 设计与编码前均须阅读并遵循本规范。
 
 ## Design Philosophy
 

@@ -9,8 +9,7 @@
    - [docs/development/architecture.md](./docs/development/architecture.md)
    - [docs/development/database.md](./docs/development/database.md)
    - [docs/development/api.md](./docs/development/api.md)
-5. **多工具独立工作流与验收指南**：[docs/ai-frontend-design/AGENT_WORKFLOW.md](./docs/ai-frontend-design/AGENT_WORKFLOW.md)
-6. **uni-app X / UTS 专属知识库（按需切片加载）**：[.agents/skills/uni-app-vapor-skill/SKILL.md](./.agents/skills/uni-app-vapor-skill/SKILL.md)（`.claude/skills/uni-app-vapor-skill` 为指向它的软链）
+5. **uni-app X / UTS 专属知识库（按需切片加载）**：[.agents/skills/uni-app-vapor-skill/SKILL.md](./.agents/skills/uni-app-vapor-skill/SKILL.md)（`.claude/skills/uni-app-vapor-skill` 为指向它的软链）
 
 ## 执行约束速记
 
