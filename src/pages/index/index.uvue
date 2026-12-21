@@ -92,6 +92,7 @@ const stackBadges: string[] = [
   'Tailwind v4'
 ];
 
+// 【可选删除】Demo 示例入口数据（执行 pnpm clean:demo 时会自动移除）
 const coreLabEntries: QuickEntryItem[] = [
   {
     title: '能力与组件实验室',
@@ -116,7 +117,7 @@ const coreLabEntries: QuickEntryItem[] = [
   }
 ];
 
-const devSampleEntries: QuickEntryItem[] = [
+const demoSampleEntries: QuickEntryItem[] = [
   {
     title: '表单示例',
     desc: '表单校验与提交流程演示',
@@ -137,7 +138,11 @@ const devSampleEntries: QuickEntryItem[] = [
     icon: 'info',
     path: '/src/sub/examples/detail?id=vapor-ts-01&title=详情示例',
     badge: '示例'
-  },
+  }
+];
+// 【可选删除】Demo 示例入口数据结束
+
+const devSampleEntries: QuickEntryItem[] = [
   {
     title: '登录鉴权',
     desc: '统一登录页与路由守卫回跳',
@@ -246,6 +251,7 @@ function triggerToastSample(): void {
         </view>
       </AppCard>
 
+      <!-- 【可选删除】Demo 实验室区块开始 -->
       <!-- 3. 核心能力快捷入口 -->
       <AppSection
         title="核心能力快捷入口"
@@ -278,6 +284,7 @@ function triggerToastSample(): void {
           </AppCard>
         </view>
       </AppSection>
+      <!-- 【可选删除】Demo 实验室区块结束 -->
 
       <!-- 4. 常用开发功能入口 -->
       <AppSection
@@ -298,6 +305,33 @@ function triggerToastSample(): void {
           </view>
         </view>
 
+        <!-- 【可选删除】Demo 示例入口区块开始 -->
+        <view v-for="entry in demoSampleEntries" :key="entry.path" class="mb-2">
+          <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
+            <view class="flex flex-row items-center justify-between min-h-[44px]">
+              <view class="flex flex-row items-center flex-1 pr-2">
+                <view class="mr-3">
+                  <AppIcon :name="entry.icon" size="md" tone="secondary" />
+                </view>
+                <view class="flex flex-col flex-1">
+                  <AppText variant="body" weight="600">
+                    {{ entry.title }}
+                  </AppText>
+                  <AppText variant="caption" tone="muted">
+                    {{ entry.desc }}
+                  </AppText>
+                </view>
+              </view>
+              <view class="flex flex-row items-center">
+                <view class="mr-2">
+                  <AppBadge :text="entry.badge" tone="neutral" />
+                </view>
+                <AppIcon name="right" size="sm" tone="muted" />
+              </view>
+            </view>
+          </AppCard>
+        </view>
+        <!-- 【可选删除】Demo 示例入口区块结束 -->
         <view v-for="entry in devSampleEntries" :key="entry.path" class="mb-2">
           <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
             <view class="flex flex-row items-center justify-between min-h-[44px]">

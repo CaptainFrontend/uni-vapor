@@ -59,6 +59,7 @@ const routeQueryRows = computed((): RouteQueryRow[] => {
 
 const routeNameText = computed((): string => (route.name != null ? route.name : '—'));
 
+// 【可选删除】Demo 示例入口数据（执行 pnpm clean:demo 时会自动移除）
 const basicEntries: BasicEntryItem[] = [
   {
     title: '列表页示例',
@@ -85,6 +86,7 @@ const basicEntries: BasicEntryItem[] = [
     badge: 'Lab'
   }
 ];
+// 【可选删除】Demo 示例入口数据结束
 
 onNavbarPullDownRefresh(() => {
   if (curIdx.value != resolveTabIndexByKey('basic')) {
@@ -160,6 +162,7 @@ function navigateTo(path: string): void {
       </AppCard>
     </AppSection>
 
+    <!-- 【可选删除】Demo 示例入口区块开始 -->
     <AppSection title="基础示例入口" description="已与能力与组件实验室统一对齐">
       <view v-for="item in basicEntries" :key="item.path" class="mb-3">
         <AppCard clickable @click="navigateTo(item.path)">
@@ -177,6 +180,7 @@ function navigateTo(path: string): void {
         </AppCard>
       </view>
     </AppSection>
+    <!-- 【可选删除】Demo 示例入口区块结束 -->
   </view>
 </template>
 

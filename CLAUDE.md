@@ -9,7 +9,7 @@
    - [docs/development/architecture.md](./docs/development/architecture.md)
    - [docs/development/database.md](./docs/development/database.md)
    - [docs/development/api.md](./docs/development/api.md)
-5. **uni-app X / UTS 专属知识库（按需切片加载）**：[.agents/skills/uni-app-vapor-skill/SKILL.md](./.agents/skills/uni-app-vapor-skill/SKILL.md)（`.claude/skills/uni-app-vapor-skill` 为指向它的软链）
+5. **uni-app X / UTS 专属知识库（按需切片加载）**：[.agents/skills/uni-app-vapor-skill/SKILL.md](./.agents/skills/uni-app-vapor-skill/SKILL.md)（`.agents/skills/uni-app-vapor-skill/` 为唯一权威源，`.claude/skills/` 与 `.trae/skills/` 为跨平台兼容同步镜像，非软链；修改权威源后请运行 `pnpm skills:sync`，可用 `pnpm skills:check` 校验一致性）
 
 ## 执行约束速记
 

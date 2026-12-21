@@ -50,6 +50,7 @@ const {
 const router = useRouter();
 const toast = useToast();
 
+// 【可选删除】Demo 实验室入口数据（执行 pnpm clean:demo 时会自动移除）
 const labOverviewEntries: FunctionEntryItem[] = [
   {
     title: '能力与组件实验室',
@@ -73,6 +74,7 @@ const labOverviewEntries: FunctionEntryItem[] = [
     badge: 'UI'
   }
 ];
+// 【可选删除】Demo 实验室入口数据结束
 
 const infraEntries: FunctionEntryItem[] = [
   {
@@ -130,6 +132,7 @@ function navigateTo(path: string): void {
 
 <template>
   <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <!-- 【可选删除】Demo 实验室区块开始 -->
     <AppSection title="能力与组件实验室" description="统一收口模板核心能力与组件展厅" class="mb-4">
       <view v-for="item in labOverviewEntries" :key="item.path" class="mb-3">
         <AppCard clickable @click="navigateTo(item.path)">
@@ -157,7 +160,7 @@ function navigateTo(path: string): void {
         </AppCard>
       </view>
     </AppSection>
-
+    <!-- 【可选删除】Demo 实验室区块结束 -->
     <AppSection title="通用业务分包入口" description="登录鉴权、隐私合规与 WebView 容器">
       <view v-for="item in infraEntries" :key="item.path" class="mb-3">
         <AppCard variant="subtle" clickable @click="navigateTo(item.path)">

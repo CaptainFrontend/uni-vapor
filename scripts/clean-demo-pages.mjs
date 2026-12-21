@@ -201,6 +201,8 @@ function cleanPagesConfig(dryRun) {
 // ---------------------------------------------------------------------------
 const SCRIPT_BLOCK_START = '【可选删除】';
 const SCRIPT_BLOCK_END_PATTERN = /【可选删除】[^\n]*结束/;
+const TEMPLATE_EXPLICIT_START = '<!-- 【可选删除】';
+const TEMPLATE_EXPLICIT_END_PATTERN = /<!--\s*【可选删除】[^\n]*结束\s*-->/;
 const TEMPLATE_BLOCK_START = '<!-- 顶部开发指引提示';
 const TEMPLATE_PLACEHOLDER = '<!-- 业务内容待补充：原 Demo 卡片列表与演示入口已由 scripts/clean-demo-pages.mjs 一键清除 -->';
 
@@ -232,8 +234,29 @@ function locateScriptBlock(content) {
   return { start, end: endLineEnd < 0 ? content.length : endLineEnd + 1 };
 }
 
+/** 定位模板中成对的 <!-- 【可选删除】... --> 区块；找不到返回 null */
+function locateExplicitTemplateBlock(content) {
+  const markerIndex = content.indexOf(TEMPLATE_EXPLICIT_START);
+  if (markerIndex < 0) {
+    return null;
+  }
+  const start = content.lastIndexOf('\n', markerIndex) + 1;
+  const tail = content.slice(markerIndex);
+  const endMatch = TEMPLATE_EXPLICIT_END_PATTERN.exec(tail);
+  if (!endMatch) {
+    return null;
+  }
+  const matchedEnd = markerIndex + endMatch.index + endMatch[0].length;
+  const endLineEnd = content.indexOf('\n', matchedEnd);
+  return { start, end: endLineEnd < 0 ? content.length : endLineEnd + 1 };
+}
+
 /** 定位模板中「开发指引 + Demo 卡片列表」区块的 [start, end) 下标；找不到返回 null */
 function locateTemplateBlock(content) {
+  const explicitBlock = locateExplicitTemplateBlock(content);
+  if (explicitBlock) {
+    return explicitBlock;
+  }
   const start = content.indexOf(TEMPLATE_BLOCK_START);
   if (start < 0) {
     return null;
@@ -277,24 +300,36 @@ function cleanDemoViews(demoDirs, dryRun) {
     }
 
     let content = original;
-    const scriptBlock = locateScriptBlock(content);
-    const hasTemplateBlock = locateTemplateBlock(content) !== null;
+    // 先清理模板中的 <!-- 【可选删除】... --> 成对区块（支持多个区块）
+    let removedTemplate = false;
+    while (locateExplicitTemplateBlock(content) !== null) {
+      const explicitBlock = locateExplicitTemplateBlock(content);
+      content = `${content.slice(0, explicitBlock.start)}${removedTemplate ? '' : `${TEMPLATE_PLACEHOLDER}\n`}${content.slice(explicitBlock.end)}`;
+      removedTemplate = true;
+    }
 
-    if (!scriptBlock && !hasTemplateBlock) {
+    // 再清理脚本中的 // 【可选删除】... 区块（支持多个区块）
+    let removedScript = false;
+    while (locateScriptBlock(content) !== null) {
+      const scriptBlock = locateScriptBlock(content);
+      content = content.slice(0, scriptBlock.start) + content.slice(scriptBlock.end);
+      removedScript = true;
+    }
+
+    // 兼容旧版模板标记（仅当未命中显式成对标记时触发）
+    if (!removedTemplate) {
+      const templateBlock = locateTemplateBlock(content);
+      if (templateBlock) {
+        content = `${content.slice(0, templateBlock.start)}${TEMPLATE_PLACEHOLDER}\n${content.slice(templateBlock.end)}`;
+        removedTemplate = true;
+      }
+    }
+
+    if (!removedScript && !removedTemplate) {
       skipped.push({ filePath, referenced });
       continue;
     }
 
-    if (scriptBlock) {
-      content = content.slice(0, scriptBlock.start) + content.slice(scriptBlock.end);
-    }
-
-    // script 区块通常位于 template 之前，删除后模板区块的下标会整体前移。
-    // 因此必须基于删除后的最新内容重新定位，否则会把模板从属性中间截断。
-    const templateBlock = locateTemplateBlock(content);
-    if (templateBlock) {
-      content = `${content.slice(0, templateBlock.start)}${TEMPLATE_PLACEHOLDER}\n${content.slice(templateBlock.end)}`;
-    }
     content = stripUnusedDemoRouter(content);
     // 收掉删块留下的多余空行（含 </script> 前的空行，避免 vue/block-tag-newline 报错）
     content = content.replace(/\n{3,}/g, '\n\n');
