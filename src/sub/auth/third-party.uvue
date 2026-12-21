@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import {
+  fetchThirdPartyAccountsApi,
+  toggleThirdPartyBindApi
+} from '@/src/api/auth/auth.ts';
+import type { ThirdPartyAccountItem } from '@/src/api/auth/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '第三方账号绑定',
+    navigationStyle: 'custom'
+  }
+});
+
+const toast = useToast();
+const accounts = ref<Array<ThirdPartyAccountItem>>([]);
+
+onMounted(() => {
+  fetchThirdPartyAccountsApi().then((list: Array<ThirdPartyAccountItem>): void => {
+    accounts.value = list;
+  });
+});
+
+function applyToggle(item: ThirdPartyAccountItem, nextBound: boolean): void {
+  toggleThirdPartyBindApi(item.provider, nextBound).then((ok: boolean): void => {
+    item.bound = ok;
+    item.accountMask = ok ? `${item.label}***` : '';
+    toast.success(ok ? `已绑定${item.label}` : `已解除${item.label}绑定`);
+  });
+}
+
+function handleToggle(item: ThirdPartyAccountItem): void {
+  if (item.bound) {
+    uni.showModal({
+      title: '解除绑定',
+      content: `确定解除${item.label}绑定吗？解除后将无法通过该账号快捷登录。`,
+      cancelText: '取消',
+      confirmText: '解绑',
+      success: (res) => {
+        if (res.confirm) {
+          applyToggle(item, false);
+        }
+      }
+    });
+    return;
+  }
+  applyToggle(item, true);
+}
+</script>
+
+<template>
+  <view class="third-party-page p-4 pb-safe">
+    <view class="mb-3 px-1">
+      <AppText variant="caption" tone="secondary">
+        绑定第三方账号后可进行快捷登录与身份核验
+      </AppText>
+    </view>
+
+    <AppCard :padding="0">
+      <view v-for="(item, idx) in accounts" :key="item.provider">
+        <view class="cell-row px-4 flex flex-row items-center justify-between">
+          <view class="flex-1 mr-3">
+            <AppText variant="body" weight="500">
+              {{ item.label }}
+            </AppText>
+            <view class="mt-1">
+              <AppText variant="caption" tone="muted">
+                {{ item.bound ? item.accountMask : '尚未绑定' }}
+              </AppText>
+            </view>
+          </view>
+          <view
+            class="action-pill px-3 flex items-center justify-center"
+            :class="item.bound ? 'action-unbind' : 'action-bind'"
+            hover-class="btn-pressed"
+            @click="handleToggle(item)"
+          >
+            <AppText variant="caption" :tone="item.bound ? 'danger' : 'primary'">
+              {{ item.bound ? '解除绑定' : '立即绑定' }}
+            </AppText>
+          </view>
+        </view>
+        <AppDivider v-if="idx < accounts.length - 1" :margin-y="0" />
+      </view>
+    </AppCard>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.third-party-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.cell-row {
+  min-height: 64px;
+}
+
+.action-pill {
+  height: 30px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 15px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.action-bind {
+  border-color: var(--theme-color, #37c2bc);
+}
+
+.action-unbind {
+  border-color: var(--ui-danger, #ef4444);
+}
+
+.btn-pressed {
+  opacity: 0.7;
+}
+</style>

@@ -580,8 +580,8 @@ defineExpose({
   background-color: #ffffff;
 
   &--dark {
-    border-color: #334155;
-    background-color: #1e293b;
+    border-color: #2c2c2e;
+    background-color: #1c1c1e;
   }
 }
 

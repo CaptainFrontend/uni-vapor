@@ -61,7 +61,13 @@ function handleReadItem(item: AppMessageItem): void {
       item.read = true;
     });
   }
-  toast.info(item.title);
+  const typeLabel = item.category == 'system' ? '系统消息' : '业务消息';
+  uni.showModal({
+    title: item.title,
+    content: `${item.summary}\n\n[${typeLabel} · ${item.createdAt}]`,
+    showCancel: false,
+    confirmText: '知道了'
+  });
 }
 
 function handleMarkAllRead(): void {

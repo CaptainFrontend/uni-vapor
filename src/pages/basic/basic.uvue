@@ -7,7 +7,9 @@ import { curIdx, resolveTabIndexByKey, useTabPage, useTabPageShell } from '@/src
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
 import { useRoute, useRouter } from '@/uni_modules/route-bestX/index.uts';
 import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
 import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
 import AppCard from '@/src/components/display/AppCard.uvue';
 import AppSection from '@/src/components/display/AppSection.uvue';
 
@@ -59,7 +61,6 @@ const routeQueryRows = computed((): RouteQueryRow[] => {
 
 const routeNameText = computed((): string => (route.name != null ? route.name : '—'));
 
-// 【可选删除】Demo 示例入口数据（执行 pnpm clean:demo 时会自动移除）
 const basicEntries: BasicEntryItem[] = [
   {
     title: '列表页示例',
@@ -78,15 +79,8 @@ const basicEntries: BasicEntryItem[] = [
     desc: '表单校验与统一 Toast 反馈',
     path: '/src/sub/examples/form',
     badge: '表单'
-  },
-  {
-    title: '能力与组件实验室',
-    desc: '查看基础、UI、网络、平台与工程全量能力',
-    path: '/src/sub/examples/capabilities',
-    badge: 'Lab'
   }
 ];
-// 【可选删除】Demo 示例入口数据结束
 
 onNavbarPullDownRefresh(() => {
   if (curIdx.value != resolveTabIndexByKey('basic')) {
@@ -116,15 +110,24 @@ onBasicHide(() => {});
 function navigateTo(path: string): void {
   router.push(path);
 }
+
+function triggerToastSample(): void {
+  toast.success('Toast 反馈正常');
+}
+
+function triggerParamDemo(): void {
+  router.push('/src/sub/examples/detail?id=basic-demo&title=路由传参测试');
+}
 </script>
 
-<template>
+<template root="appRootRef">
   <view class="flex flex-col w-full px-4 py-4 pb-safe">
+    <!-- 1. 路由快照 -->
     <AppSection title="当前路由快照 (useRoute)" description="验证 TabBar 路由参数透传与响应式读取" class="mb-4">
       <AppCard>
         <view class="flex flex-row items-center justify-between mb-2">
           <AppText variant="caption" tone="secondary">
-            route.path
+            Route Path
           </AppText>
           <AppText variant="caption" weight="600">
             {{ route.path }}
@@ -132,56 +135,80 @@ function navigateTo(path: string): void {
         </view>
         <view class="flex flex-row items-center justify-between mb-2">
           <AppText variant="caption" tone="secondary">
-            route.name
+            Route Name
           </AppText>
           <AppText variant="caption" weight="600">
             {{ routeNameText }}
           </AppText>
         </view>
-        <view class="flex flex-row items-center justify-between mb-2">
-          <AppText variant="caption" tone="secondary">
-            route.query
-          </AppText>
-          <AppBadge :text="`${routeQueryRows.length} 项`" tone="primary" />
-        </view>
-        <view
-          v-for="row in routeQueryRows"
-          :key="row.key"
-          class="flex flex-row items-center justify-between py-1"
-        >
-          <AppText variant="label" tone="primary">
-            {{ row.key }}
-          </AppText>
-          <AppText variant="caption">
-            {{ row.value }}
+        <AppDivider :margin-y="8" />
+        <view v-if="routeQueryRows.length == 0">
+          <AppText variant="caption" tone="muted">
+            当前无 Query 参数，点击下方「带参跳转示例」测试传参读取。
           </AppText>
         </view>
-        <AppText v-if="routeQueryRows.length == 0" variant="caption" tone="muted" class="mt-1">
-          当前无 query 参数，可从首页「带参跳转 Basic Tab」触发测试。
-        </AppText>
+        <view v-else>
+          <view v-for="row in routeQueryRows" :key="row.key" class="flex flex-row items-center justify-between mb-1">
+            <AppText variant="label" tone="primary">
+              {{ row.key }}
+            </AppText>
+            <AppText variant="caption" tone="secondary">
+              {{ row.value }}
+            </AppText>
+          </view>
+        </view>
       </AppCard>
     </AppSection>
 
-    <!-- 【可选删除】Demo 示例入口区块开始 -->
-    <AppSection title="基础示例入口" description="已与能力与组件实验室统一对齐">
-      <view v-for="item in basicEntries" :key="item.path" class="mb-3">
-        <AppCard clickable @click="navigateTo(item.path)">
-          <view class="flex flex-row items-center justify-between min-h-[44px]">
-            <view class="flex flex-col flex-1 pr-2">
-              <AppText variant="subtitle">
+    <!-- 2. 常用交互调试 -->
+    <AppSection title="常用交互调试" description="快速验证 Toast 与路由传参" class="mb-4">
+      <view class="flex flex-row flex-wrap">
+        <view class="mr-2 mb-2">
+          <wd-button type="primary" variant="plain" size="medium" @click="triggerParamDemo">
+            带参跳转示例
+          </wd-button>
+        </view>
+        <view class="mb-2">
+          <wd-button type="primary" variant="soft" size="medium" @click="triggerToastSample">
+            测试 Toast 反馈
+          </wd-button>
+        </view>
+      </view>
+    </AppSection>
+
+    <!-- 3. 基础示例页面 -->
+    <AppSection title="基础示例页面" description="列表、详情与表单参考实现">
+      <AppCard :padding="0">
+        <view v-for="(item, idx) in basicEntries" :key="item.path">
+          <view
+            class="flex flex-row items-center justify-between px-4 min-h-[52px]"
+            hover-class="row-pressed"
+            @click="navigateTo(item.path)"
+          >
+            <view class="flex flex-col flex-1 mr-2">
+              <AppText variant="body" weight="500">
                 {{ item.title }}
               </AppText>
-              <AppText variant="caption" tone="secondary" class="mt-1">
+              <AppText variant="caption" tone="muted">
                 {{ item.desc }}
               </AppText>
             </view>
-            <AppBadge :text="item.badge" tone="info" />
+            <view class="flex flex-row items-center">
+              <view class="mr-2">
+                <AppBadge :text="item.badge" tone="neutral" />
+              </view>
+              <AppIcon name="right" size="sm" tone="muted" />
+            </view>
           </view>
-        </AppCard>
-      </view>
+          <AppDivider v-if="idx < basicEntries.length - 1" :margin-y="0" />
+        </view>
+      </AppCard>
     </AppSection>
-    <!-- 【可选删除】Demo 示例入口区块结束 -->
   </view>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.row-pressed {
+  background-color: var(--ui-bg-subtle);
+}
+</style>

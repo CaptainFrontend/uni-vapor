@@ -9,6 +9,7 @@ import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 import AppText from '@/src/components/AppText/AppText.uvue';
 import AppIcon from '@/src/components/base/AppIcon.uvue';
 import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
 import AppCard from '@/src/components/display/AppCard.uvue';
 import AppSection from '@/src/components/display/AppSection.uvue';
 
@@ -39,6 +40,12 @@ type FunctionEntryItem = {
   badge: string;
 };
 
+type EntryGroup = {
+  title: string;
+  description: string;
+  items: Array<FunctionEntryItem>;
+};
+
 useTabPageShell('function');
 
 const {
@@ -50,53 +57,57 @@ const {
 const router = useRouter();
 const toast = useToast();
 
-// 【可选删除】Demo 实验室入口数据（执行 pnpm clean:demo 时会自动移除）
-const labOverviewEntries: FunctionEntryItem[] = [
+const entryGroups: Array<EntryGroup> = [
   {
-    title: '能力与组件实验室',
-    desc: '基础、UI、网络、平台与工程能力聚合中心',
-    path: '/src/sub/examples/capabilities',
-    icon: 'gear',
-    badge: 'Lab'
+    title: '认证与账号安全 (sub/auth)',
+    description: '登录、注册、找回密码、设备与注销闭环',
+    items: [
+      { title: '登录页', desc: '统一登录与守卫重定向', path: '/src/sub/auth/login', icon: 'person', badge: 'P0' },
+      { title: '注册账号', desc: '验证码 + 协议默认未勾选', path: '/src/sub/auth/register', icon: 'personadd', badge: 'P0' },
+      { title: '重置密码', desc: '手机验证与密码明暗文', path: '/src/sub/auth/reset-password', icon: 'locked', badge: 'P0' },
+      { title: '绑定/换绑手机', desc: '实时手机号格式校验', path: '/src/sub/auth/bind-phone', icon: 'phone', badge: 'P0' },
+      { title: '账号与安全', desc: '安全设置总入口', path: '/src/sub/auth/security', icon: 'locked', badge: 'P0' },
+      { title: '登录设备管理', desc: '在线设备查看与强制下线', path: '/src/sub/auth/devices', icon: 'info', badge: 'P1' },
+      { title: '第三方账号绑定', desc: '微信 / Apple 绑定与解绑', path: '/src/sub/auth/third-party', icon: 'star', badge: 'P1' },
+      { title: '注销账号', desc: '风险告知与二次确认', path: '/src/sub/auth/delete-account', icon: 'trash', badge: 'P0' }
+    ]
   },
   {
-    title: 'Design System 规范展厅',
-    desc: '单源 Token、色阶、字体、阴影与暗黑验证',
-    path: '/src/sub/examples/design-system',
-    icon: 'color',
-    badge: 'Token'
+    title: '设置与上架合规 (sub/settings & privacy)',
+    description: '权限管理、第三方清单、通知与关于我们',
+    items: [
+      { title: '设置首页', desc: '系统与合规总入口', path: '/src/sub/settings/index', icon: 'gear', badge: 'P0' },
+      { title: '通用设置', desc: '主题、多语言与字号缩放', path: '/src/sub/settings/general', icon: 'color', badge: 'P1' },
+      { title: '消息通知设置', desc: '通知偏好与夜间免打扰', path: '/src/sub/settings/notification-settings', icon: 'notification', badge: 'P1' },
+      { title: '隐私与权限管理', desc: '权限说明与撤回隐私同意', path: '/src/sub/settings/privacy-settings', icon: 'eye', badge: 'P0' },
+      { title: '信息与第三方清单', desc: '收集字段与 SDK 政策', path: '/src/sub/settings/data-list', icon: 'list', badge: 'P0' },
+      { title: '关于我们', desc: '版本号、备案与检查更新', path: '/src/sub/settings/about', icon: 'info', badge: 'P0' },
+      { title: '首启隐私闸门页', desc: 'App 首启协议同意与再确认', path: '/src/sub/privacy/privacy', icon: 'locked', badge: '合规' }
+    ]
   },
   {
-    title: '公共组件库展厅',
-    desc: '基础、展示与反馈组件真实交互验证',
-    path: '/src/sub/examples/components',
-    icon: 'list',
-    badge: 'UI'
-  }
-];
-// 【可选删除】Demo 实验室入口数据结束
-
-const infraEntries: FunctionEntryItem[] = [
-  {
-    title: '登录鉴权页',
-    desc: '通用登录页与路由守卫重定向示例',
-    path: '/src/sub/auth/login',
-    icon: 'person',
-    badge: '鉴权'
+    title: '用户与通用服务 (sub/user & common & webview)',
+    description: '资料、消息、收藏、搜索、反馈与异常态',
+    items: [
+      { title: '个人资料', desc: '头像预览、昵称与简介', path: '/src/sub/user/profile', icon: 'person', badge: 'P1' },
+      { title: '消息中心', desc: '分类 Tab 与详情弹窗', path: '/src/sub/user/messages', icon: 'chat', badge: 'P1' },
+      { title: '收藏与历史', desc: '分类切换、移除与清空', path: '/src/sub/user/favorites', icon: 'star', badge: 'P2' },
+      { title: '全局搜索', desc: '防抖搜索、历史与热搜词', path: '/src/sub/common/search', icon: 'search', badge: 'P1' },
+      { title: '帮助中心', desc: 'FAQ 折叠列表与反馈入口', path: '/src/sub/common/help', icon: 'help', badge: 'P1' },
+      { title: '意见反馈', desc: '分类、描述与截图上传预览', path: '/src/sub/common/feedback', icon: 'compose', badge: 'P0' },
+      { title: '通用结果页', desc: '成功/失败/警告结果态', path: '/src/sub/common/result?status=success&title=操作成功&desc=示例结果态展示', icon: 'checkbox-filled', badge: 'P1' },
+      { title: '网络异常页', desc: '断网与服务维护中页', path: '/src/sub/common/network-error?mode=network', icon: 'info', badge: 'P2' },
+      { title: 'WebView 容器', desc: '带协议与域名白名单校验', path: '/src/sub/webview/webview', icon: 'paperplane', badge: '安全' }
+    ]
   },
   {
-    title: '隐私协议页',
-    desc: '隐私合规内容与同意状态展示',
-    path: '/src/sub/privacy/privacy',
-    icon: 'locked',
-    badge: '合规'
-  },
-  {
-    title: 'WebView 容器页',
-    desc: '跨端外链网页承载分包页',
-    path: '/src/sub/webview/webview',
-    icon: 'paperplane',
-    badge: '容器'
+    title: '实验室与设计系统 (sub/examples)',
+    description: '组件展厅、Token 规范与能力验证',
+    items: [
+      { title: '能力与组件实验室', desc: '基础、UI、网络与平台能力', path: '/src/sub/examples/capabilities', icon: 'gear', badge: 'Lab' },
+      { title: 'Design System 展厅', desc: '单源 Token、色阶与暗黑验证', path: '/src/sub/examples/design-system', icon: 'color', badge: 'Token' },
+      { title: '公共组件库展厅', desc: '基础、展示与反馈组件演示', path: '/src/sub/examples/components', icon: 'list', badge: 'UI' }
+    ]
   }
 ];
 
@@ -109,7 +120,7 @@ onNavbarPullDownRefresh(() => {
     if (curIdx.value != resolveTabIndexByKey('function')) {
       return;
     }
-    toast.success('功能实验室已刷新');
+    toast.success('功能中心已刷新');
   }, 600);
 });
 
@@ -130,22 +141,31 @@ function navigateTo(path: string): void {
 }
 </script>
 
-<template>
+<template root="appRootRef">
   <view class="flex flex-col w-full px-4 py-4 pb-safe">
-    <!-- 【可选删除】Demo 实验室区块开始 -->
-    <AppSection title="能力与组件实验室" description="统一收口模板核心能力与组件展厅" class="mb-4">
-      <view v-for="item in labOverviewEntries" :key="item.path" class="mb-3">
-        <AppCard clickable @click="navigateTo(item.path)">
-          <view class="flex flex-row items-center justify-between min-h-[44px]">
-            <view class="flex flex-row items-center flex-1 pr-2">
+    <AppSection
+      v-for="group in entryGroups"
+      :key="group.title"
+      :title="group.title"
+      :description="group.description"
+      class="mb-4"
+    >
+      <AppCard :padding="0">
+        <view v-for="(item, idx) in group.items" :key="item.path">
+          <view
+            class="flex flex-row items-center justify-between px-4 min-h-[52px]"
+            hover-class="row-pressed"
+            @click="navigateTo(item.path)"
+          >
+            <view class="flex flex-row items-center flex-1 mr-2">
               <view class="mr-3">
-                <AppIcon :name="item.icon" size="md" tone="primary" />
+                <AppIcon :name="item.icon" size="sm" tone="primary" />
               </view>
               <view class="flex flex-col flex-1">
-                <AppText variant="subtitle">
+                <AppText variant="body" weight="500">
                   {{ item.title }}
                 </AppText>
-                <AppText variant="caption" tone="secondary" class="mt-1">
+                <AppText variant="caption" tone="muted">
                   {{ item.desc }}
                 </AppText>
               </view>
@@ -157,33 +177,15 @@ function navigateTo(path: string): void {
               <AppIcon name="right" size="sm" tone="muted" />
             </view>
           </view>
-        </AppCard>
-      </view>
-    </AppSection>
-    <!-- 【可选删除】Demo 实验室区块结束 -->
-    <AppSection title="通用业务分包入口" description="登录鉴权、隐私合规与 WebView 容器">
-      <view v-for="item in infraEntries" :key="item.path" class="mb-3">
-        <AppCard variant="subtle" clickable @click="navigateTo(item.path)">
-          <view class="flex flex-row items-center justify-between min-h-[44px]">
-            <view class="flex flex-row items-center flex-1 pr-2">
-              <view class="mr-3">
-                <AppIcon :name="item.icon" size="md" tone="secondary" />
-              </view>
-              <view class="flex flex-col flex-1">
-                <AppText variant="body" weight="600">
-                  {{ item.title }}
-                </AppText>
-                <AppText variant="caption" tone="muted">
-                  {{ item.desc }}
-                </AppText>
-              </view>
-            </view>
-            <AppBadge :text="item.badge" tone="neutral" />
-          </view>
-        </AppCard>
-      </view>
+          <AppDivider v-if="idx < group.items.length - 1" :margin-y="0" />
+        </view>
+      </AppCard>
     </AppSection>
   </view>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.row-pressed {
+  background-color: var(--ui-bg-subtle);
+}
+</style>

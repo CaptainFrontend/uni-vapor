@@ -6,6 +6,7 @@ import {
 } from '@/src/api/feedback/feedback.ts';
 import type { FeedbackCategory, FeedbackSubmitResult } from '@/src/api/feedback/types.ts';
 import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
 import AppCard from '@/src/components/display/AppCard.uvue';
 import { useToast } from '@/src/components/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
@@ -29,10 +30,34 @@ const categories = ref<Array<FeedbackCategory>>([]);
 const selectedCategoryId = ref<string>('bug');
 const content = ref<string>('');
 const contact = ref<string>('');
+const screenshots = ref<Array<string>>([]);
 const submitting = ref<boolean>(false);
 
 const submitText = computed((): string => (submitting.value ? '提交中...' : '提交反馈'));
 const contentCountText = computed((): string => `${content.value.length}/500`);
+const canAddImage = computed((): boolean => screenshots.value.length < 3);
+const imageCountText = computed((): string => `${screenshots.value.length}/3`);
+
+function handlePickImages(): void {
+  const remain = 3 - screenshots.value.length;
+  if (remain <= 0) {
+    return;
+  }
+  uni.chooseImage({
+    count: remain,
+    success: (res) => {
+      res.tempFilePaths.forEach((path: string): void => {
+        if (screenshots.value.length < 3) {
+          screenshots.value.push(path);
+        }
+      });
+    }
+  });
+}
+
+function handleRemoveImage(idx: number): void {
+  screenshots.value = screenshots.value.filter((_path: string, index: number): boolean => index != idx);
+}
 
 onMounted(() => {
   fetchFeedbackCategoriesApi().then((list: Array<FeedbackCategory>): void => {
@@ -108,6 +133,39 @@ function handleSubmit(): void {
           :maxlength="500"
           placeholder="请详细描述你遇到的问题或改进建议（至少 5 个字）"
         />
+      </AppCard>
+    </view>
+
+    <view class="mt-4">
+      <AppCard :padding="16">
+        <view class="flex flex-row items-center justify-between mb-3">
+          <AppText variant="caption" tone="secondary">
+            问题截图（选填）
+          </AppText>
+          <AppText variant="caption" tone="secondary">
+            {{ imageCountText }}
+          </AppText>
+        </view>
+        <view class="flex flex-row flex-wrap">
+          <view
+            v-for="(img, idx) in screenshots"
+            :key="img"
+            class="thumb-box mr-2 mb-2"
+          >
+            <image class="thumb-img" :src="img" mode="aspectFill" />
+            <view class="thumb-remove flex items-center justify-center" @click="handleRemoveImage(idx)">
+              <AppIcon name="closeempty" :custom-size="12" color="#ffffff" />
+            </view>
+          </view>
+          <view
+            v-if="canAddImage"
+            class="thumb-add mb-2 flex items-center justify-center"
+            hover-class="btn-pressed"
+            @click="handlePickImages"
+          >
+            <AppIcon name="plusempty" size="md" tone="muted" />
+          </view>
+        </view>
       </AppCard>
     </view>
 
@@ -189,5 +247,35 @@ function handleSubmit(): void {
 
 .btn-pressed {
   opacity: 0.85;
+}
+
+.thumb-box {
+  position: relative;
+  width: 72px;
+  height: 72px;
+}
+
+.thumb-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+}
+
+.thumb-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: var(--ui-danger, #ef4444);
+}
+
+.thumb-add {
+  width: 72px;
+  height: 72px;
+  border: 1px dashed var(--ui-border-color);
+  border-radius: 8px;
+  background-color: var(--ui-bg-subtle);
 }
 </style>

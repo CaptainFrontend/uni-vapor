@@ -81,21 +81,28 @@ function handleLogout(): void {
 <template>
   <view class="settings-page p-4 pb-safe">
     <AppCard :padding="0">
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/auth/security')">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/auth/security')">
         <AppText variant="body">
           账号与安全
         </AppText>
         <AppIcon name="right" size="sm" tone="muted" />
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/general')">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/settings/general')">
         <AppText variant="body">
           通用设置
         </AppText>
         <AppIcon name="right" size="sm" tone="muted" />
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleToggleTheme">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/settings/notification-settings')">
+        <AppText variant="body">
+          消息通知设置
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="handleToggleTheme">
         <AppText variant="body">
           外观主题
         </AppText>
@@ -107,7 +114,7 @@ function handleLogout(): void {
         </view>
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleClearCache">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="handleClearCache">
         <AppText variant="body">
           清除缓存
         </AppText>
@@ -117,28 +124,28 @@ function handleLogout(): void {
 
     <view class="mt-4">
       <AppCard :padding="0">
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/privacy-settings')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/settings/privacy-settings')">
           <AppText variant="body">
             隐私与权限管理
           </AppText>
           <AppIcon name="right" size="sm" tone="muted" />
         </view>
         <AppDivider :margin-y="0" />
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/data-list')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/settings/data-list')">
           <AppText variant="body">
             个人信息收集与第三方清单
           </AppText>
           <AppIcon name="right" size="sm" tone="muted" />
         </view>
         <AppDivider :margin-y="0" />
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="openPolicy('privacy')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="openPolicy('privacy')">
           <AppText variant="body">
             隐私政策
           </AppText>
           <AppIcon name="right" size="sm" tone="muted" />
         </view>
         <AppDivider :margin-y="0" />
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="openPolicy('terms')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="openPolicy('terms')">
           <AppText variant="body">
             用户服务协议
           </AppText>
@@ -149,14 +156,14 @@ function handleLogout(): void {
 
     <view class="mt-4">
       <AppCard :padding="0">
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/common/feedback')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/common/feedback')">
           <AppText variant="body">
             意见反馈
           </AppText>
           <AppIcon name="right" size="sm" tone="muted" />
         </view>
         <AppDivider :margin-y="0" />
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/about')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/settings/about')">
           <AppText variant="body">
             关于我们
           </AppText>
@@ -181,6 +188,10 @@ function handleLogout(): void {
 
 .cell-row {
   min-height: 52px;
+}
+
+.row-pressed {
+  background-color: var(--ui-bg-subtle);
 }
 
 .logout-btn {

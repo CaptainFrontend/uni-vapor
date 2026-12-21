@@ -57,7 +57,7 @@ export const DESIGN_TOKENS = {
   colors: {
     brand: {
       primary: '#37c2bc',
-      primaryDark: '#2ba8a2',
+      primaryDark: '#2eb5af',
       scale: {
         50: '#effcfb',
         100: '#d7f7f5',
@@ -95,25 +95,25 @@ export const DESIGN_TOKENS = {
       success: {
         base: '#10b981',
         light: '#ecfdf5',
-        dark: '#34d399',
+        dark: '#30b583',
         border: '#a7f3d0'
       },
       warning: {
         base: '#f59e0b',
         light: '#fffbeb',
-        dark: '#fbbf24',
+        dark: '#e5a93c',
         border: '#fde68a'
       },
       danger: {
         base: '#ef4444',
         light: '#fef2f2',
-        dark: '#f87171',
+        dark: '#e56565',
         border: '#fecaca'
       },
       info: {
         base: '#3b82f6',
         light: '#eff6ff',
-        dark: '#60a5fa',
+        dark: '#5b95e8',
         border: '#bfdbfe'
       }
     },
@@ -131,17 +131,17 @@ export const DESIGN_TOKENS = {
       overlay: 'rgba(15, 23, 42, 0.45)'
     },
     dark: {
-      bgPage: '#0f172a',
-      bgCard: '#1e293b',
-      bgElevated: '#263449',
-      bgSubtle: '#334155',
-      textPrimary: '#f8fafc',
-      textSecondary: '#cbd5e1',
-      textMuted: '#94a3b8',
-      textInverse: '#0f172a',
-      border: '#334155',
-      borderStrong: '#475569',
-      overlay: 'rgba(2, 6, 23, 0.72)'
+      bgPage: '#111111',
+      bgCard: '#1c1c1e',
+      bgElevated: '#242426',
+      bgSubtle: '#2c2c2e',
+      textPrimary: '#f2f2f7',
+      textSecondary: '#a1a1aa',
+      textMuted: '#6e6e73',
+      textInverse: '#111111',
+      border: '#2c2c2e',
+      borderStrong: '#3a3a3c',
+      overlay: 'rgba(0, 0, 0, 0.65)'
     }
   },
   typography: {
@@ -206,10 +206,10 @@ export const DESIGN_TOKENS = {
     },
     dark: {
       none: 'none',
-      sm: '0 1px 2px rgba(2, 6, 23, 0.35)',
-      md: '0 4px 14px rgba(2, 6, 23, 0.45)',
-      lg: '0 10px 28px rgba(2, 6, 23, 0.55)',
-      overlay: '0 16px 40px rgba(2, 6, 23, 0.7)'
+      sm: '0 1px 2px rgba(0, 0, 0, 0.35)',
+      md: '0 4px 14px rgba(0, 0, 0, 0.45)',
+      lg: '0 10px 28px rgba(0, 0, 0, 0.55)',
+      overlay: '0 16px 40px rgba(0, 0, 0, 0.7)'
     }
   },
   motion: {

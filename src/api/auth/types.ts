@@ -70,3 +70,19 @@ export type DeleteAccountQuery = {
   reason: string;
   confirmed: boolean;
 };
+
+export type LoginDeviceItem = {
+  id: string;
+  deviceName: string;
+  platform: string;
+  lastActiveAt: string;
+  location: string;
+  isCurrent: boolean;
+};
+
+export type ThirdPartyAccountItem = {
+  provider: 'wechat' | 'apple';
+  label: string;
+  bound: boolean;
+  accountMask: string;
+};

@@ -25,6 +25,9 @@ const toast = useToast();
 const phone = ref<string>('');
 const code = ref<string>('');
 const password = ref<string>('');
+const confirmPassword = ref<string>('');
+const showPassword = ref<boolean>(false);
+const showConfirmPassword = ref<boolean>(false);
 const agreed = ref<boolean>(false);
 const submitting = ref<boolean>(false);
 const countdown = ref<number>(0);
@@ -44,6 +47,31 @@ const agreementTone = computed((): string => {
 const submitButtonText = computed((): string => {
   return submitting.value ? '注册中...' : '立即注册';
 });
+const phoneError = computed((): string => {
+  const val = phone.value.trim();
+  if (val == '') {
+    return '';
+  }
+  return /^1\d{10}$/.test(val) ? '' : '请输入以 1 开头的 11 位有效手机号';
+});
+const showPhoneError = computed((): boolean => phoneError.value != '');
+const confirmError = computed((): string => {
+  if (confirmPassword.value == '') {
+    return '';
+  }
+  return confirmPassword.value == password.value ? '' : '两次输入的密码不一致';
+});
+const showConfirmError = computed((): boolean => confirmError.value != '');
+const passwordIcon = computed((): string => (showPassword.value ? 'eye' : 'eye-slash'));
+const confirmPasswordIcon = computed((): string => (showConfirmPassword.value ? 'eye' : 'eye-slash'));
+
+function togglePasswordVisible(): void {
+  showPassword.value = !showPassword.value;
+}
+
+function toggleConfirmPasswordVisible(): void {
+  showConfirmPassword.value = !showConfirmPassword.value;
+}
 
 onUnmounted(() => {
   if (timer != null) {
@@ -94,6 +122,14 @@ function handleSubmit(): void {
     toast.info('请先阅读并勾选用户协议与隐私政策');
     return;
   }
+  if (showPhoneError.value) {
+    toast.error(phoneError.value);
+    return;
+  }
+  if (confirmPassword.value != password.value) {
+    toast.error('两次输入的密码不一致');
+    return;
+  }
   submitting.value = true;
   registerApi({
     phone: phone.value,
@@ -140,6 +176,11 @@ function goLogin(): void {
           :maxlength="11"
           placeholder="请输入 11 位手机号"
         />
+        <view v-if="showPhoneError" class="mt-1">
+          <AppText variant="caption" tone="danger">
+            {{ phoneError }}
+          </AppText>
+        </view>
       </view>
 
       <view class="mb-4">
@@ -163,18 +204,47 @@ function goLogin(): void {
         </view>
       </view>
 
-      <view class="mb-5">
+      <view class="mb-4">
         <AppText variant="caption" tone="secondary">
           设置登录密码
         </AppText>
-        <input
-          v-model="password"
-          class="form-input mt-2"
-          placeholder-style="color: var(--ui-text-muted);"
-          :password="true"
-          :maxlength="32"
-          placeholder="至少 6 位字母或数字组合"
-        />
+        <view class="input-wrap mt-2 flex flex-row items-center px-3">
+          <input
+            v-model="password"
+            class="wrap-input flex-1"
+            placeholder-style="color: var(--ui-text-muted);"
+            :password="!showPassword"
+            :maxlength="32"
+            placeholder="至少 6 位字母或数字组合"
+          />
+          <view class="ml-2 py-2" @click="togglePasswordVisible">
+            <AppIcon :name="passwordIcon" size="sm" tone="muted" />
+          </view>
+        </view>
+      </view>
+
+      <view class="mb-5">
+        <AppText variant="caption" tone="secondary">
+          确认登录密码
+        </AppText>
+        <view class="input-wrap mt-2 flex flex-row items-center px-3">
+          <input
+            v-model="confirmPassword"
+            class="wrap-input flex-1"
+            placeholder-style="color: var(--ui-text-muted);"
+            :password="!showConfirmPassword"
+            :maxlength="32"
+            placeholder="请再次输入登录密码"
+          />
+          <view class="ml-2 py-2" @click="toggleConfirmPasswordVisible">
+            <AppIcon :name="confirmPasswordIcon" size="sm" tone="muted" />
+          </view>
+        </view>
+        <view v-if="showConfirmError" class="mt-1">
+          <AppText variant="caption" tone="danger">
+            {{ confirmError }}
+          </AppText>
+        </view>
       </view>
 
       <view class="mb-5 flex flex-row flex-wrap items-center" @click="toggleAgreement">
@@ -234,6 +304,19 @@ function goLogin(): void {
   border: 1px solid var(--ui-border-color);
   border-radius: 10px;
   background-color: var(--ui-bg-subtle);
+  color: var(--ui-text-primary);
+  font-size: 14px;
+}
+
+.input-wrap {
+  height: 44px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 10px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.wrap-input {
+  height: 40px;
   color: var(--ui-text-primary);
   font-size: 14px;
 }

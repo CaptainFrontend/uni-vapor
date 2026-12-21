@@ -1,0 +1,171 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import {
+  fetchNotificationSettingsApi,
+  updateNotificationSettingsApi
+} from '@/src/api/settings/settings.ts';
+import type { NotificationSettingsState } from '@/src/api/settings/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '消息通知设置',
+    navigationStyle: 'custom'
+  }
+});
+
+const toast = useToast();
+
+const state = ref<NotificationSettingsState>({
+  systemEnabled: true,
+  businessEnabled: true,
+  marketingEnabled: false,
+  quietModeEnabled: false
+});
+
+onMounted(() => {
+  fetchNotificationSettingsApi().then((res: NotificationSettingsState): void => {
+    state.value = res;
+  });
+});
+
+function saveNext(next: NotificationSettingsState, tip: string): void {
+  updateNotificationSettingsApi(next).then((saved: NotificationSettingsState): void => {
+    state.value = saved;
+    toast.success(tip);
+  });
+}
+
+function toggleSystem(): void {
+  const nextVal = !state.value.systemEnabled;
+  saveNext({
+    systemEnabled: nextVal,
+    businessEnabled: state.value.businessEnabled,
+    marketingEnabled: state.value.marketingEnabled,
+    quietModeEnabled: state.value.quietModeEnabled
+  }, nextVal ? '已开启系统公告通知' : '已关闭系统公告通知');
+}
+
+function toggleBusiness(): void {
+  const nextVal = !state.value.businessEnabled;
+  saveNext({
+    systemEnabled: state.value.systemEnabled,
+    businessEnabled: nextVal,
+    marketingEnabled: state.value.marketingEnabled,
+    quietModeEnabled: state.value.quietModeEnabled
+  }, nextVal ? '已开启业务提醒通知' : '已关闭业务提醒通知');
+}
+
+function toggleMarketing(): void {
+  const nextVal = !state.value.marketingEnabled;
+  saveNext({
+    systemEnabled: state.value.systemEnabled,
+    businessEnabled: state.value.businessEnabled,
+    marketingEnabled: nextVal,
+    quietModeEnabled: state.value.quietModeEnabled
+  }, nextVal ? '已开启活动资讯推送' : '已关闭活动资讯推送');
+}
+
+function toggleQuietMode(): void {
+  const nextVal = !state.value.quietModeEnabled;
+  saveNext({
+    systemEnabled: state.value.systemEnabled,
+    businessEnabled: state.value.businessEnabled,
+    marketingEnabled: state.value.marketingEnabled,
+    quietModeEnabled: nextVal
+  }, nextVal ? '已开启夜间免打扰（23:00-07:00）' : '已关闭夜间免打扰');
+}
+</script>
+
+<template>
+  <view class="notify-page p-4 pb-safe">
+    <view class="mb-2 px-1">
+      <AppText variant="caption" tone="secondary">
+        通知类型偏好
+      </AppText>
+    </view>
+    <AppCard :padding="0" class="mb-4">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleSystem">
+        <view class="flex-1 mr-3">
+          <AppText variant="body">
+            系统公告与安全提醒
+          </AppText>
+          <view class="mt-1">
+            <AppText variant="caption" tone="secondary">
+              登录异常、隐私更新与维护通知
+            </AppText>
+          </view>
+        </view>
+        <switch :checked="state.systemEnabled" @change="toggleSystem" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleBusiness">
+        <view class="flex-1 mr-3">
+          <AppText variant="body">
+            业务消息提醒
+          </AppText>
+          <view class="mt-1">
+            <AppText variant="caption" tone="secondary">
+              工单进度、互动回复与状态变更
+            </AppText>
+          </view>
+        </view>
+        <switch :checked="state.businessEnabled" @change="toggleBusiness" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleMarketing">
+        <view class="flex-1 mr-3">
+          <AppText variant="body">
+            活动与资讯推送
+          </AppText>
+          <view class="mt-1">
+            <AppText variant="caption" tone="secondary">
+              默认关闭，可根据需要自行开启
+            </AppText>
+          </view>
+        </view>
+        <switch :checked="state.marketingEnabled" @change="toggleMarketing" />
+      </view>
+    </AppCard>
+
+    <view class="mb-2 px-1">
+      <AppText variant="caption" tone="secondary">
+        免打扰策略
+      </AppText>
+    </view>
+    <AppCard :padding="0">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleQuietMode">
+        <view class="flex-1 mr-3">
+          <AppText variant="body">
+            夜间免打扰
+          </AppText>
+          <view class="mt-1">
+            <AppText variant="caption" tone="secondary">
+              23:00 至次日 07:00 仅静默接收
+            </AppText>
+          </view>
+        </view>
+        <switch :checked="state.quietModeEnabled" @change="toggleQuietMode" />
+      </view>
+    </AppCard>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.notify-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.cell-row {
+  min-height: 60px;
+}
+</style>

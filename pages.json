@@ -419,6 +419,22 @@
           }
         },
         {
+          "path": "devices",
+          "layout": "navbar",
+          "showBack": true,
+          "hideNavbar": false,
+          "enablePullDownRefresh": false,
+          "style": {
+            "navigationBarTitleText": "登录设备管理",
+            "navigationStyle": "custom",
+            "mp-alipay": {
+              "transparentTitle": "always",
+              "titlePenetrate": "YES",
+              "defaultTitle": ""
+            }
+          }
+        },
+        {
           "path": "register",
           "layout": "navbar",
           "showBack": true,
@@ -458,6 +474,22 @@
           "enablePullDownRefresh": false,
           "style": {
             "navigationBarTitleText": "账号与安全",
+            "navigationStyle": "custom",
+            "mp-alipay": {
+              "transparentTitle": "always",
+              "titlePenetrate": "YES",
+              "defaultTitle": ""
+            }
+          }
+        },
+        {
+          "path": "third-party",
+          "layout": "navbar",
+          "showBack": true,
+          "hideNavbar": false,
+          "enablePullDownRefresh": false,
+          "style": {
+            "navigationBarTitleText": "第三方账号绑定",
             "navigationStyle": "custom",
             "mp-alipay": {
               "transparentTitle": "always",
@@ -667,6 +699,22 @@
           "enablePullDownRefresh": false,
           "style": {
             "navigationBarTitleText": "设置",
+            "navigationStyle": "custom",
+            "mp-alipay": {
+              "transparentTitle": "always",
+              "titlePenetrate": "YES",
+              "defaultTitle": ""
+            }
+          }
+        },
+        {
+          "path": "notification-settings",
+          "layout": "navbar",
+          "showBack": true,
+          "hideNavbar": false,
+          "enablePullDownRefresh": false,
+          "style": {
+            "navigationBarTitleText": "消息通知设置",
             "navigationStyle": "custom",
             "mp-alipay": {
               "transparentTitle": "always",

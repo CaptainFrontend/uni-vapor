@@ -41,9 +41,14 @@ export const LOGIN_PAGE: string = '/src/sub/auth/login';
 export const REGISTER_PAGE: string = '/src/sub/auth/register';
 
 /**
+ * 找回 / 重置密码页路径
+ */
+export const RESET_PASSWORD_PAGE: string = '/src/sub/auth/reset-password';
+
+/**
  * 登录认证相关页面路径列表（登录、注册等）
  */
-export const LOGIN_PAGE_LIST: string[] = [LOGIN_PAGE, REGISTER_PAGE];
+export const LOGIN_PAGE_LIST: string[] = [LOGIN_PAGE, REGISTER_PAGE, RESET_PASSWORD_PAGE];
 
 /**
  * 已登录访问登录页时的兜底回跳首页路径
@@ -56,7 +61,12 @@ export const DEFAULT_HOME_PAGE: string = '/src/pages/index/index';
  * - 仅在名单内的页面必须登录才能访问，未登录访问将被拦截并跳转登录页。
  */
 export const NEED_LOGIN_BLACK_LIST: string[] = [
-  '/src/pages/index/index'
+  '/src/sub/auth/security',
+  '/src/sub/auth/delete-account',
+  '/src/sub/auth/bind-phone',
+  '/src/sub/auth/devices',
+  '/src/sub/auth/third-party',
+  '/src/sub/user/profile'
 ];
 
 /**

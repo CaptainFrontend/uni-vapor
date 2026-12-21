@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { fetchLoginDevicesApi, revokeDeviceApi } from '@/src/api/auth/auth.ts';
+import type { LoginDeviceItem } from '@/src/api/auth/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppBadge from '@/src/components/base/AppBadge.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '登录设备管理',
+    navigationStyle: 'custom'
+  }
+});
+
+const toast = useToast();
+const devices = ref<Array<LoginDeviceItem>>([]);
+
+onMounted(() => {
+  fetchLoginDevicesApi().then((list: Array<LoginDeviceItem>): void => {
+    devices.value = list;
+  });
+});
+
+function handleRevoke(item: LoginDeviceItem): void {
+  if (item.isCurrent) {
+    return;
+  }
+  uni.showModal({
+    title: '下线设备',
+    content: `确定将「${item.deviceName}」强制下线吗？`,
+    cancelText: '取消',
+    confirmText: '下线',
+    success: (res) => {
+      if (res.confirm) {
+        revokeDeviceApi(item.id).then((): void => {
+          devices.value = devices.value.filter((entry: LoginDeviceItem): boolean => entry.id != item.id);
+          toast.success('已下线该设备');
+        });
+      }
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="devices-page p-4 pb-safe">
+    <view class="mb-3 px-1">
+      <AppText variant="caption" tone="secondary">
+        如发现陌生设备，请立即下线并修改登录密码
+      </AppText>
+    </view>
+
+    <view v-for="item in devices" :key="item.id" class="mb-3">
+      <AppCard :padding="14">
+        <view class="flex flex-row items-center justify-between mb-2">
+          <view class="flex flex-row items-center flex-1 mr-2">
+            <AppText variant="body" weight="500">
+              {{ item.deviceName }}
+            </AppText>
+            <view v-if="item.isCurrent" class="ml-2">
+              <AppBadge text="当前设备" tone="success" />
+            </view>
+          </view>
+          <view v-if="!item.isCurrent" hover-class="btn-pressed" @click="handleRevoke(item)">
+            <AppText variant="caption" tone="danger">
+              下线
+            </AppText>
+          </view>
+        </view>
+        <view class="mb-1">
+          <AppText variant="caption" tone="secondary">
+            系统环境：{{ item.platform }}
+          </AppText>
+        </view>
+        <AppText variant="caption" tone="muted">
+          {{ item.lastActiveAt }} · {{ item.location }}
+        </AppText>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.devices-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.btn-pressed {
+  opacity: 0.7;
+}
+</style>

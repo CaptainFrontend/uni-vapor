@@ -5,13 +5,15 @@ import type {
   AuthUserInfo,
   BindPhoneQuery,
   DeleteAccountQuery,
+  LoginDeviceItem,
   LoginQuery,
   LoginResult,
   RefreshTokenQuery,
   RefreshTokenResult,
   RegisterQuery,
   ResetPasswordQuery,
-  SendCodeQuery
+  SendCodeQuery,
+  ThirdPartyAccountItem
 } from './types.ts';
 
 // 导出零依赖契约类型（保持 100% 向后兼容）
@@ -239,6 +241,67 @@ export function deleteAccountApi(params: DeleteAccountQuery): Promise<boolean> {
     return Promise.reject(new Error('请先确认注销风险告知'));
   }
   return Promise.resolve(true);
+}
+
+/**
+ * 获取登录设备列表
+ * 后端就绪时替换为 http.get('/auth/devices')，签名冻结
+ */
+export function fetchLoginDevicesApi(): Promise<Array<LoginDeviceItem>> {
+  const list: Array<LoginDeviceItem> = [
+    {
+      id: 'dev-current',
+      deviceName: '当前使用设备',
+      platform: 'App / H5 / 小程序',
+      lastActiveAt: '刚刚活跃',
+      location: '本地会话',
+      isCurrent: true
+    },
+    {
+      id: 'dev-other-1',
+      deviceName: '办公电脑浏览器',
+      platform: 'Web Chrome',
+      lastActiveAt: '昨天 19:20',
+      location: '常用地点',
+      isCurrent: false
+    }
+  ];
+  return Promise.resolve(list);
+}
+
+/**
+ * 下线指定登录设备
+ */
+export function revokeDeviceApi(_deviceId: string): Promise<boolean> {
+  return Promise.resolve(true);
+}
+
+/**
+ * 获取第三方账号绑定状态
+ */
+export function fetchThirdPartyAccountsApi(): Promise<Array<ThirdPartyAccountItem>> {
+  const list: Array<ThirdPartyAccountItem> = [
+    {
+      provider: 'wechat',
+      label: '微信账号',
+      bound: true,
+      accountMask: '微信用户***'
+    },
+    {
+      provider: 'apple',
+      label: 'Apple 账号',
+      bound: false,
+      accountMask: ''
+    }
+  ];
+  return Promise.resolve(list);
+}
+
+/**
+ * 切换第三方账号绑定状态
+ */
+export function toggleThirdPartyBindApi(_provider: 'wechat' | 'apple', nextBound: boolean): Promise<boolean> {
+  return Promise.resolve(nextBound);
 }
 
 // ==========================================

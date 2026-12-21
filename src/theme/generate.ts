@@ -228,10 +228,10 @@ function getValue(hsv: HSV, i: number, light: boolean): number {
 /**
  * 基于 Ant Design 官方算法生成深色模式主题色阶（10 档）
  * @param color 原始十六进制颜色（如 '#37c2bc'）
- * @param backgroundColor 暗黑背景基准色，默认 '#141414'
+ * @param backgroundColor 暗黑背景基准色，默认 '#111111'
  * @returns 10 档深色色阶列表
  */
-export function generateDarkPalette(color: string, backgroundColor: string = '#141414'): string[] {
+export function generateDarkPalette(color: string, backgroundColor: string = '#111111'): string[] {
   const pColor = hexToRgb(color);
   const patterns: RGB[] = [];
 

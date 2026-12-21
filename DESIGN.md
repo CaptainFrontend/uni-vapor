@@ -18,23 +18,23 @@ description: 面向 uni-app X (Vapor Only) 全端移动应用（H5 / 微信小�
 ## Visual Direction
 
 - **整体气质**：清爽、理性、高可读性的现代移动端效率工具风格。
-- **色彩情绪**：以清透青绿（`#37c2bc`）作为默认品牌主强调色，搭配中性 Slate 灰阶表面体系（浅色模式 `#f8fafc` 画布 + `#ffffff` 卡片，深色模式 `#0f172a` 画布 + `#1e293b` 卡片），确保长时间阅读与高频操作的视觉舒适度。
-- **层级表达**：优先通过 **背景明度差（canvas → card → subtle）+ 1px 细边框（`#e2e8f0` / `#334155`）** 建立信息层级，克制使用大面积重阴影。
+- **色彩情绪**：以清透青绿（`#37c2bc`）作为默认品牌主强调色，浅色模式采用清爽 Slate 灰阶（`#f8fafc` 画布 + `#ffffff` 卡片），深色模式采用原生 App 级纯中性石墨灰（`#111111` 画布 + `#1c1c1e` 卡片 + `#2c2c2e` 次级/分割线），确保长时间阅读与高频操作的视觉舒适度。
+- **层级表达**：优先通过 **背景明度差（canvas → card → subtle）+ 1px 细边框（`#e2e8f0` / `#2c2c2e`）** 建立信息层级，克制使用大面积重阴影。
 - **换肤能力**：支持 `auto`（跟随系统/宿主）、`light`、`dark` 三种外观模式，以及 5 组预置主色调色盘（`#37c2bc`、`#0957DE`、`#10b981`、`#f43f5e`、`#f97316`），通过 `src/theme/generate.ts` 自动计算暗色主色。
 
 ## Color System
 
 核心色板严格对齐 `src/ui/tokens.ts` 与 `theme.json`：
 
-- **品牌强调色**：默认主色 `#37c2bc`（深色模式主色 `#2ba8a2`），仅用于主操作按钮、当前选中态、关键进度与焦点标识。
-- **语义状态色**：成功 `#10b981`、警告 `#f59e0b`、危险 `#ef4444`、信息 `#3b82f6`，全项目语义固定，禁止混用。
-- **亮/暗表面色阶**：使用 Slate 中性灰阶，保证正文文字对比度达到 WCAG AA（`>= 4.5:1`）。
+- **品牌强调色**：默认主色 `#37c2bc`（深色模式主色 `#2eb5af`），仅用于主操作按钮、当前选中态、关键进度与焦点标识。
+- **语义状态色**：成功 `#10b981`（深色 `#30b583`）、警告 `#f59e0b`（深色 `#e5a93c`）、危险 `#ef4444`（深色 `#e56565`）、信息 `#3b82f6`（深色 `#5b95e8`），全项目语义固定，禁止混用。
+- **亮/暗表面色阶**：浅色使用 Slate 中性灰阶，深色使用纯中性石墨灰（`#111111` / `#1c1c1e` / `#2c2c2e`），保证正文文字对比度达到 WCAG AA（`>= 4.5:1`）。
 - **编码约束**：Tailwind 与 SCSS 中一律使用十六进制色值或 CSS 变量（`var(--theme-color)`、`var(--ui-bg-card)` 等），禁止使用 `red`、`gray` 等 CSS 命名颜色。
 
 ```yaml
 colors:
   primary: "#37c2bc"
-  primary-dark: "#2ba8a2"
+  primary-dark: "#2eb5af"
   success: "#10b981"
   warning: "#f59e0b"
   danger: "#ef4444"
@@ -48,13 +48,13 @@ colors:
     text-muted: "#94a3b8"
     border: "#e2e8f0"
   dark:
-    bg-page: "#0f172a"
-    bg-card: "#1e293b"
-    bg-subtle: "#334155"
-    text-primary: "#f8fafc"
-    text-secondary: "#cbd5e1"
-    text-muted: "#64748b"
-    border: "#334155"
+    bg-page: "#111111"
+    bg-card: "#1c1c1e"
+    bg-subtle: "#2c2c2e"
+    text-primary: "#f2f2f7"
+    text-secondary: "#a1a1aa"
+    text-muted: "#6e6e73"
+    border: "#2c2c2e"
 ```
 
 ## Typography

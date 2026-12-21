@@ -4,6 +4,7 @@ import type {
   AppPermissionItem,
   AppVersionInfo,
   DataCollectionItem,
+  NotificationSettingsState,
   PrivacySettingsState,
   ThirdPartySdkItem
 } from './types.ts';
@@ -176,4 +177,46 @@ export function fetchAppVersionApi(): Promise<AppVersionInfo> {
     changelog: '当前已是最新版本',
     downloadUrl: ''
   } as AppVersionInfo);
+}
+
+const NOTIFICATION_SETTINGS_KEY = 'app_notification_settings';
+
+/**
+ * 读取消息通知偏好设置
+ */
+export function fetchNotificationSettingsApi(): Promise<NotificationSettingsState> {
+  try {
+    const raw = uni.getStorageSync(NOTIFICATION_SETTINGS_KEY) as string;
+    if (raw != null && raw != '') {
+      const parsed = JSON.parse(raw) as NotificationSettingsState;
+      return Promise.resolve({
+        systemEnabled: parsed.systemEnabled == true,
+        businessEnabled: parsed.businessEnabled == true,
+        marketingEnabled: parsed.marketingEnabled == true,
+        quietModeEnabled: parsed.quietModeEnabled == true
+      } as NotificationSettingsState);
+    }
+  }
+  catch {
+    // 忽略异常
+  }
+  return Promise.resolve({
+    systemEnabled: true,
+    businessEnabled: true,
+    marketingEnabled: false,
+    quietModeEnabled: false
+  } as NotificationSettingsState);
+}
+
+/**
+ * 更新消息通知偏好设置
+ */
+export function updateNotificationSettingsApi(next: NotificationSettingsState): Promise<NotificationSettingsState> {
+  try {
+    uni.setStorageSync(NOTIFICATION_SETTINGS_KEY, JSON.stringify(next));
+  }
+  catch {
+    // 忽略异常
+  }
+  return Promise.resolve(next);
 }

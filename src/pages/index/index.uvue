@@ -6,7 +6,6 @@ import { useToast } from '@/src/components/index.ts';
 import {
   curIdx,
   resolveTabIndexByKey,
-  switchTabbar,
   useTabPage,
   useTabPageShell
 } from '@/src/tabbar/index.ts';
@@ -60,14 +59,6 @@ definePage((options) => {
   };
 });
 
-type QuickEntryItem = {
-  title: string;
-  desc: string;
-  icon: string;
-  path: string;
-  badge: string;
-};
-
 useTabPageShell('index');
 
 const {
@@ -84,6 +75,15 @@ const userStore = useUserStore();
 
 const isDark = computed((): boolean => themeStore.state.isDark);
 const appVersion = computed((): string => `${import.meta.env.VITE_PKG_VERSION ?? '4.0.0'}`);
+
+const stackBadges: string[] = [
+  'uni-app X',
+  'Vue 3.5',
+  'TypeScript 5.8',
+  'Vapor Only',
+  'Wot UI X 2.5',
+  'Tailwind v4'
+];
 
 const userInfoJson = computed((): string => {
   const info = {
@@ -102,176 +102,6 @@ const jsonBoxStyle = computed((): Record<string, string> => {
     borderColor: NEUTRAL_TOKENS['700']
   };
 });
-
-const templateSubpackageEntries: QuickEntryItem[] = [
-  {
-    title: '账号与安全 (P0)',
-    desc: '绑定手机、修改密码、设备管理与注销账号',
-    icon: 'locked',
-    path: '/src/sub/auth/security',
-    badge: 'auth'
-  },
-  {
-    title: '注册账号 (P0)',
-    desc: '验证码倒计时 + 默认未勾选协议合规演示',
-    icon: 'personadd',
-    path: '/src/sub/auth/register',
-    badge: 'auth'
-  },
-  {
-    title: '系统设置与合规 (P0)',
-    desc: '设置首页、隐私权限、第三方清单与关于我们',
-    icon: 'gear',
-    path: '/src/sub/settings/index',
-    badge: 'settings'
-  },
-  {
-    title: '通用设置 (P1)',
-    desc: '外观主题、中英文语言与全局字号缩放',
-    icon: 'color',
-    path: '/src/sub/settings/general',
-    badge: 'settings'
-  },
-  {
-    title: '个人资料 (P1)',
-    desc: '头像预览、昵称、性别与简介编辑',
-    icon: 'person',
-    path: '/src/sub/user/profile',
-    badge: 'user'
-  },
-  {
-    title: '消息中心 (P1)',
-    desc: '系统/业务分类 Tab、红点未读与一键已读',
-    icon: 'chat',
-    path: '/src/sub/user/messages',
-    badge: 'user'
-  },
-  {
-    title: '收藏与历史 (P2)',
-    desc: '分类切换、单条移除与一键清空',
-    icon: 'star',
-    path: '/src/sub/user/favorites',
-    badge: 'user'
-  },
-  {
-    title: '全局搜索 (P1)',
-    desc: '防抖搜索、历史记录与热搜词',
-    icon: 'search',
-    path: '/src/sub/common/search',
-    badge: 'common'
-  },
-  {
-    title: '帮助中心 (P1)',
-    desc: '常见问题折叠列表与反馈入口',
-    icon: 'help',
-    path: '/src/sub/common/help',
-    badge: 'common'
-  },
-  {
-    title: '意见反馈 (P0)',
-    desc: '分类选择、字数统计与工单号提交',
-    icon: 'compose',
-    path: '/src/sub/common/feedback',
-    badge: 'common'
-  },
-  {
-    title: '通用结果页 (P1)',
-    desc: '参数驱动成功 / 失败 / 警告结果态',
-    icon: 'checkbox-filled',
-    path: '/src/sub/common/result?status=success&title=操作成功&desc=示例结果态展示',
-    badge: 'common'
-  },
-  {
-    title: '网络异常页 (P2)',
-    desc: '断网与维护中状态引导重试',
-    icon: 'info',
-    path: '/src/sub/common/network-error?mode=network',
-    badge: 'common'
-  }
-];
-
-const stackBadges: string[] = [
-  'uni-app X',
-  'Vue 3.5',
-  'TypeScript 5.8',
-  'Vapor Only',
-  'Wot UI X 2.5',
-  'Tailwind v4'
-];
-
-// 【可选删除】Demo 示例入口数据（执行 pnpm clean:demo 时会自动移除）
-const coreLabEntries: QuickEntryItem[] = [
-  {
-    title: '能力与组件实验室',
-    desc: '基础、UI、网络、平台与工程能力统一入口',
-    icon: 'gear',
-    path: '/src/sub/examples/capabilities',
-    badge: 'Lab'
-  },
-  {
-    title: 'Design System 规范展厅',
-    desc: '单源 Token、色阶、字体、圆角、阴影与暗黑验证',
-    icon: 'color',
-    path: '/src/sub/examples/design-system',
-    badge: 'Token'
-  },
-  {
-    title: '公共组件库展厅',
-    desc: '基础、展示与反馈组件真实交互验证',
-    icon: 'list',
-    path: '/src/sub/examples/components',
-    badge: 'UI'
-  }
-];
-
-const demoSampleEntries: QuickEntryItem[] = [
-  {
-    title: '表单示例',
-    desc: '表单校验与提交流程演示',
-    icon: 'compose',
-    path: '/src/sub/examples/form',
-    badge: '示例'
-  },
-  {
-    title: '列表示例',
-    desc: '示例列表数据加载与展示',
-    icon: 'bars',
-    path: '/src/sub/examples/list',
-    badge: '示例'
-  },
-  {
-    title: '详情示例',
-    desc: '路由参数传参与详情渲染',
-    icon: 'info',
-    path: '/src/sub/examples/detail?id=vapor-ts-01&title=详情示例',
-    badge: '示例'
-  }
-];
-// 【可选删除】Demo 示例入口数据结束
-
-const devSampleEntries: QuickEntryItem[] = [
-  {
-    title: '登录鉴权',
-    desc: '统一登录页与路由守卫回跳',
-    icon: 'person',
-    path: '/src/sub/auth/login',
-    badge: '鉴权'
-  },
-  {
-    title: '隐私协议',
-    desc: '隐私合规内容与同意状态页',
-    icon: 'locked',
-    path: '/src/sub/privacy/privacy',
-    badge: '合规'
-  },
-  {
-    title: 'WebView 容器',
-    desc: '跨端外链网页承载分包页',
-    icon: 'paperplane',
-    path: '/src/sub/webview/webview',
-    badge: '容器'
-  }
-];
 
 onNavbarPullDownRefresh(() => {
   if (curIdx.value != resolveTabIndexByKey('index')) {
@@ -307,20 +137,26 @@ function toggleTheme(): void {
 function navigateTo(path: string): void {
   router.push(path);
 }
-
-function switchToBasicWithQuery(): void {
-  switchTabbar('/src/pages/basic/basic?from=workbench&mode=vapor');
-}
-
-function triggerToastSample(): void {
-  toast.success('统一 AppToast 反馈正常');
-}
 </script>
 
-<template root="appRootRef">
+<template>
   <TabPageHost>
     <view class="flex flex-col w-full px-4 py-4 pb-safe">
-      <!-- 1. 品牌与工程信息区 -->
+      <!-- 1. 快捷搜索入口 -->
+      <view
+        class="search-trigger mb-4 px-3 flex flex-row items-center"
+        hover-class="row-pressed"
+        @click="navigateTo('/src/sub/common/search')"
+      >
+        <view class="mr-2">
+          <AppIcon name="search" size="sm" tone="muted" />
+        </view>
+        <AppText variant="caption" tone="muted">
+          搜索设置、隐私合规、帮助或功能
+        </AppText>
+      </view>
+
+      <!-- 2. 品牌与工程信息区 -->
       <AppCard class="mb-4">
         <view class="flex flex-row items-start justify-between mb-3">
           <view class="flex flex-col flex-1 pr-3">
@@ -331,7 +167,7 @@ function triggerToastSample(): void {
               <AppBadge :text="`v${appVersion}`" tone="primary" />
             </view>
             <AppText variant="caption" tone="secondary">
-              开发者工作台 · Vapor Only + TypeScript 跨端基础工程
+              开发者工作台 · 通用企业级全端合规启动模板
             </AppText>
           </view>
           <wd-button type="primary" size="small" @click="toggleTheme">
@@ -339,7 +175,6 @@ function triggerToastSample(): void {
           </wd-button>
         </view>
 
-        <!-- 2. 核心技术栈展示 -->
         <view class="flex flex-row flex-wrap mb-2">
           <view v-for="tech in stackBadges" :key="tech" class="mr-2 mb-2">
             <AppBadge :text="tech" tone="neutral" />
@@ -358,157 +193,35 @@ function triggerToastSample(): void {
         </view>
       </AppCard>
 
-      <!-- 【可选删除】Demo 实验室区块开始 -->
-      <!-- 3. 核心能力快捷入口 -->
-      <AppSection
-        title="核心能力快捷入口"
-        description="设计系统、公共组件与能力实验室直达"
-        class="mb-4"
-      >
-        <view v-for="item in coreLabEntries" :key="item.path" class="mb-3">
-          <AppCard clickable @click="navigateTo(item.path)">
-            <view class="flex flex-row items-center justify-between min-h-[44px]">
-              <view class="flex flex-row items-center flex-1 pr-2">
-                <view class="mr-3">
-                  <AppIcon :name="item.icon" size="md" tone="primary" />
-                </view>
-                <view class="flex flex-col flex-1">
-                  <AppText variant="subtitle">
-                    {{ item.title }}
-                  </AppText>
-                  <AppText variant="caption" tone="secondary" class="mt-1">
-                    {{ item.desc }}
-                  </AppText>
-                </view>
-              </view>
-              <view class="flex flex-row items-center">
-                <view class="mr-2">
-                  <AppBadge :text="item.badge" tone="info" />
-                </view>
-                <AppIcon name="right" size="sm" tone="muted" />
-              </view>
+      <!-- 3. 首次启动引导页预览 -->
+      <AppCard clickable class="mb-4" @click="navigateTo('/src/sub/common/onboarding')">
+        <view class="flex flex-row items-center justify-between min-h-[44px]">
+          <view class="flex flex-row items-center flex-1 mr-2">
+            <view class="mr-3">
+              <AppIcon name="paperplane" size="md" tone="primary" />
             </view>
-          </AppCard>
-        </view>
-      </AppSection>
-      <!-- 【可选删除】Demo 实验室区块结束 -->
-
-      <!-- 4. 常用开发功能入口 -->
-      <AppSection
-        title="常用开发与示例入口"
-        description="路由传参、反馈调试与标准分包页面"
-        class="mb-4"
-      >
-        <view class="flex flex-row flex-wrap mb-3">
-          <view class="mr-2 mb-2">
-            <wd-button type="primary" variant="plain" size="medium" @click="switchToBasicWithQuery">
-              带参跳转 Basic Tab
-            </wd-button>
-          </view>
-          <view class="mb-2">
-            <wd-button type="primary" variant="soft" size="medium" @click="triggerToastSample">
-              测试 Toast 反馈
-            </wd-button>
-          </view>
-        </view>
-
-        <!-- 【可选删除】Demo 示例入口区块开始 -->
-        <view v-for="entry in demoSampleEntries" :key="entry.path" class="mb-2">
-          <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
-            <view class="flex flex-row items-center justify-between min-h-[44px]">
-              <view class="flex flex-row items-center flex-1 pr-2">
-                <view class="mr-3">
-                  <AppIcon :name="entry.icon" size="md" tone="secondary" />
-                </view>
-                <view class="flex flex-col flex-1">
-                  <AppText variant="body" weight="600">
-                    {{ entry.title }}
-                  </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {{ entry.desc }}
-                  </AppText>
-                </view>
-              </view>
-              <view class="flex flex-row items-center">
-                <view class="mr-2">
-                  <AppBadge :text="entry.badge" tone="neutral" />
-                </view>
-                <AppIcon name="right" size="sm" tone="muted" />
-              </view>
-            </view>
-          </AppCard>
-        </view>
-        <!-- 【可选删除】Demo 示例入口区块结束 -->
-        <view v-for="entry in devSampleEntries" :key="entry.path" class="mb-2">
-          <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
-            <view class="flex flex-row items-center justify-between min-h-[44px]">
-              <view class="flex flex-row items-center flex-1 pr-2">
-                <view class="mr-3">
-                  <AppIcon :name="entry.icon" size="md" tone="secondary" />
-                </view>
-                <view class="flex flex-col flex-1">
-                  <AppText variant="body" weight="600">
-                    {{ entry.title }}
-                  </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {{ entry.desc }}
-                  </AppText>
-                </view>
-              </view>
-              <view class="flex flex-row items-center">
-                <view class="mr-2">
-                  <AppBadge :text="entry.badge" tone="neutral" />
-                </view>
-                <AppIcon name="right" size="sm" tone="muted" />
-              </view>
-            </view>
-          </AppCard>
-        </view>
-      </AppSection>
-
-      <!-- 5. 工程质量与文档信息 -->
-      <AppSection title="工程质量与开发指南" description="规范校验命令与文档索引">
-        <AppCard variant="bordered">
-          <view class="flex flex-row items-center justify-between mb-2">
-            <AppText variant="body" weight="600">
-              本地质检门禁
-            </AppText>
-            <AppBadge text="4 项全通" tone="success" />
-          </view>
-          <AppText variant="caption" tone="secondary" class="mb-1">
-            类型校验：pnpm typecheck ｜ 代码规范：pnpm lint
-          </AppText>
-          <AppText variant="caption" tone="secondary" class="mb-1">
-            样式校验：pnpm lint:style ｜ 单元测试：pnpm test
-          </AppText>
-          <AppText variant="caption" tone="muted">
-            设计规范与架构文档位于仓库 docs/ 与 DESIGN.md，执行 pnpm docs:dev 可本地预览文档站。
-          </AppText>
-        </AppCard>
-      </AppSection>
-    </view>
-    <!-- 6. 外观主题与 Pinia 状态快照（自「我的」页迁移至首页集中展示） -->
-    <view class="flex flex-col w-full px-4 pb-4">
-      <AppSection title="外观主题与状态快照" description="实时调试 Light / Dark 主题与 Pinia 持久化状态" class="mb-4">
-        <AppCard class="mb-3">
-          <view class="flex flex-row items-center justify-between min-h-[44px]">
-            <view class="flex flex-row items-center">
-              <view class="mr-2">
-                <AppIcon name="color" size="md" tone="primary" />
-              </view>
-              <AppText variant="body">
-                当前外观：{{ isDark ? '深色 (Dark)' : '浅色 (Light)' }}
+            <view class="flex flex-col flex-1">
+              <AppText variant="body" weight="600">
+                预览首次启动引导页
+              </AppText>
+              <AppText variant="caption" tone="secondary">
+                3 屏亮点轮播、跳过与立即体验流程
               </AppText>
             </view>
-            <wd-button type="primary" size="small" @click="toggleTheme">
-              {{ isDark ? '切换 Light' : '切换 Dark' }}
-            </wd-button>
           </view>
-        </AppCard>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </AppCard>
+
+      <!-- 4. 外观主题与 Pinia 状态快照 -->
+      <AppSection title="外观主题与状态快照" description="实时调试 Light / Dark 与 Pinia 持久化状态" class="mb-4">
         <AppCard>
-          <view class="mb-2">
+          <view class="flex flex-row items-center justify-between mb-2">
             <AppText variant="caption" tone="secondary">
               用户信息快照 (Pinia userStore)
+            </AppText>
+            <AppText variant="caption" tone="primary">
+              {{ isDark ? 'Dark' : 'Light' }}
             </AppText>
           </view>
           <scroll-view
@@ -523,36 +236,39 @@ function triggerToastSample(): void {
         </AppCard>
       </AppSection>
 
-      <!-- 7. 上线模板分包页面总览（P0 / P1 / P2） -->
-      <AppSection title="上线模板分包页面总览" description="全端合规认证、用户中心、设置与通用能力直达">
-        <view v-for="entry in templateSubpackageEntries" :key="entry.path" class="mb-2">
-          <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
-            <view class="flex flex-row items-center justify-between min-h-[44px]">
-              <view class="flex flex-row items-center flex-1 pr-2">
-                <view class="mr-3">
-                  <AppIcon :name="entry.icon" size="md" tone="primary" />
-                </view>
-                <view class="flex flex-col flex-1">
-                  <AppText variant="body" weight="600">
-                    {{ entry.title }}
-                  </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {{ entry.desc }}
-                  </AppText>
-                </view>
-              </view>
-              <view class="flex flex-row items-center">
-                <view class="mr-2">
-                  <AppBadge :text="entry.badge" tone="info" />
-                </view>
-                <AppIcon name="right" size="sm" tone="muted" />
-              </view>
-            </view>
-          </AppCard>
-        </view>
+      <!-- 5. 工程质量与开发指南 -->
+      <AppSection title="工程质量与开发指南" description="规范校验命令与文档索引">
+        <AppCard variant="bordered">
+          <view class="flex flex-row items-center justify-between mb-2">
+            <AppText variant="body" weight="600">
+              本地质检门禁
+            </AppText>
+            <AppBadge text="全通" tone="success" />
+          </view>
+          <AppText variant="caption" tone="secondary" class="mb-1">
+            类型校验：pnpm typecheck ｜ 代码规范：pnpm lint
+          </AppText>
+          <AppText variant="caption" tone="secondary" class="mb-1">
+            样式校验：pnpm lint:style ｜ 单元测试：pnpm test
+          </AppText>
+          <AppText variant="caption" tone="muted">
+            完整分包蓝图位于 docs/guide/page-blueprint.md，全量分包入口已统一收口至「功能」Tab。
+          </AppText>
+        </AppCard>
       </AppSection>
     </view>
   </TabPageHost>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.search-trigger {
+  height: 42px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 12px;
+  background-color: var(--ui-bg-card);
+}
+
+.row-pressed {
+  background-color: var(--ui-bg-subtle);
+}
+</style>

@@ -50,3 +50,10 @@ export type AppVersionInfo = {
   changelog: string;
   downloadUrl: string;
 };
+
+export type NotificationSettingsState = {
+  systemEnabled: boolean;
+  businessEnabled: boolean;
+  marketingEnabled: boolean;
+  quietModeEnabled: boolean;
+};

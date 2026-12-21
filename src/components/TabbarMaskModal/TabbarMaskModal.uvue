@@ -357,8 +357,8 @@ defineExpose({
   background-color: #ffffff;
 
   &--dark {
-    border-color: #334155;
-    background-color: #1e293b;
+    border-color: #2c2c2e;
+    background-color: #1c1c1e;
   }
 }
 
@@ -389,7 +389,7 @@ defineExpose({
   font-weight: bold;
 
   &--dark {
-    color: #f1f5f9;
+    color: #f2f2f7;
   }
 }
 
@@ -414,7 +414,7 @@ defineExpose({
   line-height: 20px;
 
   &--dark {
-    color: #94a3b8;
+    color: #a1a1aa;
   }
 }
 
@@ -432,7 +432,7 @@ defineExpose({
   line-height: 20px;
 
   &--dark {
-    color: #94a3b8;
+    color: #a1a1aa;
   }
 }
 
@@ -445,7 +445,7 @@ defineExpose({
   background-color: #f8fafc;
 
   &--dark {
-    background-color: #0f172a;
+    background-color: #111111;
   }
 }
 

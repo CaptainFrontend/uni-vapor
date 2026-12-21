@@ -145,7 +145,7 @@ const effectiveBackIconColor = computed((): string => {
 
 // 实际生效的底边框颜色：跟随暗黑模式自适应
 const effectiveBorderColor = computed((): string => {
-  return useThemeStore().state.isDark ? '#334155' : '#e2e8f0';
+  return useThemeStore().state.isDark ? '#2c2c2e' : '#e2e8f0';
 });
 
 // 计算状态栏高度

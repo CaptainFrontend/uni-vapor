@@ -79,7 +79,7 @@ function openDataList(): void {
     </view>
 
     <AppCard :padding="0">
-      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="handleCheckUpdate">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" hover-class="row-pressed" @click="handleCheckUpdate">
         <AppText variant="body">
           检查更新
         </AppText>
@@ -91,21 +91,21 @@ function openDataList(): void {
         </view>
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="openPolicy('terms')">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" hover-class="row-pressed" @click="openPolicy('terms')">
         <AppText variant="body">
           用户服务协议
         </AppText>
         <AppIcon name="right" size="sm" tone="muted" />
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="openPolicy('privacy')">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" hover-class="row-pressed" @click="openPolicy('privacy')">
         <AppText variant="body">
           隐私政策
         </AppText>
         <AppIcon name="right" size="sm" tone="muted" />
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="openDataList">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" hover-class="row-pressed" @click="openDataList">
         <AppText variant="body">
           个人信息与第三方清单
         </AppText>
@@ -152,5 +152,9 @@ function openDataList(): void {
 
 .cell-row {
   min-height: 52px;
+}
+
+.row-pressed {
+  background-color: var(--ui-bg-subtle);
 }
 </style>

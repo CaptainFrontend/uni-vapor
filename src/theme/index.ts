@@ -155,8 +155,8 @@ function mapNavTextStyle(value: string): string {
 /** tabbar 顶部分割线颜色：black / white 枚举按当前主题映射为合适的色值 */
 function mapTabBorderStyle(value: string, isDark: boolean): string {
   if (value == 'black') {
-    // black = 显示分割线：浅色模式浅灰分割线，深色模式用比背景略亮的深灰
-    return isDark ? '#334155' : '#e2e8f0';
+    // black = 显示分割线：浅色模式浅灰分割线，深色模式用中性石墨灰细分割线
+    return isDark ? '#2c2c2e' : '#e2e8f0';
   }
   if (value == 'white') {
     return '#ffffff';
@@ -192,10 +192,10 @@ export function getThemeTokens(isDark: boolean): ThemeTokens {
 export function getRootThemeStyle(themeColor: string, isDark: boolean): UTSJSONObject {
   return {
     '--bg-color': getThemeTokens(isDark).bgContent,
-    '--border-color': isDark ? '#334155' : '#e2e8f0',
-    '--card-bg': isDark ? '#1e293b' : '#ffffff',
-    '--text-color': isDark ? '#e2e8f0' : '#1e293b',
-    '--text-secondary': isDark ? '#94a3b8' : '#64748b',
+    '--border-color': isDark ? '#2c2c2e' : '#e2e8f0',
+    '--card-bg': isDark ? '#1c1c1e' : '#ffffff',
+    '--text-color': isDark ? '#f2f2f7' : '#1e293b',
+    '--text-secondary': isDark ? '#a1a1aa' : '#64748b',
     '--theme-color': themeColor
   } as UTSJSONObject;
 }
@@ -243,11 +243,11 @@ export function applyThemeMode(mode: string, isDark: boolean): void {
       else {
         docEl.classList.remove('dark');
       }
-      docEl.style.setProperty('--bg-color', isDark ? '#0f172a' : '#f8fafc');
-      docEl.style.setProperty('--border-color', isDark ? '#334155' : '#e2e8f0');
-      docEl.style.setProperty('--card-bg', isDark ? '#1e293b' : '#ffffff');
-      docEl.style.setProperty('--text-color', isDark ? '#e2e8f0' : '#1e293b');
-      docEl.style.setProperty('--text-secondary', isDark ? '#94a3b8' : '#64748b');
+      docEl.style.setProperty('--bg-color', isDark ? '#111111' : '#f8fafc');
+      docEl.style.setProperty('--border-color', isDark ? '#2c2c2e' : '#e2e8f0');
+      docEl.style.setProperty('--card-bg', isDark ? '#1c1c1e' : '#ffffff');
+      docEl.style.setProperty('--text-color', isDark ? '#f2f2f7' : '#1e293b');
+      docEl.style.setProperty('--text-secondary', isDark ? '#a1a1aa' : '#64748b');
     }
   }
   catch {

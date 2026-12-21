@@ -14,7 +14,7 @@
   "color": {
     "brand": {
       "primary": { "$value": "#37c2bc", "$type": "color", "$description": "默认品牌主色（同步注入 Wot UI X primary6）" },
-      "primaryDark": { "$value": "#2ba8a2", "$type": "color", "$description": "深色模式默认品牌主色" },
+      "primaryDark": { "$value": "#2eb5af", "$type": "color", "$description": "深色模式默认品牌主色" },
       "presets": {
         "teal": { "$value": "#37c2bc", "$type": "color" },
         "blue": { "$value": "#0957DE", "$type": "color" },
@@ -40,13 +40,13 @@
         "border": { "$value": "#e2e8f0", "$type": "color" }
       },
       "dark": {
-        "bgPage": { "$value": "#0f172a", "$type": "color" },
-        "bgCard": { "$value": "#1e293b", "$type": "color" },
-        "bgSubtle": { "$value": "#334155", "$type": "color" },
-        "textPrimary": { "$value": "#f8fafc", "$type": "color" },
-        "textSecondary": { "$value": "#cbd5e1", "$type": "color" },
-        "textMuted": { "$value": "#64748b", "$type": "color" },
-        "border": { "$value": "#334155", "$type": "color" }
+        "bgPage": { "$value": "#111111", "$type": "color" },
+        "bgCard": { "$value": "#1c1c1e", "$type": "color" },
+        "bgSubtle": { "$value": "#2c2c2e", "$type": "color" },
+        "textPrimary": { "$value": "#f2f2f7", "$type": "color" },
+        "textSecondary": { "$value": "#a1a1aa", "$type": "color" },
+        "textMuted": { "$value": "#6e6e73", "$type": "color" },
+        "border": { "$value": "#2c2c2e", "$type": "color" }
       }
     }
   },

@@ -13,16 +13,16 @@
     "tabBarSelectedColor": "#37c2bc"
   },
   "dark": {
-    "backgroundColor": "#0f172a",
-    "backgroundColorBottom": "#0f172a",
-    "backgroundColorContent": "#0f172a",
-    "backgroundColorTop": "#0f172a",
+    "backgroundColor": "#111111",
+    "backgroundColorBottom": "#111111",
+    "backgroundColorContent": "#111111",
+    "backgroundColorTop": "#111111",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#0f172a",
+    "navigationBarBackgroundColor": "#1c1c1e",
     "navigationBarTextStyle": "white",
-    "tabBarBackgroundColor": "#0f172a",
+    "tabBarBackgroundColor": "#1c1c1e",
     "tabBarBorderStyle": "black",
-    "tabBarColor": "#94a3b8",
-    "tabBarSelectedColor": "#2ba8a2"
+    "tabBarColor": "#a1a1aa",
+    "tabBarSelectedColor": "#2eb5af"
   }
 }

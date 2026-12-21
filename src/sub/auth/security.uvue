@@ -6,7 +6,6 @@ import AppText from '@/src/components/AppText/AppText.uvue';
 import AppIcon from '@/src/components/base/AppIcon.uvue';
 import AppDivider from '@/src/components/base/AppDivider.uvue';
 import AppCard from '@/src/components/display/AppCard.uvue';
-import { useToast } from '@/src/components/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 
 definePage({
@@ -22,7 +21,6 @@ definePage({
 });
 
 const router = useRouter();
-const toast = useToast();
 
 const info = ref<AccountSecurityInfo>({
   boundPhone: '未绑定',
@@ -56,18 +54,18 @@ function goDeleteAccount(): void {
 }
 
 function handleDeviceTip(): void {
-  toast.info('设备管理接口就绪后可在此下线异常设备');
+  router.push('/src/sub/auth/devices');
 }
 
-function handleThirdPartyTip(label: string): void {
-  toast.info(`${label}绑定/解绑将在接入真实授权接口后启用`);
+function handleThirdPartyTip(_label: string): void {
+  router.push('/src/sub/auth/third-party');
 }
 </script>
 
 <template>
   <view class="security-page p-4 pb-safe">
     <AppCard :padding="0">
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="goBindPhone">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="goBindPhone">
         <AppText variant="body">
           绑定手机号
         </AppText>
@@ -79,7 +77,7 @@ function handleThirdPartyTip(label: string): void {
         </view>
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="goResetPassword">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="goResetPassword">
         <AppText variant="body">
           登录密码
         </AppText>
@@ -91,7 +89,7 @@ function handleThirdPartyTip(label: string): void {
         </view>
       </view>
       <AppDivider :margin-y="0" />
-      <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleDeviceTip">
+      <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="handleDeviceTip">
         <AppText variant="body">
           登录设备管理
         </AppText>
@@ -106,7 +104,7 @@ function handleThirdPartyTip(label: string): void {
 
     <view class="mt-4">
       <AppCard :padding="0">
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleThirdPartyTip('微信')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="handleThirdPartyTip('微信')">
           <AppText variant="body">
             微信账号
           </AppText>
@@ -118,7 +116,7 @@ function handleThirdPartyTip(label: string): void {
           </view>
         </view>
         <AppDivider :margin-y="0" />
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleThirdPartyTip('Apple ID')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="handleThirdPartyTip('Apple ID')">
           <AppText variant="body">
             Apple 账号
           </AppText>
@@ -134,7 +132,7 @@ function handleThirdPartyTip(label: string): void {
 
     <view class="mt-4">
       <AppCard :padding="0">
-        <view class="cell-row flex flex-row items-center justify-between px-4" @click="goDeleteAccount">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="goDeleteAccount">
           <AppText variant="body" tone="danger">
             注销账号
           </AppText>
@@ -158,5 +156,9 @@ function handleThirdPartyTip(label: string): void {
 
 .cell-row {
   min-height: 52px;
+}
+
+.row-pressed {
+  background-color: var(--ui-bg-subtle);
 }
 </style>

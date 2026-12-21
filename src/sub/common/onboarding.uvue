@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'empty',
+  showBack: false,
+  hideNavbar: true,
+  hideStatusBar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '欢迎使用',
+    navigationStyle: 'custom'
+  }
+});
+
+type SlideItem = {
+  id: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  desc: string;
+};
+
+const ONBOARDING_KEY = 'app_onboarding_completed';
+
+const router = useRouter();
+const currentIndex = ref<number>(0);
+
+const slides: Array<SlideItem> = [
+  {
+    id: 'slide-1',
+    icon: 'paperplane',
+    title: '跨端原生体验',
+    subtitle: 'uni-app X · Vapor Only',
+    desc: '一套 TypeScript 代码高效覆盖 iOS、Android、鸿蒙与微信小程序，流畅接近原生。'
+  },
+  {
+    id: 'slide-2',
+    icon: 'locked',
+    title: '全端合规基建',
+    subtitle: '隐私闸门 · 安全鉴权',
+    desc: '内置认证闭环、权限说明、第三方清单、注销流程与 WebView 安全校验。'
+  },
+  {
+    id: 'slide-3',
+    icon: 'gear',
+    title: '开箱即用工程化',
+    subtitle: '类型严格 · 规范门禁',
+    desc: '统一设计 Token、亮暗主题、多语言、字号缩放与跨端版本更新工具随时启用。'
+  }
+];
+
+const isLastSlide = computed((): boolean => currentIndex.value >= slides.length - 1);
+const actionText = computed((): string => (isLastSlide.value ? '立即体验' : '下一步'));
+
+function handleSwiperChange(e: any): void {
+  const idx = e?.detail?.current as number | null;
+  if (idx != null) {
+    currentIndex.value = idx;
+  }
+}
+
+function finishOnboarding(): void {
+  try {
+    uni.setStorageSync(ONBOARDING_KEY, '1');
+  }
+  catch {
+    // 忽略异常
+  }
+  router.relaunch('/src/pages/index/index');
+}
+
+function handleAction(): void {
+  if (isLastSlide.value) {
+    finishOnboarding();
+    return;
+  }
+  currentIndex.value += 1;
+}
+</script>
+
+<template>
+  <view class="onboarding-page pt-safe pb-safe flex flex-col">
+    <view class="flex flex-row justify-end px-5 py-3">
+      <view hover-class="btn-pressed" @click="finishOnboarding">
+        <AppText variant="body" tone="secondary">
+          跳过
+        </AppText>
+      </view>
+    </view>
+
+    <swiper
+      class="flex-1 w-full"
+      :current="currentIndex"
+      :indicator-dots="false"
+      @change="handleSwiperChange"
+    >
+      <swiper-item v-for="slide in slides" :key="slide.id">
+        <view class="slide-body px-8 flex flex-col items-center justify-center">
+          <view class="icon-circle mb-8 flex items-center justify-center">
+            <AppIcon :name="slide.icon" :custom-size="48" tone="primary" />
+          </view>
+          <AppText variant="title" weight="bold">
+            {{ slide.title }}
+          </AppText>
+          <view class="mt-2 mb-4">
+            <AppText variant="caption" tone="primary">
+              {{ slide.subtitle }}
+            </AppText>
+          </view>
+          <view class="px-2">
+            <AppText variant="body" tone="secondary">
+              {{ slide.desc }}
+            </AppText>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <view class="px-6 pb-8 pt-4 flex flex-col items-center">
+      <view class="flex flex-row items-center justify-center mb-6">
+        <view
+          v-for="(slide, idx) in slides"
+          :key="slide.id"
+          class="dot-item mx-1"
+          :class="currentIndex == idx ? 'dot-active' : ''"
+        ></view>
+      </view>
+
+      <view
+        class="primary-btn w-full flex items-center justify-center"
+        hover-class="btn-pressed"
+        @click="handleAction"
+      >
+        <AppText variant="body" weight="500" color="#ffffff">
+          {{ actionText }}
+        </AppText>
+      </view>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.onboarding-page {
+  height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.slide-body {
+  height: 100%;
+}
+
+.icon-circle {
+  width: 112px;
+  height: 112px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 56px;
+  background-color: var(--ui-bg-card);
+}
+
+.dot-item {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--ui-border-color);
+}
+
+.dot-active {
+  width: 24px;
+  background-color: var(--theme-color, #37c2bc);
+}
+
+.primary-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--theme-color, #37c2bc);
+}
+
+.btn-pressed {
+  opacity: 0.85;
+}
+</style>

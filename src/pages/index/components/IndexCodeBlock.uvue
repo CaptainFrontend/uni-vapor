@@ -24,8 +24,8 @@ const canCopy = computed((): boolean => props.copyText != '');
 
 const containerStyle = computed((): Record<string, string> => {
   return {
-    backgroundColor: themeStore.state.isDark ? '#020617' : '#0f172a',
-    borderColor: '#334155'
+    backgroundColor: themeStore.state.isDark ? '#111111' : '#1c1c1e',
+    borderColor: '#2c2c2e'
   };
 });
 
@@ -80,10 +80,10 @@ function handleCopy(): void {
     </view>
     <view
       v-if="canCopy"
-      class="ml-[10px] px-[10px] min-h-[36px] rounded-[6px] border-[1px] border-solid border-[#334155] bg-[#1e293b] flex flex-row items-center justify-center active:opacity-80"
+      class="ml-[10px] px-[10px] min-h-[36px] rounded-[6px] border-[1px] border-solid border-[#2c2c2e] bg-[#1c1c1e] flex flex-row items-center justify-center active:opacity-80"
       @click="handleCopy"
     >
-      <text class="text-[11px] font-medium text-[#cbd5e1]">
+      <text class="text-[11px] font-medium text-[#f2f2f7]">
         {{ props.copyLabel }}
       </text>
     </view>

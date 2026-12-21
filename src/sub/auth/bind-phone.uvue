@@ -35,6 +35,14 @@ const codeButtonText = computed((): string => {
 const submitButtonText = computed((): string => {
   return submitting.value ? '提交中...' : '确认绑定';
 });
+const phoneError = computed((): string => {
+  const val = phone.value.trim();
+  if (val == '') {
+    return '';
+  }
+  return /^1\d{10}$/.test(val) ? '' : '请输入以 1 开头的 11 位有效手机号';
+});
+const showPhoneError = computed((): boolean => phoneError.value != '');
 
 onUnmounted(() => {
   if (timer != null) {
@@ -68,6 +76,10 @@ function handleSendCode(): void {
 
 function handleSubmit(): void {
   if (submitting.value) {
+    return;
+  }
+  if (showPhoneError.value) {
+    toast.error(phoneError.value);
     return;
   }
   submitting.value = true;
@@ -111,6 +123,11 @@ function handleSubmit(): void {
           :maxlength="11"
           placeholder="请输入 11 位手机号"
         />
+        <view v-if="showPhoneError" class="mt-1">
+          <AppText variant="caption" tone="danger">
+            {{ phoneError }}
+          </AppText>
+        </view>
       </view>
 
       <view class="mb-5">
