@@ -294,12 +294,17 @@ defineExpose({
     :class="themeStore.state.isDark ? 'dark' : ''"
     :style="themeStyle"
   >
-    <!-- 页面内容滚动容器 -->
-    <scroll-view direction="vertical" class="root-scroll-view" style="flex: 1;">
-      <wd-config-provider :theme="wotTheme" :theme-vars="wotThemeVars">
+    <!-- 页面内容非滚动 flex 容器：滚动统一由各布局或 TabContent 内部 scroll-view 承载 -->
+    <view class="root-content" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+      <wd-config-provider
+        :theme="wotTheme"
+        :theme-vars="wotThemeVars"
+        custom-class="root-config-provider"
+        custom-style=";display: flex; flex-direction: column; flex: 1; height: 100%; overflow: hidden;"
+      >
         <slot></slot>
       </wd-config-provider>
-    </scroll-view>
+    </view>
     <!-- 自定义 TabBar：根据 config.uts 中的 type 配置切换形态（胶囊或标准底座） -->
     <Tabbar v-if="showTabbar" />
     <!-- 统一高颜值轻提示组件 -->
@@ -315,7 +320,18 @@ defineExpose({
   background-color: var(--bg-color, #f5f6fa);
 }
 
-.root-scroll-view {
+.root-content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  overflow: hidden;
+}
+
+.root-config-provider {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
 }
 </style>
