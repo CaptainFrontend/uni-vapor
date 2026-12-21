@@ -1,3 +1,28 @@
+## [Unreleased] (2026-12-21)
+
+### Features & Compliance
+
+* **上线级分包与页面体系（P0 / P1 / P2 共 19 页）**：
+  * `src/sub/auth/`：补齐 `register`、`reset-password`、`bind-phone`、`security`、`delete-account` 5 个页面，并扩展 `src/api/auth/{types,auth}.ts`。
+  * `src/sub/settings/`：新建设置与上架合规分包（`index`、`privacy`、`privacy-settings`、`data-list`、`about`、`general`），新建 `src/api/settings/{types,settings}.ts`。
+  * `src/sub/user/`：新建用户资产分包（`profile`、`messages`、`favorites`），新建 `src/api/user/{types,user}.ts`。
+  * `src/sub/common/`：新建通用服务分包（`feedback`、`search`、`help`、`result`、`network-error`），新建 `src/api/feedback/` 与 `src/api/common/`。
+* **合规与安全硬闭环**：
+  * 扩展 `src/config/privacy/privacy.ts` 为单一真源配置（新增 `icpNumber`、`supportEmail`、`supportPhone`、`webviewWhitelist` 与 `isWebviewUrlAllowed()`）。
+  * `src/sub/webview/webview.uvue` 接入 `isWebviewUrlAllowed()` 强校验协议与可选域名白名单。
+  * `src/sub/settings/privacy-settings.uvue` 的「撤回隐私政策同意」联动 `clearPrivacyAgreed()` + 清空登录态 + 重启跳回 `PRIVACY_PAGE`。
+* **跨端版本检查与更新工具**：新增 `src/utils/update/index.ts`（`compareSemver` / `checkAppUpdate`，小程序走 `uni.getUpdateManager()`，App/H5 走 `fetchAppVersionApi()`）并接入 `src/sub/settings/about.uvue`。
+* **首页与「我的」页结构重构**：`src/pages/me/me.uvue` 重构为标准上线 App 结构；`src/pages/index/index.uvue` 集中承接外观主题调试、Pinia `userStore` 状态快照及 P0–P2 分包快捷入口总览。
+* **路由扫描与预加载优化**：`vite.config.ts` 将 `**/common/**/*.*` 收窄为 `src/pages/**/common/**/*.*` 和 `src/sub/*/common/**/*.*`；`pages.config.json` 新增 `preloadRule`（进入 `me` 预下载 `sub/settings` 与 `sub/user`）。
+* **文档沉淀**：新增 `docs/guide/page-blueprint.md` 上线级分包与页面蓝图指南。
+
+### Known Issues & TODO
+
+* **TODO**：重启一次 dev 服务以使 `vite.config.ts` 新 `exclude` 规则生效，自动将 `src/sub/common`（5 页）写回 `pages.json` 与 `pages.config.json`。
+* **TODO**：正式发布前在 `src/config/privacy/privacy.ts` 填写主体、ICP 备案号、客服方式、协议 URL 与 `webviewWhitelist`。
+
+---
+
 ## [Unreleased] (2026-12-14)
 
 ### Features & Refactors
