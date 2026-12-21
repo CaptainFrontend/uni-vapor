@@ -59,6 +59,7 @@
     "health:quick": "node scripts/doctor.mjs --quick",
     "gen": "plop",
     "api:gen": "node scripts/api-generate.mjs",
+    "tokens": "node scripts/generate-tokens.mjs",
     "manifest": "node scripts/generate-manifest.mjs",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "size:check": "node scripts/check-bundle-size.mjs",
@@ -159,37 +160,6 @@
     "vitest": "^2.1.9",
     "vue-tsc": "^3.3.11",
     "weapp-tailwindcss": "5.7.4"
-  },
-  "pnpm": {
-    "supportedArchitectures": {
-      "os": [
-        "current"
-      ],
-      "cpu": [
-        "current",
-        "x64"
-      ]
-    },
-    "overrides": {
-      "@intlify/core-base": "11.1.10",
-      "@vue/compiler-core": "^3.5.13",
-      "@vue/compiler-dom": "^3.5.13",
-      "@vue/compiler-sfc": "^3.5.13",
-      "@vue/reactivity": "^3.5.13",
-      "@vue/runtime-core": "^3.5.13",
-      "@vue/server-renderer": "^3.5.13",
-      "@vue/shared": "^3.5.13",
-      "vue": "^3.5.13"
-    },
-    "onlyBuiltDependencies": [
-      "@dcloudio/hbuilderx-cli",
-      "@parcel/watcher",
-      "core-js",
-      "core-js-pure",
-      "es5-ext",
-      "esbuild",
-      "sharp"
-    ]
   },
   "lint-staged": {
     "src/**/*.{js,jsx,ts,tsx,uts,vue,uvue,mjs,cjs,json}": [

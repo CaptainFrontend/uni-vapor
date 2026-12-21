@@ -15,9 +15,10 @@
  * 5. 无编译产物时自动降级执行 static/ 静态大文件扫描预警
  *
  * 用法：
- *   pnpm size:check             # 检查小程序包体积
- *   pnpm size:check --warn-only # 仅警告不中断（用于非严格门禁流水线）
- *   pnpm size:check --json      # 输出 JSON 格式
+ *   pnpm size:check              # 检查小程序包体积（build 严格阻断；dev 仅警告不阻断）
+ *   pnpm size:check --strict-dev # dev 产物超标同样阻断退出
+ *   pnpm size:check --warn-only  # 仅警告不中断（用于非严格门禁流水线）
+ *   pnpm size:check --json       # 输出 JSON 格式
  */
 
 import fs from 'node:fs';
@@ -173,6 +174,8 @@ export function checkBundleSize(options = {}) {
 
   const { subPackages, source } = resolveSubPackages(distDir);
   const allFiles = collectFiles(distDir);
+  const isDev = /(?:^|[/\\])dist[/\\]dev(?:[/\\]|$)/.test(distDir);
+  const buildMode = isDev ? 'dev' : 'build';
 
   const mainFiles = [];
   const subMap = new Map();
@@ -256,6 +259,8 @@ export function checkBundleSize(options = {}) {
   return {
     hasDist: true,
     distDir,
+    isDev,
+    buildMode,
     configSource: source,
     budgets,
     passed,
@@ -294,15 +299,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
   const args = process.argv.slice(2);
   const isJson = args.includes('--json');
   const isWarnOnly = args.includes('--warn-only');
+  const isStrictDev = args.includes('--strict-dev');
 
   const dirArgIndex = args.indexOf('--dir');
   const customDir = dirArgIndex !== -1 ? args[dirArgIndex + 1] : undefined;
 
   const result = checkBundleSize({ dir: customDir });
+  const shouldFail = !result.passed && !isWarnOnly && (!result.isDev || isStrictDev);
 
   if (isJson) {
     console.log(JSON.stringify(result, null, 2));
-    process.exit(result.passed || isWarnOnly ? 0 : 1);
+    process.exit(shouldFail ? 1 : 0);
   }
 
   const divider = '━'.repeat(64);
@@ -331,13 +338,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
   }
 
   console.log(`📁 产物目录: ${path.relative(root, result.distDir)}`);
+  console.log(`🏗️  产物模式: ${result.isDev ? '开发构建（dev · 未压缩，仅供参考）' : '生产构建（build · 微信真实发布体积）'}`);
   console.log(`📑 分包来源: ${result.configSource || '默认配置'}`);
   console.log('⚙️  限制标准: 主包 ≤ 2MB, 单分包 ≤ 2MB, 整包 ≤ 20MB\n');
 
   // 1. 主包概况
   const mainStatus = result.main.passed
     ? (result.main.warn ? '⚠️  接近预警线' : '✅ 安全')
-    : '❌ 超标（微信将拒绝发布）';
+    : (result.isDev ? '⚠️  dev 未压缩体积超标（请以 build 产物为准）' : '❌ 超标（微信将拒绝发布）');
   console.log(`📦 主包 (Main Package):`);
   console.log(`   体积: ${result.main.sizeKB} KB / ${result.budgets.maxMainKB} KB  ${renderProgressBar(result.main.ratio)}`);
   console.log(`   状态: ${mainStatus}`);
@@ -379,6 +387,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
   console.log(divider);
   if (result.passed) {
     console.log('🎉 门禁检查通过！主包及各分包体积均符合微信小程序发布规范。');
+    console.log(`${divider}\n`);
+    process.exit(0);
+  }
+  else if (result.isDev && !isStrictDev && !isWarnOnly) {
+    console.warn('⚠️  当前检测到的是开发构建（dev）未压缩产物，主包体积仅供参考，不作为阻断退出。');
+    console.warn('💡 建议：通过 HBuilderX 发行生成 unpackage/dist/build/mp-weixin 后再执行 pnpm size:check 复核真实发布体积。');
+    console.warn('💡 如需对 dev 产物同样强制拦截，可运行：pnpm size:check --strict-dev\n');
     console.log(`${divider}\n`);
     process.exit(0);
   }
