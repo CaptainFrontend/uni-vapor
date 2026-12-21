@@ -599,6 +599,28 @@ export function generateTabViews(projectRoot: string, options: TabbarViewsOption
     return `    <TabContent v-if="isTabRendered(${index})"${attrs}>\n${content}\n    </TabContent>`;
   }
 
+  function extractExistingConditionalTabBlock(existingContent: string, index: number): string | null {
+    if (!existingContent) {
+      return null;
+    }
+    const blockPattern = new RegExp(
+      `(?:[ \\t]*<!-- #ifdef [^\\n]+ -->\\r?\\n[ \\t]*<TabContent\\b[^>]*:content-index="${index}"[^>]*>[\\s\\S]*?<\\/TabContent>\\r?\\n[ \\t]*<!-- #endif -->\\r?\\n?)+`,
+      'm'
+    );
+    const match = existingContent.match(blockPattern);
+    if (!match) {
+      return null;
+    }
+    const block = match[0].replace(/\r?\n$/, '');
+    const ifdefCount = (block.match(/<!-- #ifdef /g) ?? []).length;
+    return ifdefCount >= 2 ? block : null;
+  }
+
+  let existingContent = '';
+  if (fs.existsSync(tabViewsFilePath)) {
+    existingContent = fs.readFileSync(tabViewsFilePath, 'utf-8');
+  }
+
   const contentBlocks = viewsEntries
     .map((item, index) => {
       const renderedTags = item.variants.map(v => ({
@@ -609,6 +631,13 @@ export function generateTabViews(projectRoot: string, options: TabbarViewsOption
       // 判断所有变体的 tag 是否完全相同
       const uniqueTags = new Set(renderedTags.map(r => r.tag));
       if (uniqueTags.size <= 1) {
+        // 单平台 dev 快照（缺少 _variants）不应抹掉已有 TabViews.uvue 中的多平台 #ifdef 分支
+        if (!renderedTags[0].condition) {
+          const preservedBlock = extractExistingConditionalTabBlock(existingContent, index);
+          if (preservedBlock != null) {
+            return preservedBlock;
+          }
+        }
         return renderedTags[0].tag;
       }
 
@@ -665,11 +694,6 @@ ${contentBlocks}
 }
 </style>
 `;
-
-  let existingContent = '';
-  if (fs.existsSync(tabViewsFilePath)) {
-    existingContent = fs.readFileSync(tabViewsFilePath, 'utf-8');
-  }
 
   // 仅在文件不存在或内容变化时写入，避免无谓触发热重载
   if (existingContent !== tabViewsContent) {
