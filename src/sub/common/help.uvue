@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { fetchFaqListApi } from '@/src/api/common/common.ts';
+import type { FaqItem } from '@/src/api/common/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '帮助中心',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+
+const faqList = ref<Array<FaqItem>>([]);
+const expandedId = ref<string>('faq-1');
+
+onMounted(() => {
+  fetchFaqListApi().then((list: Array<FaqItem>): void => {
+    faqList.value = list;
+  });
+});
+
+function toggleFaq(id: string): void {
+  expandedId.value = expandedId.value == id ? '' : id;
+}
+
+function goFeedback(): void {
+  router.push('/src/sub/common/feedback');
+}
+</script>
+
+<template>
+  <view class="help-page p-4 pb-safe">
+    <view class="mb-3 px-1">
+      <AppText variant="caption" tone="secondary">
+        常见问题
+      </AppText>
+    </view>
+
+    <AppCard :padding="0">
+      <view v-for="(item, idx) in faqList" :key="item.id">
+        <view class="p-4" @click="toggleFaq(item.id)">
+          <view class="flex flex-row items-center justify-between">
+            <view class="flex-1 mr-3">
+              <AppText variant="body" weight="500">
+                {{ item.question }}
+              </AppText>
+            </view>
+            <AppIcon
+              :name="expandedId == item.id ? 'top' : 'bottom'"
+              size="sm"
+              tone="muted"
+            />
+          </view>
+          <view v-if="expandedId == item.id" class="mt-2">
+            <AppText variant="caption" tone="secondary">
+              {{ item.answer }}
+            </AppText>
+          </view>
+        </view>
+        <AppDivider v-if="idx < faqList.length - 1" :margin-y="0" />
+      </view>
+    </AppCard>
+
+    <view class="primary-btn mt-6 flex items-center justify-center" @click="goFeedback">
+      <AppText variant="body" weight="500" color="#ffffff">
+        没找到答案？去意见反馈
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.help-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.primary-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--theme-color, #37c2bc);
+}
+</style>

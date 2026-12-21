@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import {
+  fetchDataCollectionListApi,
+  fetchThirdPartySdkListApi
+} from '@/src/api/settings/settings.ts';
+import type { DataCollectionItem, ThirdPartySdkItem } from '@/src/api/settings/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '信息收集与第三方清单',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+
+const activeTab = ref<string>('collection');
+const collectionList = ref<Array<DataCollectionItem>>([]);
+const sdkList = ref<Array<ThirdPartySdkItem>>([]);
+
+const isCollectionTab = computed((): boolean => activeTab.value == 'collection');
+const isSdkTab = computed((): boolean => activeTab.value == 'sdk');
+
+onMounted(() => {
+  fetchDataCollectionListApi().then((list: Array<DataCollectionItem>): void => {
+    collectionList.value = list;
+  });
+  fetchThirdPartySdkListApi().then((list: Array<ThirdPartySdkItem>): void => {
+    sdkList.value = list;
+  });
+});
+
+function switchTab(tab: string): void {
+  activeTab.value = tab;
+}
+
+function openSdkPolicy(item: ThirdPartySdkItem): void {
+  if (item.policyUrl == '') {
+    return;
+  }
+  router.push({
+    path: '/src/sub/webview/webview',
+    query: {
+      url: item.policyUrl,
+      title: item.name
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="data-list-page p-4 pb-safe">
+    <view class="tab-bar flex flex-row p-1 mb-4">
+      <view
+        class="tab-item flex-1 flex items-center justify-center"
+        :class="isCollectionTab ? 'tab-active' : ''"
+        @click="switchTab('collection')"
+      >
+        <AppText variant="caption" weight="500" :tone="isCollectionTab ? 'primary' : 'secondary'">
+          个人信息收集清单
+        </AppText>
+      </view>
+      <view
+        class="tab-item flex-1 flex items-center justify-center"
+        :class="isSdkTab ? 'tab-active' : ''"
+        @click="switchTab('sdk')"
+      >
+        <AppText variant="caption" weight="500" :tone="isSdkTab ? 'primary' : 'secondary'">
+          第三方 SDK 清单
+        </AppText>
+      </view>
+    </view>
+
+    <view v-if="isCollectionTab">
+      <view v-for="item in collectionList" :key="item.id" class="mb-3">
+        <AppCard :padding="14">
+          <view class="flex flex-row items-center justify-between mb-2">
+            <AppText variant="body" weight="bold">
+              {{ item.field }}
+            </AppText>
+            <AppText variant="caption" :tone="item.required ? 'primary' : 'secondary'">
+              {{ item.required ? '核心必需' : '按需收集' }}
+            </AppText>
+          </view>
+          <view class="mb-1">
+            <AppText variant="caption" tone="secondary">
+              使用目的：{{ item.purpose }}
+            </AppText>
+          </view>
+          <AppText variant="caption" tone="secondary">
+            使用场景：{{ item.scene }}
+          </AppText>
+        </AppCard>
+      </view>
+    </view>
+
+    <view v-if="isSdkTab">
+      <view v-for="item in sdkList" :key="item.id" class="mb-3">
+        <AppCard :padding="14">
+          <view class="mb-2">
+            <AppText variant="body" weight="bold">
+              {{ item.name }}
+            </AppText>
+          </view>
+          <view class="mb-1">
+            <AppText variant="caption" tone="secondary">
+              所属机构：{{ item.company }}
+            </AppText>
+          </view>
+          <view class="mb-1">
+            <AppText variant="caption" tone="secondary">
+              使用目的：{{ item.purpose }}
+            </AppText>
+          </view>
+          <view class="mb-2">
+            <AppText variant="caption" tone="secondary">
+              收集信息：{{ item.collectedData }}
+            </AppText>
+          </view>
+          <view @click="openSdkPolicy(item)">
+            <AppText variant="caption" tone="link">
+              查看第三方隐私政策
+            </AppText>
+          </view>
+        </AppCard>
+      </view>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.data-list-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.tab-bar {
+  border-radius: 12px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.tab-item {
+  height: 36px;
+  border-radius: 9px;
+}
+
+.tab-active {
+  background-color: var(--ui-bg-card);
+}
+</style>

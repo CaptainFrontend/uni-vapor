@@ -1,0 +1,181 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { deleteAccountApi } from '@/src/api/auth/auth.ts';
+import { useTokenStore, useUserStore } from '@/src/store/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '注销账号',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+const toast = useToast();
+const tokenStore = useTokenStore();
+const userStore = useUserStore();
+
+const reason = ref<string>('');
+const confirmed = ref<boolean>(false);
+const submitting = ref<boolean>(false);
+
+const riskList: Array<string> = [
+  '账号注销后将无法恢复，所有登录凭证与会话立即失效',
+  '个人资料、收藏记录与业务历史数据将按合规要求删除或匿名化',
+  '请确认无未完成的订单、余额或正在处理中的售后工单',
+  '注销完成后，同一手机号可重新注册全新账号'
+];
+
+const checkIcon = computed((): string => (confirmed.value ? 'checkbox-filled' : 'circle'));
+const checkTone = computed((): string => (confirmed.value ? 'danger' : 'muted'));
+const submitText = computed((): string => (submitting.value ? '处理中...' : '申请永久注销'));
+
+function toggleConfirm(): void {
+  confirmed.value = !confirmed.value;
+}
+
+function submitDelete(): void {
+  submitting.value = true;
+  deleteAccountApi({
+    reason: reason.value,
+    confirmed: confirmed.value
+  }).then((): void => {
+    submitting.value = false;
+    tokenStore.clearToken();
+    userStore.clearUserInfo();
+    toast.success('账号注销申请已提交（演示环境已清空登录态）');
+    router.relaunch('/src/pages/index/index');
+  }, (err: Error): void => {
+    submitting.value = false;
+    toast.error(err.message);
+  });
+}
+
+function handleDelete(): void {
+  if (submitting.value) {
+    return;
+  }
+  if (!confirmed.value) {
+    toast.info('请先勾选确认已了解注销风险');
+    return;
+  }
+  uni.showModal({
+    title: '二次确认',
+    content: '账号注销后无法恢复，确定继续提交注销申请吗？',
+    cancelText: '再想想',
+    confirmText: '确认注销',
+    success: (res) => {
+      if (res.confirm) {
+        submitDelete();
+      }
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="delete-page p-4 pb-safe">
+    <view class="mb-4 px-1">
+      <AppText variant="subtitle" weight="bold" tone="danger">
+        注销前请仔细阅读
+      </AppText>
+      <view class="mt-1">
+        <AppText variant="caption" tone="secondary">
+          为保障你的账号与资产安全，请确认以下重要提示
+        </AppText>
+      </view>
+    </view>
+
+    <AppCard :padding="16">
+      <view v-for="(item, idx) in riskList" :key="idx" class="mb-3 flex flex-row items-start">
+        <view class="mr-2">
+          <AppIcon name="info" size="sm" tone="danger" />
+        </view>
+        <view class="flex-1">
+          <AppText variant="body">
+            {{ item }}
+          </AppText>
+        </view>
+      </view>
+    </AppCard>
+
+    <view class="mt-4">
+      <AppCard :padding="16">
+        <AppText variant="caption" tone="secondary">
+          注销原因（选填）
+        </AppText>
+        <textarea
+          v-model="reason"
+          class="reason-input mt-2"
+          placeholder-style="color: var(--ui-text-muted);"
+          :maxlength="200"
+          placeholder="告诉我们你的想法，帮助我们改进产品"
+        />
+      </AppCard>
+    </view>
+
+    <view class="mt-5 flex flex-row items-center px-1" @click="toggleConfirm">
+      <view class="mr-2">
+        <AppIcon :name="checkIcon" size="sm" :tone="checkTone" />
+      </view>
+      <view class="flex-1">
+        <AppText variant="caption" tone="secondary">
+          我已阅读并了解上述风险，自愿申请注销当前账号
+        </AppText>
+      </view>
+    </view>
+
+    <view
+      class="danger-btn mt-5 flex items-center justify-center"
+      :class="submitting ? 'btn-disabled' : ''"
+      hover-class="btn-pressed"
+      @click="handleDelete"
+    >
+      <AppText variant="body" weight="500" color="#ffffff">
+        {{ submitText }}
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.delete-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.reason-input {
+  width: 100%;
+  height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 10px;
+  background-color: var(--ui-bg-subtle);
+  color: var(--ui-text-primary);
+  font-size: 14px;
+}
+
+.danger-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--ui-danger, #ef4444);
+}
+
+.btn-disabled {
+  opacity: 0.6;
+}
+
+.btn-pressed {
+  opacity: 0.85;
+}
+</style>

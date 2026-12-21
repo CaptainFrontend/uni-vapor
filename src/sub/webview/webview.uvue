@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useToast } from '@/src/components/index.ts';
+import { isWebviewUrlAllowed } from '@/src/config/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
 
@@ -21,14 +22,31 @@ definePage({
 });
 
 const targetUrl = ref<string>('');
+const blockedReason = ref<string>('');
 const hasTargetUrl = computed((): boolean => targetUrl.value != '');
+const emptyTitle = computed((): string => {
+  return blockedReason.value != '' ? '已拦截不安全链接' : '未指定网页地址';
+});
+const emptyDescription = computed((): string => {
+  return blockedReason.value != ''
+    ? blockedReason.value
+    : '请通过路由参数 ?url=https://... 传入要加载的网页地址';
+});
 
 onLoad((options: UTSJSONObject | null) => {
   if (options != null) {
     const raw = options.url as string | null;
     if (raw != null && raw != '') {
       const decoded = decodeURIComponent(raw);
-      targetUrl.value = decoded != null ? decoded : raw;
+      const candidate = decoded != null ? decoded : raw;
+      if (isWebviewUrlAllowed(candidate)) {
+        targetUrl.value = candidate;
+        blockedReason.value = '';
+      }
+      else {
+        targetUrl.value = '';
+        blockedReason.value = '仅允许打开合法的 http/https 链接，且需满足 WebView 域名白名单策略。';
+      }
     }
     const pageTitle = options.title as string | null;
     if (pageTitle != null && pageTitle != '') {
@@ -71,8 +89,8 @@ function handleBack(): void {
     <view v-else class="flex flex-col flex-1 items-center justify-center px-4">
       <AppEmptyState
         preset="content"
-        title="未指定网页地址"
-        description="请通过路由参数 ?url=https://... 传入要加载的网页地址"
+        :title="emptyTitle"
+        :description="emptyDescription"
         action-text="返回上一页"
         @action="handleBack"
       />

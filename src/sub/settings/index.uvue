@@ -1,0 +1,192 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useThemeStore, useTokenStore, useUserStore } from '@/src/store/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '设置',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+const toast = useToast();
+const themeStore = useThemeStore();
+const tokenStore = useTokenStore();
+const userStore = useUserStore();
+
+const isLoggedIn = computed((): boolean => tokenStore.hasValidLogin());
+const themeLabel = computed((): string => (themeStore.state.isDark ? '深色模式' : '浅色模式'));
+
+function pushPage(path: string): void {
+  router.push(path);
+}
+
+function openPolicy(type: string): void {
+  router.push({
+    path: '/src/sub/settings/privacy',
+    query: { type }
+  });
+}
+
+function handleToggleTheme(): void {
+  const next = themeStore.state.isDark ? 'light' : 'dark';
+  themeStore.setThemeMode(next);
+  toast.success(`已切换为${next == 'dark' ? '深色' : '浅色'}模式`);
+}
+
+function handleClearCache(): void {
+  uni.showModal({
+    title: '清除缓存',
+    content: '确定清除本地临时缓存数据吗？不会影响账号登录状态。',
+    cancelText: '取消',
+    confirmText: '清除',
+    success: (res) => {
+      if (res.confirm) {
+        toast.success('本地缓存已清理');
+      }
+    }
+  });
+}
+
+function handleLogout(): void {
+  uni.showModal({
+    title: '退出登录',
+    content: '确定要退出当前账号吗？',
+    cancelText: '取消',
+    confirmText: '退出',
+    success: (res) => {
+      if (res.confirm) {
+        tokenStore.clearToken();
+        userStore.clearUserInfo();
+        toast.success('已退出登录');
+        router.relaunch('/src/pages/index/index');
+      }
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="settings-page p-4 pb-safe">
+    <AppCard :padding="0">
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/auth/security')">
+        <AppText variant="body">
+          账号与安全
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/general')">
+        <AppText variant="body">
+          通用设置
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleToggleTheme">
+        <AppText variant="body">
+          外观主题
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ themeLabel }}
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleClearCache">
+        <AppText variant="body">
+          清除缓存
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+    </AppCard>
+
+    <view class="mt-4">
+      <AppCard :padding="0">
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/privacy-settings')">
+          <AppText variant="body">
+            隐私与权限管理
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+        <AppDivider :margin-y="0" />
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/data-list')">
+          <AppText variant="body">
+            个人信息收集与第三方清单
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+        <AppDivider :margin-y="0" />
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="openPolicy('privacy')">
+          <AppText variant="body">
+            隐私政策
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+        <AppDivider :margin-y="0" />
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="openPolicy('terms')">
+          <AppText variant="body">
+            用户服务协议
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </AppCard>
+    </view>
+
+    <view class="mt-4">
+      <AppCard :padding="0">
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/common/feedback')">
+          <AppText variant="body">
+            意见反馈
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+        <AppDivider :margin-y="0" />
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="pushPage('/src/sub/settings/about')">
+          <AppText variant="body">
+            关于我们
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </AppCard>
+    </view>
+
+    <view v-if="isLoggedIn" class="logout-btn mt-6 flex items-center justify-center" @click="handleLogout">
+      <AppText variant="body" weight="500" tone="danger">
+        退出登录
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.settings-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.cell-row {
+  min-height: 52px;
+}
+
+.logout-btn {
+  height: 46px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 12px;
+  background-color: var(--ui-bg-card);
+}
+</style>

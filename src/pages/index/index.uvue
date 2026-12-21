@@ -11,7 +11,8 @@ import {
   useTabPageShell
 } from '@/src/tabbar/index.ts';
 import { onNavbarPullDownRefresh, stopNavbarPullDownRefresh } from '@/src/layouts/navbar/utils/index.ts';
-import { useAppStore, useThemeStore } from '@/src/store/index.ts';
+import { useAppStore, useThemeStore, useUserStore } from '@/src/store/index.ts';
+import { NEUTRAL_TOKENS } from '@/src/ui/index.ts';
 import { useRouter } from '@/uni_modules/route-bestX/index.uts';
 import TabPageHost from '@/src/tabbar/components/TabPageHost.uvue';
 import AppText from '@/src/components/AppText/AppText.uvue';
@@ -79,9 +80,115 @@ const router = useRouter();
 const toast = useToast();
 const appStore = useAppStore();
 const themeStore = useThemeStore();
+const userStore = useUserStore();
 
 const isDark = computed((): boolean => themeStore.state.isDark);
 const appVersion = computed((): string => `${import.meta.env.VITE_PKG_VERSION ?? '4.0.0'}`);
+
+const userInfoJson = computed((): string => {
+  const info = {
+    userId: userStore.state.userInfo.userId,
+    username: userStore.state.userInfo.username,
+    nickname: userStore.state.userInfo.nickname,
+    avatar: userStore.state.userInfo.avatar,
+    permissions: userStore.state.userInfo.permissions
+  };
+  return JSON.stringify(info, null, 2);
+});
+
+const jsonBoxStyle = computed((): Record<string, string> => {
+  return {
+    backgroundColor: isDark.value ? NEUTRAL_TOKENS['950'] : NEUTRAL_TOKENS['900'],
+    borderColor: NEUTRAL_TOKENS['700']
+  };
+});
+
+const templateSubpackageEntries: QuickEntryItem[] = [
+  {
+    title: '账号与安全 (P0)',
+    desc: '绑定手机、修改密码、设备管理与注销账号',
+    icon: 'locked',
+    path: '/src/sub/auth/security',
+    badge: 'auth'
+  },
+  {
+    title: '注册账号 (P0)',
+    desc: '验证码倒计时 + 默认未勾选协议合规演示',
+    icon: 'personadd',
+    path: '/src/sub/auth/register',
+    badge: 'auth'
+  },
+  {
+    title: '系统设置与合规 (P0)',
+    desc: '设置首页、隐私权限、第三方清单与关于我们',
+    icon: 'gear',
+    path: '/src/sub/settings/index',
+    badge: 'settings'
+  },
+  {
+    title: '通用设置 (P1)',
+    desc: '外观主题、中英文语言与全局字号缩放',
+    icon: 'color',
+    path: '/src/sub/settings/general',
+    badge: 'settings'
+  },
+  {
+    title: '个人资料 (P1)',
+    desc: '头像预览、昵称、性别与简介编辑',
+    icon: 'person',
+    path: '/src/sub/user/profile',
+    badge: 'user'
+  },
+  {
+    title: '消息中心 (P1)',
+    desc: '系统/业务分类 Tab、红点未读与一键已读',
+    icon: 'chat',
+    path: '/src/sub/user/messages',
+    badge: 'user'
+  },
+  {
+    title: '收藏与历史 (P2)',
+    desc: '分类切换、单条移除与一键清空',
+    icon: 'star',
+    path: '/src/sub/user/favorites',
+    badge: 'user'
+  },
+  {
+    title: '全局搜索 (P1)',
+    desc: '防抖搜索、历史记录与热搜词',
+    icon: 'search',
+    path: '/src/sub/common/search',
+    badge: 'common'
+  },
+  {
+    title: '帮助中心 (P1)',
+    desc: '常见问题折叠列表与反馈入口',
+    icon: 'help',
+    path: '/src/sub/common/help',
+    badge: 'common'
+  },
+  {
+    title: '意见反馈 (P0)',
+    desc: '分类选择、字数统计与工单号提交',
+    icon: 'compose',
+    path: '/src/sub/common/feedback',
+    badge: 'common'
+  },
+  {
+    title: '通用结果页 (P1)',
+    desc: '参数驱动成功 / 失败 / 警告结果态',
+    icon: 'checkbox-filled',
+    path: '/src/sub/common/result?status=success&title=操作成功&desc=示例结果态展示',
+    badge: 'common'
+  },
+  {
+    title: '网络异常页 (P2)',
+    desc: '断网与维护中状态引导重试',
+    icon: 'info',
+    path: '/src/sub/common/network-error?mode=network',
+    badge: 'common'
+  }
+];
 
 const stackBadges: string[] = [
   'uni-app X',
@@ -378,6 +485,71 @@ function triggerToastSample(): void {
             设计规范与架构文档位于仓库 docs/ 与 DESIGN.md，执行 pnpm docs:dev 可本地预览文档站。
           </AppText>
         </AppCard>
+      </AppSection>
+    </view>
+    <!-- 6. 外观主题与 Pinia 状态快照（自「我的」页迁移至首页集中展示） -->
+    <view class="flex flex-col w-full px-4 pb-4">
+      <AppSection title="外观主题与状态快照" description="实时调试 Light / Dark 主题与 Pinia 持久化状态" class="mb-4">
+        <AppCard class="mb-3">
+          <view class="flex flex-row items-center justify-between min-h-[44px]">
+            <view class="flex flex-row items-center">
+              <view class="mr-2">
+                <AppIcon name="color" size="md" tone="primary" />
+              </view>
+              <AppText variant="body">
+                当前外观：{{ isDark ? '深色 (Dark)' : '浅色 (Light)' }}
+              </AppText>
+            </view>
+            <wd-button type="primary" size="small" @click="toggleTheme">
+              {{ isDark ? '切换 Light' : '切换 Dark' }}
+            </wd-button>
+          </view>
+        </AppCard>
+        <AppCard>
+          <view class="mb-2">
+            <AppText variant="caption" tone="secondary">
+              用户信息快照 (Pinia userStore)
+            </AppText>
+          </view>
+          <scroll-view
+            class="rounded-ui-md border p-3 h-[136px]"
+            :style="jsonBoxStyle"
+            direction="vertical"
+          >
+            <text class="text-[12px] text-[#38bdf8] leading-[18px]" style="font-family: monospace;">
+              {{ userInfoJson }}
+            </text>
+          </scroll-view>
+        </AppCard>
+      </AppSection>
+
+      <!-- 7. 上线模板分包页面总览（P0 / P1 / P2） -->
+      <AppSection title="上线模板分包页面总览" description="全端合规认证、用户中心、设置与通用能力直达">
+        <view v-for="entry in templateSubpackageEntries" :key="entry.path" class="mb-2">
+          <AppCard variant="subtle" clickable :padding="12" @click="navigateTo(entry.path)">
+            <view class="flex flex-row items-center justify-between min-h-[44px]">
+              <view class="flex flex-row items-center flex-1 pr-2">
+                <view class="mr-3">
+                  <AppIcon :name="entry.icon" size="md" tone="primary" />
+                </view>
+                <view class="flex flex-col flex-1">
+                  <AppText variant="body" weight="600">
+                    {{ entry.title }}
+                  </AppText>
+                  <AppText variant="caption" tone="muted">
+                    {{ entry.desc }}
+                  </AppText>
+                </view>
+              </view>
+              <view class="flex flex-row items-center">
+                <view class="mr-2">
+                  <AppBadge :text="entry.badge" tone="info" />
+                </view>
+                <AppIcon name="right" size="sm" tone="muted" />
+              </view>
+            </view>
+          </AppCard>
+        </view>
       </AppSection>
     </view>
   </TabPageHost>

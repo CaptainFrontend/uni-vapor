@@ -241,7 +241,8 @@ export default defineConfig({
       exclude: [
         '**/components/**/*.*',
         '**/views/**/*.*',
-        '**/common/**/*.*',
+        'src/pages/**/common/**/*.*',
+        'src/sub/*/common/**/*.*',
         '**/modules/**/*.*',
         '**/assets/**/*.*'
       ],

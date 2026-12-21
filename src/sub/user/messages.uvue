@@ -1,0 +1,175 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import {
+  fetchMessagesApi,
+  markAllMessagesReadApi,
+  markMessageReadApi
+} from '@/src/api/user/user.ts';
+import type { AppMessageItem } from '@/src/api/user/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
+import { useToast } from '@/src/components/index.ts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '消息中心',
+    navigationStyle: 'custom'
+  }
+});
+
+const toast = useToast();
+
+const activeTab = ref<string>('all');
+const messages = ref<Array<AppMessageItem>>([]);
+
+const filteredMessages = computed((): Array<AppMessageItem> => {
+  if (activeTab.value == 'all') {
+    return messages.value;
+  }
+  return messages.value.filter((item: AppMessageItem): boolean => item.category == activeTab.value);
+});
+
+const hasUnread = computed((): boolean => {
+  return messages.value.some((item: AppMessageItem): boolean => !item.read);
+});
+
+const isEmpty = computed((): boolean => filteredMessages.value.length == 0);
+
+onMounted(() => {
+  loadMessages();
+});
+
+function loadMessages(): void {
+  fetchMessagesApi().then((list: Array<AppMessageItem>): void => {
+    messages.value = list;
+  });
+}
+
+function switchTab(tab: string): void {
+  activeTab.value = tab;
+}
+
+function handleReadItem(item: AppMessageItem): void {
+  if (!item.read) {
+    markMessageReadApi(item.id).then((): void => {
+      item.read = true;
+    });
+  }
+  toast.info(item.title);
+}
+
+function handleMarkAllRead(): void {
+  if (!hasUnread.value) {
+    return;
+  }
+  markAllMessagesReadApi().then((): void => {
+    messages.value.forEach((item: AppMessageItem): void => {
+      item.read = true;
+    });
+    toast.success('已全部标为已读');
+  });
+}
+</script>
+
+<template>
+  <view class="messages-page p-4 pb-safe">
+    <view class="mb-4 flex flex-row items-center justify-between">
+      <view class="tab-bar flex flex-row p-1">
+        <view
+          class="tab-item px-3 flex items-center justify-center"
+          :class="activeTab == 'all' ? 'tab-active' : ''"
+          @click="switchTab('all')"
+        >
+          <AppText variant="caption" :tone="activeTab == 'all' ? 'primary' : 'secondary'">
+            全部
+          </AppText>
+        </view>
+        <view
+          class="tab-item px-3 flex items-center justify-center"
+          :class="activeTab == 'system' ? 'tab-active' : ''"
+          @click="switchTab('system')"
+        >
+          <AppText variant="caption" :tone="activeTab == 'system' ? 'primary' : 'secondary'">
+            系统
+          </AppText>
+        </view>
+        <view
+          class="tab-item px-3 flex items-center justify-center"
+          :class="activeTab == 'business' ? 'tab-active' : ''"
+          @click="switchTab('business')"
+        >
+          <AppText variant="caption" :tone="activeTab == 'business' ? 'primary' : 'secondary'">
+            业务
+          </AppText>
+        </view>
+      </view>
+
+      <view v-if="hasUnread" @click="handleMarkAllRead">
+        <AppText variant="caption" tone="link">
+          全部已读
+        </AppText>
+      </view>
+    </view>
+
+    <view v-if="isEmpty" class="py-10">
+      <AppEmptyState
+        preset="content"
+        title="暂无消息"
+        description="系统通知与业务提醒会在这里展示"
+      />
+    </view>
+
+    <view v-for="item in filteredMessages" :key="item.id" class="mb-3" @click="handleReadItem(item)">
+      <AppCard :padding="14">
+        <view class="flex flex-row items-center justify-between mb-2">
+          <view class="flex flex-row items-center flex-1 mr-2">
+            <view v-if="!item.read" class="unread-dot mr-2"></view>
+            <AppText variant="body" weight="500">
+              {{ item.title }}
+            </AppText>
+          </view>
+          <AppText variant="caption" tone="muted">
+            {{ item.createdAt }}
+          </AppText>
+        </view>
+        <AppText variant="caption" tone="secondary">
+          {{ item.summary }}
+        </AppText>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.messages-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.tab-bar {
+  border-radius: 10px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.tab-item {
+  height: 32px;
+  border-radius: 8px;
+}
+
+.tab-active {
+  background-color: var(--ui-bg-card);
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--ui-danger, #ef4444);
+}
+</style>

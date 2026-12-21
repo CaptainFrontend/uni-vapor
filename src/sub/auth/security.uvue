@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { fetchSecurityInfoApi } from '@/src/api/auth/auth.ts';
+import type { AccountSecurityInfo } from '@/src/api/auth/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '账号与安全',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+const toast = useToast();
+
+const info = ref<AccountSecurityInfo>({
+  boundPhone: '未绑定',
+  hasPassword: false,
+  wechatBound: false,
+  appleBound: false,
+  activeDeviceCount: 1
+});
+
+const wechatText = computed((): string => (info.value.wechatBound ? '已绑定' : '未绑定'));
+const appleText = computed((): string => (info.value.appleBound ? '已绑定' : '未绑定'));
+const passwordText = computed((): string => (info.value.hasPassword ? '已设置' : '未设置'));
+const deviceText = computed((): string => `${info.value.activeDeviceCount} 台设备在线`);
+
+onMounted(() => {
+  fetchSecurityInfoApi().then((res: AccountSecurityInfo): void => {
+    info.value = res;
+  });
+});
+
+function goBindPhone(): void {
+  router.push('/src/sub/auth/bind-phone');
+}
+
+function goResetPassword(): void {
+  router.push('/src/sub/auth/reset-password');
+}
+
+function goDeleteAccount(): void {
+  router.push('/src/sub/auth/delete-account');
+}
+
+function handleDeviceTip(): void {
+  toast.info('设备管理接口就绪后可在此下线异常设备');
+}
+
+function handleThirdPartyTip(label: string): void {
+  toast.info(`${label}绑定/解绑将在接入真实授权接口后启用`);
+}
+</script>
+
+<template>
+  <view class="security-page p-4 pb-safe">
+    <AppCard :padding="0">
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="goBindPhone">
+        <AppText variant="body">
+          绑定手机号
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ info.boundPhone }}
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="goResetPassword">
+        <AppText variant="body">
+          登录密码
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ passwordText }}
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleDeviceTip">
+        <AppText variant="body">
+          登录设备管理
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ deviceText }}
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </view>
+    </AppCard>
+
+    <view class="mt-4">
+      <AppCard :padding="0">
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleThirdPartyTip('微信')">
+          <AppText variant="body">
+            微信账号
+          </AppText>
+          <view class="flex flex-row items-center">
+            <AppText variant="caption" tone="secondary">
+              {{ wechatText }}
+            </AppText>
+            <AppIcon name="right" size="sm" tone="muted" />
+          </view>
+        </view>
+        <AppDivider :margin-y="0" />
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="handleThirdPartyTip('Apple ID')">
+          <AppText variant="body">
+            Apple 账号
+          </AppText>
+          <view class="flex flex-row items-center">
+            <AppText variant="caption" tone="secondary">
+              {{ appleText }}
+            </AppText>
+            <AppIcon name="right" size="sm" tone="muted" />
+          </view>
+        </view>
+      </AppCard>
+    </view>
+
+    <view class="mt-4">
+      <AppCard :padding="0">
+        <view class="cell-row flex flex-row items-center justify-between px-4" @click="goDeleteAccount">
+          <AppText variant="body" tone="danger">
+            注销账号
+          </AppText>
+          <view class="flex flex-row items-center">
+            <AppText variant="caption" tone="secondary">
+              永久删除账号及数据
+            </AppText>
+            <AppIcon name="right" size="sm" tone="muted" />
+          </view>
+        </view>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.security-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.cell-row {
+  min-height: 52px;
+}
+</style>

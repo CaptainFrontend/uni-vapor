@@ -1,0 +1,130 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import { useRoute, useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '操作结果',
+    navigationStyle: 'custom'
+  }
+});
+
+const route = useRoute();
+const router = useRouter();
+
+const status = ref<string>('success');
+const title = ref<string>('操作成功');
+const desc = ref<string>('你的请求已处理完成');
+const btnText = ref<string>('返回首页');
+const backUrl = ref<string>('/src/pages/index/index');
+
+const iconName = computed((): string => {
+  if (status.value == 'error') {
+    return 'closeempty';
+  }
+  if (status.value == 'warning') {
+    return 'info';
+  }
+  return 'checkbox-filled';
+});
+
+const iconTone = computed((): string => {
+  if (status.value == 'error') {
+    return 'danger';
+  }
+  if (status.value == 'warning') {
+    return 'warning';
+  }
+  return 'success';
+});
+
+onMounted(() => {
+  const s = route.query.get('status');
+  const t = route.query.get('title');
+  const d = route.query.get('desc');
+  const b = route.query.get('btnText');
+  const u = route.query.get('backUrl');
+  if (s != null && s != '') {
+    status.value = s;
+  }
+  if (t != null && t != '') {
+    title.value = t;
+  }
+  if (d != null && d != '') {
+    desc.value = d;
+  }
+  if (b != null && b != '') {
+    btnText.value = b;
+  }
+  if (u != null && u != '') {
+    backUrl.value = u;
+  }
+});
+
+function handlePrimary(): void {
+  if (backUrl.value == '/src/pages/index/index') {
+    router.relaunch(backUrl.value);
+    return;
+  }
+  router.replace(backUrl.value);
+}
+
+function handleBack(): void {
+  router.back();
+}
+</script>
+
+<template>
+  <view class="result-page p-6 pb-safe flex flex-col items-center justify-center">
+    <view class="mb-4">
+      <AppIcon :name="iconName" :custom-size="56" :tone="iconTone" />
+    </view>
+    <AppText variant="title" weight="bold">
+      {{ title }}
+    </AppText>
+    <view class="mt-2 mb-8 px-4">
+      <AppText variant="caption" tone="secondary">
+        {{ desc }}
+      </AppText>
+    </view>
+
+    <view class="primary-btn w-full flex items-center justify-center" @click="handlePrimary">
+      <AppText variant="body" weight="500" color="#ffffff">
+        {{ btnText }}
+      </AppText>
+    </view>
+
+    <view class="secondary-btn mt-3 w-full flex items-center justify-center" @click="handleBack">
+      <AppText variant="body" tone="secondary">
+        返回上一页
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.result-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.primary-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--theme-color, #37c2bc);
+}
+
+.secondary-btn {
+  height: 44px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 12px;
+  background-color: var(--ui-bg-card);
+}
+</style>

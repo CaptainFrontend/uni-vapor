@@ -1,0 +1,129 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { getAppTitle, privacyConfig } from '@/src/config/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRoute, useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '协议与隐私',
+    navigationStyle: 'custom'
+  }
+});
+
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
+const docType = ref<string>('privacy');
+
+onMounted(() => {
+  const rawType = route.query.get('type');
+  if (rawType != null && rawType != '') {
+    docType.value = rawType;
+  }
+});
+
+const pageTitle = computed((): string => {
+  if (docType.value == 'terms') {
+    return '用户服务协议';
+  }
+  if (docType.value == 'children') {
+    return '儿童个人信息保护规则';
+  }
+  return '隐私政策';
+});
+
+const companyName = computed((): string => {
+  return privacyConfig.companyName != '' ? privacyConfig.companyName : getAppTitle();
+});
+
+const policyUrl = computed((): string => {
+  if (docType.value == 'terms') {
+    return privacyConfig.userAgreementUrl;
+  }
+  return privacyConfig.privacyPolicyUrl;
+});
+
+const hasExternalUrl = computed((): boolean => policyUrl.value != '');
+
+const sections = computed((): Array<string> => {
+  if (docType.value == 'terms') {
+    return [
+      `一、协议范围：本协议是你与${companyName.value}之间关于使用本应用服务的法律协议。`,
+      '二、账号注册与安全：请使用合法有效的手机号完成注册，妥善保管登录凭证，不得出借或转让账号。',
+      '三、用户行为规范：使用本服务时应遵守法律法规，不得发布违法违规或侵犯他人权益的内容。',
+      '四、服务变更与注销：你可在「设置 - 账号与安全 - 注销账号」中自助提交注销申请。'
+    ];
+  }
+  return [
+    `一、我们是谁：${companyName.value}重视你的隐私保护，并严格遵循相关法律法规收集和使用个人信息。`,
+    '二、信息收集原则：遵循合法、正当、必要原则，仅在实现核心业务功能时申请必要信息与系统权限。',
+    '三、权限与撤回：你可随时在「设置 - 隐私与权限管理」中管理授权状态或撤回同意。',
+    '四、信息安全与注销：我们采取加密存储与访问控制保护数据安全，并支持自助注销账号及删除数据。'
+  ];
+});
+
+function openFullDocument(): void {
+  if (!hasExternalUrl.value) {
+    toast.info('请在 src/config/privacy/privacy.ts 中配置线上完整协议地址');
+    return;
+  }
+  router.push({
+    path: '/src/sub/webview/webview',
+    query: {
+      url: policyUrl.value,
+      title: pageTitle.value
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="policy-page p-4 pb-safe">
+    <view class="mb-4 px-1">
+      <AppText variant="title" weight="bold">
+        {{ pageTitle }}
+      </AppText>
+      <view class="mt-2">
+        <AppText variant="caption" tone="secondary">
+          版本说明：上线前请替换为法务审核后的正式协议正文
+        </AppText>
+      </view>
+    </view>
+
+    <AppCard :padding="16">
+      <view v-for="(item, idx) in sections" :key="idx" class="mb-4">
+        <AppText variant="body">
+          {{ item }}
+        </AppText>
+      </view>
+    </AppCard>
+
+    <view class="mt-5 primary-btn flex items-center justify-center" @click="openFullDocument">
+      <AppText variant="body" weight="500" color="#ffffff">
+        查看线上完整版协议
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.policy-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.primary-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--theme-color, #37c2bc);
+}
+</style>

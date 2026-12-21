@@ -198,6 +198,19 @@ function doLogin(): void {
       >
         {{ isAlreadyLoggedIn ? '继续进入应用' : (loggingIn ? '登录中...' : '一键模拟登录') }}
       </wd-button>
+
+      <view class="mt-4 flex flex-row items-center justify-between px-1">
+        <view @click="router.push('/src/sub/auth/register')">
+          <AppText variant="caption" tone="link">
+            注册新账号
+          </AppText>
+        </view>
+        <view @click="router.push('/src/sub/auth/reset-password')">
+          <AppText variant="caption" tone="secondary">
+            忘记密码？
+          </AppText>
+        </view>
+      </view>
     </AppCard>
 
     <AppText variant="caption" tone="muted" class="text-center">

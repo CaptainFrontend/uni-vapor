@@ -1,0 +1,196 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import {
+  fetchPermissionListApi,
+  fetchPrivacySettingsApi,
+  updatePrivacySettingsApi
+} from '@/src/api/settings/settings.ts';
+import type { AppPermissionItem, PrivacySettingsState } from '@/src/api/settings/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { clearPrivacyAgreed, PRIVACY_PAGE } from '@/src/config/index.ts';
+import { useTokenStore, useUserStore } from '@/src/store/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '隐私与权限管理',
+    navigationStyle: 'custom'
+  }
+});
+
+const toast = useToast();
+const router = useRouter();
+const tokenStore = useTokenStore();
+const userStore = useUserStore();
+
+const permissions = ref<Array<AppPermissionItem>>([]);
+const settings = ref<PrivacySettingsState>({
+  personalizedRecommend: true,
+  diagnosticUpload: false
+});
+
+onMounted(() => {
+  fetchPermissionListApi().then((list: Array<AppPermissionItem>): void => {
+    permissions.value = list;
+  });
+  fetchPrivacySettingsApi().then((state: PrivacySettingsState): void => {
+    settings.value = state;
+  });
+});
+
+function togglePersonalized(): void {
+  const next: PrivacySettingsState = {
+    personalizedRecommend: !settings.value.personalizedRecommend,
+    diagnosticUpload: settings.value.diagnosticUpload
+  };
+  updatePrivacySettingsApi(next).then((res: PrivacySettingsState): void => {
+    settings.value = res;
+    toast.success(res.personalizedRecommend ? '已开启个性化内容推荐' : '已关闭个性化内容推荐');
+  });
+}
+
+function toggleDiagnostic(): void {
+  const next: PrivacySettingsState = {
+    personalizedRecommend: settings.value.personalizedRecommend,
+    diagnosticUpload: !settings.value.diagnosticUpload
+  };
+  updatePrivacySettingsApi(next).then((res: PrivacySettingsState): void => {
+    settings.value = res;
+    toast.success(res.diagnosticUpload ? '已开启匿名诊断日志' : '已关闭匿名诊断日志');
+  });
+}
+
+function openSystemSetting(): void {
+  // #ifdef APP
+  uni.openAppAuthorizeSetting({
+    fail: () => {
+      toast.info('请在系统设置中管理本应用权限');
+    }
+  });
+  // #endif
+  // #ifndef APP
+  toast.info('请在系统或小程序设置页中管理应用授权');
+  // #endif
+}
+
+function handleRevokePrivacy(): void {
+  uni.showModal({
+    title: '撤回隐私政策同意',
+    content: '撤回同意后将退出当前账号并返回隐私政策确认页，需重新同意后方可继续使用。确定继续吗？',
+    cancelText: '取消',
+    confirmText: '确认撤回',
+    success: (res) => {
+      if (res.confirm) {
+        clearPrivacyAgreed();
+        tokenStore.clearToken();
+        userStore.clearUserInfo();
+        toast.info('已撤回隐私政策同意');
+        router.relaunch(PRIVACY_PAGE);
+      }
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="privacy-settings-page p-4 pb-safe">
+    <view class="mb-2 px-1">
+      <AppText variant="caption" tone="secondary">
+        系统权限说明
+      </AppText>
+    </view>
+    <AppCard :padding="0">
+      <view v-for="(item, idx) in permissions" :key="item.id">
+        <view class="perm-row p-4 flex flex-row items-center justify-between" @click="openSystemSetting">
+          <view class="flex-1 pr-3">
+            <AppText variant="body" weight="500">
+              {{ item.name }}
+            </AppText>
+            <view class="mt-1">
+              <AppText variant="caption" tone="secondary">
+                {{ item.usage }}
+              </AppText>
+            </view>
+          </view>
+          <view class="flex flex-row items-center">
+            <AppText variant="caption" tone="primary">
+              {{ item.statusText }}
+            </AppText>
+            <AppIcon name="right" size="sm" tone="muted" />
+          </view>
+        </view>
+        <AppDivider v-if="idx < permissions.length - 1" :margin-y="0" />
+      </view>
+    </AppCard>
+
+    <view class="mt-5 mb-2 px-1">
+      <AppText variant="caption" tone="secondary">
+        隐私偏好
+      </AppText>
+    </view>
+    <AppCard :padding="0">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="togglePersonalized">
+        <view class="flex-1 pr-3">
+          <AppText variant="body">
+            个性化内容推荐
+          </AppText>
+          <view class="mt-1">
+            <AppText variant="caption" tone="secondary">
+              关闭后仍可正常使用基础功能
+            </AppText>
+          </view>
+        </view>
+        <switch :checked="settings.personalizedRecommend" @change="togglePersonalized" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleDiagnostic">
+        <view class="flex-1 pr-3">
+          <AppText variant="body">
+            匿名诊断日志上报
+          </AppText>
+          <view class="mt-1">
+            <AppText variant="caption" tone="secondary">
+              帮助排查崩溃与性能问题
+            </AppText>
+          </view>
+        </view>
+        <switch :checked="settings.diagnosticUpload" @change="toggleDiagnostic" />
+      </view>
+    </AppCard>
+
+    <view class="mt-5">
+      <AppCard :padding="0">
+        <view class="cell-row px-4 flex flex-row items-center justify-between" @click="handleRevokePrivacy">
+          <AppText variant="body" tone="danger">
+            撤回隐私政策同意
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.privacy-settings-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.perm-row {
+  min-height: 64px;
+}
+
+.cell-row {
+  min-height: 56px;
+}
+</style>

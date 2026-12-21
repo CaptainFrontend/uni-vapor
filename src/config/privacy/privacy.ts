@@ -19,6 +19,17 @@ export type PrivacyConfig = {
    * 应用名不做独立配置项，避免与项目已有的 env 配置重复。
    */
   companyName: string;
+  /** ICP 备案号（上线前填写，留空时「关于我们」页提示待配置） */
+  icpNumber: string;
+  /** 客服邮箱 */
+  supportEmail: string;
+  /** 客服电话 */
+  supportPhone: string;
+  /**
+   * WebView 域名白名单（如 ['example.com', 'docs.example.com']）。
+   * 留空时默认放行合法 http/https 链接；填入后仅允许精确匹配或其子域名访问。
+   */
+  webviewWhitelist: Array<string>;
 };
 
 export const privacyConfig: PrivacyConfig = {
@@ -27,7 +38,11 @@ export const privacyConfig: PrivacyConfig = {
   privacyPolicyUrl: '',
   // 协议内容有实质变更时递增（如 '1.0.0' -> '1.0.1'），触发老用户再确认
   policyVersion: '1.0.0',
-  companyName: ''
+  companyName: '',
+  icpNumber: '',
+  supportEmail: '',
+  supportPhone: '',
+  webviewWhitelist: []
 };
 
 const KEY_AGREED = 'privacy_agreed';
@@ -60,10 +75,44 @@ export function setPrivacyAgreed(): void {
   uni.setStorageSync(KEY_VERSION, privacyConfig.policyVersion);
 }
 
-/** 清除同意状态（仅调试用，正式包不要暴露入口） */
+/** 清除同意状态（调试及「撤回隐私政策同意」共用） */
 export function clearPrivacyAgreed(): void {
   uni.removeStorageSync(KEY_AGREED);
   uni.removeStorageSync(KEY_VERSION);
+}
+
+/**
+ * 校验 WebView 目标地址安全性：
+ * 1. 强校验协议：仅允许 http:// 或 https://（拦截 javascript:/data:/file: 等危险协议）
+ * 2. 若 privacyConfig.webviewWhitelist 非空，则严格校验域名精确匹配或子域名匹配
+ */
+export function isWebviewUrlAllowed(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (trimmed == '') {
+    return false;
+  }
+  const lower = trimmed.toLowerCase();
+  const isHttp = lower.startsWith('http://') || lower.startsWith('https://');
+  if (!isHttp) {
+    return false;
+  }
+  const whitelist = privacyConfig.webviewWhitelist;
+  if (whitelist.length == 0) {
+    return true;
+  }
+  const withoutScheme = lower.replace(/^https?:\/\//, '');
+  const hostWithPort = withoutScheme.split('/')[0].split('?')[0].split('#')[0];
+  const host = hostWithPort.split(':')[0];
+  if (host == '') {
+    return false;
+  }
+  for (let i = 0; i < whitelist.length; i++) {
+    const allowed = whitelist[i].trim().toLowerCase();
+    if (allowed != '' && (host == allowed || host.endsWith(`.${allowed}`))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

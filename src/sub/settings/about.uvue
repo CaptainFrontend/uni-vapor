@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { fetchAboutInfoApi } from '@/src/api/settings/settings.ts';
+import type { AboutAppInfo } from '@/src/api/settings/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { checkAppUpdate } from '@/src/utils/update/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '关于我们',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+
+const info = ref<AboutAppInfo>({
+  appName: 'uni-app-vapor',
+  version: '4.0.0',
+  buildNumber: '',
+  companyName: '',
+  icpNumber: '',
+  supportEmail: '',
+  supportPhone: ''
+});
+
+const versionText = computed((): string => {
+  return `v${info.value.version}`;
+});
+
+onMounted(() => {
+  fetchAboutInfoApi().then((res: AboutAppInfo): void => {
+    info.value = res;
+  });
+});
+
+function handleCheckUpdate(): void {
+  checkAppUpdate({
+    currentVersion: info.value.version,
+    silent: false
+  });
+}
+
+function openPolicy(type: string): void {
+  router.push({
+    path: '/src/sub/settings/privacy',
+    query: { type }
+  });
+}
+
+function openDataList(): void {
+  router.push('/src/sub/settings/data-list');
+}
+</script>
+
+<template>
+  <view class="about-page p-4 pb-safe">
+    <view class="my-6 flex flex-col items-center">
+      <image class="logo-img" src="/static/logo.png" mode="aspectFit" />
+      <view class="mt-3">
+        <AppText variant="subtitle" weight="bold">
+          {{ info.appName }}
+        </AppText>
+      </view>
+      <view class="mt-1">
+        <AppText variant="caption" tone="secondary">
+          {{ versionText }}
+        </AppText>
+      </view>
+    </view>
+
+    <AppCard :padding="0">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="handleCheckUpdate">
+        <AppText variant="body">
+          检查更新
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ versionText }}
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="openPolicy('terms')">
+        <AppText variant="body">
+          用户服务协议
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="openPolicy('privacy')">
+        <AppText variant="body">
+          隐私政策
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="openDataList">
+        <AppText variant="body">
+          个人信息与第三方清单
+        </AppText>
+        <AppIcon name="right" size="sm" tone="muted" />
+      </view>
+    </AppCard>
+
+    <view class="mt-4">
+      <AppCard :padding="14">
+        <view class="mb-2">
+          <AppText variant="caption" tone="secondary">
+            开发者 / 主体：{{ info.companyName }}
+          </AppText>
+        </view>
+        <view class="mb-2">
+          <AppText variant="caption" tone="secondary">
+            备案号：{{ info.icpNumber }}
+          </AppText>
+        </view>
+        <view class="mb-2">
+          <AppText variant="caption" tone="secondary">
+            客服邮箱：{{ info.supportEmail }}
+          </AppText>
+        </view>
+        <AppText variant="caption" tone="secondary">
+          客服电话：{{ info.supportPhone }}
+        </AppText>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.about-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.logo-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+}
+
+.cell-row {
+  min-height: 52px;
+}
+</style>

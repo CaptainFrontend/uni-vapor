@@ -1,11 +1,17 @@
 import { http } from '@/src/http/instances/default.ts';
 import type { HttpRequestConfig } from '@/uni_modules/request-bestX/index.uts';
 import type {
+  AccountSecurityInfo,
   AuthUserInfo,
+  BindPhoneQuery,
+  DeleteAccountQuery,
   LoginQuery,
   LoginResult,
   RefreshTokenQuery,
-  RefreshTokenResult
+  RefreshTokenResult,
+  RegisterQuery,
+  ResetPasswordQuery,
+  SendCodeQuery
 } from './types.ts';
 
 // 导出零依赖契约类型（保持 100% 向后兼容）
@@ -154,6 +160,85 @@ export function logoutApi(): Promise<boolean> {
   }, (_err: any): boolean => {
     return true;
   });
+}
+
+/**
+ * 发送短信验证码
+ * 后端就绪时替换为 http.post('/auth/sms/send', params)，签名冻结
+ */
+export function sendSmsCodeApi(params: SendCodeQuery): Promise<boolean> {
+  if (params.phone.trim().length != 11) {
+    return Promise.reject(new Error('请输入 11 位有效手机号'));
+  }
+  return Promise.resolve(true);
+}
+
+/**
+ * 手机号注册接口
+ */
+export function registerApi(params: RegisterQuery): Promise<boolean> {
+  if (params.phone.trim().length != 11) {
+    return Promise.reject(new Error('请输入 11 位有效手机号'));
+  }
+  if (params.code.trim().length < 4) {
+    return Promise.reject(new Error('请输入有效验证码'));
+  }
+  if (params.password.trim().length < 6) {
+    return Promise.reject(new Error('密码长度不能少于 6 位'));
+  }
+  return Promise.resolve(true);
+}
+
+/**
+ * 找回 / 重置密码接口
+ */
+export function resetPasswordApi(params: ResetPasswordQuery): Promise<boolean> {
+  if (params.phone.trim().length != 11) {
+    return Promise.reject(new Error('请输入 11 位有效手机号'));
+  }
+  if (params.code.trim().length < 4) {
+    return Promise.reject(new Error('请输入有效验证码'));
+  }
+  if (params.newPassword.trim().length < 6) {
+    return Promise.reject(new Error('新密码长度不能少于 6 位'));
+  }
+  return Promise.resolve(true);
+}
+
+/**
+ * 绑定 / 换绑手机号接口
+ */
+export function bindPhoneApi(params: BindPhoneQuery): Promise<boolean> {
+  if (params.phone.trim().length != 11) {
+    return Promise.reject(new Error('请输入 11 位有效手机号'));
+  }
+  if (params.code.trim().length < 4) {
+    return Promise.reject(new Error('请输入有效验证码'));
+  }
+  return Promise.resolve(true);
+}
+
+/**
+ * 获取账号安全状态
+ */
+export function fetchSecurityInfoApi(): Promise<AccountSecurityInfo> {
+  return Promise.resolve({
+    boundPhone: '138****0000',
+    hasPassword: true,
+    wechatBound: true,
+    appleBound: false,
+    activeDeviceCount: 1
+  } as AccountSecurityInfo);
+}
+
+/**
+ * 注销账号接口
+ */
+export function deleteAccountApi(params: DeleteAccountQuery): Promise<boolean> {
+  if (!params.confirmed) {
+    return Promise.reject(new Error('请先确认注销风险告知'));
+  }
+  return Promise.resolve(true);
 }
 
 // ==========================================

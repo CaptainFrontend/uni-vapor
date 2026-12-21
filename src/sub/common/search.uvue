@@ -1,0 +1,220 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import {
+  clearSearchHistoryApi,
+  fetchHotKeywordsApi,
+  fetchSearchHistoryApi,
+  saveSearchHistoryApi,
+  searchGlobalApi
+} from '@/src/api/common/common.ts';
+import type { SearchResultItem } from '@/src/api/common/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '全局搜索',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+
+const keyword = ref<string>('');
+const hotKeywords = ref<Array<string>>([]);
+const historyList = ref<Array<string>>([]);
+const results = ref<Array<SearchResultItem>>([]);
+const hasSearched = ref<boolean>(false);
+
+let debounceTimer: number | null = null;
+
+const showDefaultPanel = computed((): boolean => keyword.value.trim() == '');
+const showEmptyResult = computed((): boolean => !showDefaultPanel.value && hasSearched.value && results.value.length == 0);
+const hasHistory = computed((): boolean => historyList.value.length > 0);
+
+onMounted(() => {
+  historyList.value = fetchSearchHistoryApi();
+  fetchHotKeywordsApi().then((list: Array<string>): void => {
+    hotKeywords.value = list;
+  });
+});
+
+onUnmounted(() => {
+  if (debounceTimer != null) {
+    clearTimeout(debounceTimer as number);
+    debounceTimer = null;
+  }
+});
+
+function runSearch(q: string, recordHistory: boolean): void {
+  if (recordHistory && q.trim() != '') {
+    historyList.value = saveSearchHistoryApi(q);
+  }
+  searchGlobalApi(q).then((list: Array<SearchResultItem>): void => {
+    results.value = list;
+    hasSearched.value = true;
+  });
+}
+
+function handleInput(): void {
+  if (debounceTimer != null) {
+    clearTimeout(debounceTimer as number);
+    debounceTimer = null;
+  }
+  if (keyword.value.trim() == '') {
+    results.value = [];
+    hasSearched.value = false;
+    return;
+  }
+  debounceTimer = (setTimeout((): void => {
+    runSearch(keyword.value, false);
+  }, 220) as any) as number;
+}
+
+function handleConfirm(): void {
+  if (keyword.value.trim() == '') {
+    return;
+  }
+  runSearch(keyword.value, true);
+}
+
+function pickKeyword(text: string): void {
+  keyword.value = text;
+  runSearch(text, true);
+}
+
+function handleClearHistory(): void {
+  clearSearchHistoryApi();
+  historyList.value = [];
+}
+
+function openResult(item: SearchResultItem): void {
+  historyList.value = saveSearchHistoryApi(keyword.value != '' ? keyword.value : item.title);
+  router.push(item.path);
+}
+</script>
+
+<template>
+  <view class="search-page p-4 pb-safe">
+    <view class="search-bar mb-4 px-3 flex flex-row items-center">
+      <view class="mr-2">
+        <AppIcon name="search" size="sm" tone="muted" />
+      </view>
+      <input
+        v-model="keyword"
+        class="search-input flex-1"
+        placeholder-style="color: var(--ui-text-muted);"
+        confirm-type="search"
+        placeholder="搜索设置、合规、帮助或功能"
+        @input="handleInput"
+        @confirm="handleConfirm"
+      />
+    </view>
+
+    <view v-if="showDefaultPanel">
+      <view v-if="hasHistory" class="mb-5">
+        <view class="mb-2 flex flex-row items-center justify-between px-1">
+          <AppText variant="caption" tone="secondary">
+            历史搜索
+          </AppText>
+          <view @click="handleClearHistory">
+            <AppText variant="caption" tone="muted">
+              清空
+            </AppText>
+          </view>
+        </view>
+        <view class="flex flex-row flex-wrap">
+          <view
+            v-for="item in historyList"
+            :key="item"
+            class="chip mr-2 mb-2 px-3 flex items-center justify-center"
+            @click="pickKeyword(item)"
+          >
+            <AppText variant="caption" tone="secondary">
+              {{ item }}
+            </AppText>
+          </view>
+        </view>
+      </view>
+
+      <view class="mb-2 px-1">
+        <AppText variant="caption" tone="secondary">
+          热门搜索
+        </AppText>
+      </view>
+      <view class="flex flex-row flex-wrap">
+        <view
+          v-for="item in hotKeywords"
+          :key="item"
+          class="chip mr-2 mb-2 px-3 flex items-center justify-center"
+          @click="pickKeyword(item)"
+        >
+          <AppText variant="caption" tone="primary">
+            {{ item }}
+          </AppText>
+        </view>
+      </view>
+    </view>
+
+    <view v-else>
+      <view v-if="showEmptyResult" class="py-10">
+        <AppEmptyState
+          preset="search"
+          title="未找到相关内容"
+          description="换个关键词试试，或从热门搜索中快速选择"
+        />
+      </view>
+
+      <view v-for="item in results" :key="item.id" class="mb-3" @click="openResult(item)">
+        <AppCard :padding="14">
+          <view class="flex flex-row items-center justify-between mb-1">
+            <AppText variant="body" weight="500">
+              {{ item.title }}
+            </AppText>
+            <AppText variant="caption" tone="primary">
+              {{ item.category }}
+            </AppText>
+          </view>
+          <AppText variant="caption" tone="secondary">
+            {{ item.desc }}
+          </AppText>
+        </AppCard>
+      </view>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.search-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.search-bar {
+  height: 44px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 12px;
+  background-color: var(--ui-bg-card);
+}
+
+.search-input {
+  height: 40px;
+  color: var(--ui-text-primary);
+  font-size: 14px;
+}
+
+.chip {
+  height: 30px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 15px;
+  background-color: var(--ui-bg-card);
+}
+</style>

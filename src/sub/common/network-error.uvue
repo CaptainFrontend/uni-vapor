@@ -1,0 +1,111 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRoute, useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '网络异常',
+    navigationStyle: 'custom'
+  }
+});
+
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
+const mode = ref<string>('network');
+const retryUrl = ref<string>('');
+
+const isMaintenance = computed((): boolean => mode.value == 'maintenance');
+const titleText = computed((): string => {
+  return isMaintenance.value ? '服务维护中' : '网络连接异常';
+});
+const descText = computed((): string => {
+  return isMaintenance.value
+    ? '系统正在进行例行升级维护，请稍后再试'
+    : '请检查你的网络设置或稍后重试';
+});
+const iconName = computed((): string => {
+  return isMaintenance.value ? 'gear' : 'info';
+});
+
+onMounted(() => {
+  const m = route.query.get('mode');
+  const u = route.query.get('retryUrl');
+  if (m != null && m != '') {
+    mode.value = m;
+  }
+  if (u != null && u != '') {
+    retryUrl.value = u;
+  }
+});
+
+function handleRetry(): void {
+  if (retryUrl.value != '') {
+    router.replace(retryUrl.value);
+    return;
+  }
+  toast.info('正在重试，请确认网络已恢复');
+  router.back();
+}
+
+function handleGoHome(): void {
+  router.relaunch('/src/pages/index/index');
+}
+</script>
+
+<template>
+  <view class="error-page p-6 pb-safe flex flex-col items-center justify-center">
+    <view class="mb-4">
+      <AppIcon :name="iconName" :custom-size="56" tone="muted" />
+    </view>
+    <AppText variant="title" weight="bold">
+      {{ titleText }}
+    </AppText>
+    <view class="mt-2 mb-8 px-4">
+      <AppText variant="caption" tone="secondary">
+        {{ descText }}
+      </AppText>
+    </view>
+
+    <view class="primary-btn w-full flex items-center justify-center" @click="handleRetry">
+      <AppText variant="body" weight="500" color="#ffffff">
+        重新加载
+      </AppText>
+    </view>
+
+    <view class="secondary-btn mt-3 w-full flex items-center justify-center" @click="handleGoHome">
+      <AppText variant="body" tone="secondary">
+        返回首页
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.error-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.primary-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--theme-color, #37c2bc);
+}
+
+.secondary-btn {
+  height: 44px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 12px;
+  background-color: var(--ui-bg-card);
+}
+</style>

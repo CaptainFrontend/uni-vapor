@@ -1,0 +1,171 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import {
+  clearFavoritesApi,
+  fetchFavoritesApi,
+  removeFavoriteApi
+} from '@/src/api/user/user.ts';
+import type { FavoriteItem } from '@/src/api/user/types.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import AppEmptyState from '@/src/components/feedback/AppEmptyState.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '收藏与历史',
+    navigationStyle: 'custom'
+  }
+});
+
+const router = useRouter();
+const toast = useToast();
+
+const activeTab = ref<'favorite' | 'history'>('favorite');
+const list = ref<Array<FavoriteItem>>([]);
+
+const filteredList = computed((): Array<FavoriteItem> => {
+  return list.value.filter((item: FavoriteItem): boolean => item.type == activeTab.value);
+});
+
+const isEmpty = computed((): boolean => filteredList.value.length == 0);
+const emptyText = computed((): string => {
+  return activeTab.value == 'favorite' ? '暂无收藏内容' : '暂无浏览历史';
+});
+
+onMounted(() => {
+  fetchFavoritesApi().then((items: Array<FavoriteItem>): void => {
+    list.value = items;
+  });
+});
+
+function switchTab(tab: 'favorite' | 'history'): void {
+  activeTab.value = tab;
+}
+
+function handleOpen(item: FavoriteItem): void {
+  router.push(item.path);
+}
+
+function handleRemove(item: FavoriteItem): void {
+  removeFavoriteApi(item.id).then((): void => {
+    list.value = list.value.filter((entry: FavoriteItem): boolean => entry.id != item.id);
+    toast.success('已移除');
+  });
+}
+
+function handleClear(): void {
+  if (isEmpty.value) {
+    return;
+  }
+  const label = activeTab.value == 'favorite' ? '收藏' : '浏览历史';
+  uni.showModal({
+    title: '清空确认',
+    content: `确定清空全部${label}吗？`,
+    cancelText: '取消',
+    confirmText: '清空',
+    success: (res) => {
+      if (res.confirm) {
+        const targetType = activeTab.value;
+        clearFavoritesApi(targetType).then((): void => {
+          list.value = list.value.filter((entry: FavoriteItem): boolean => entry.type != targetType);
+          toast.success(`已清空${label}`);
+        });
+      }
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="favorites-page p-4 pb-safe">
+    <view class="mb-4 flex flex-row items-center justify-between">
+      <view class="tab-bar flex flex-row p-1">
+        <view
+          class="tab-item px-4 flex items-center justify-center"
+          :class="activeTab == 'favorite' ? 'tab-active' : ''"
+          @click="switchTab('favorite')"
+        >
+          <AppText variant="caption" :tone="activeTab == 'favorite' ? 'primary' : 'secondary'">
+            我的收藏
+          </AppText>
+        </view>
+        <view
+          class="tab-item px-4 flex items-center justify-center"
+          :class="activeTab == 'history' ? 'tab-active' : ''"
+          @click="switchTab('history')"
+        >
+          <AppText variant="caption" :tone="activeTab == 'history' ? 'primary' : 'secondary'">
+            浏览历史
+          </AppText>
+        </view>
+      </view>
+
+      <view v-if="!isEmpty" @click="handleClear">
+        <AppText variant="caption" tone="muted">
+          清空
+        </AppText>
+      </view>
+    </view>
+
+    <view v-if="isEmpty" class="py-10">
+      <AppEmptyState
+        preset="data"
+        :title="emptyText"
+        description="浏览或收藏的常用页面将保存在这里"
+      />
+    </view>
+
+    <view v-for="item in filteredList" :key="item.id" class="mb-3" @click="handleOpen(item)">
+      <AppCard :padding="14">
+        <view class="flex flex-row items-center justify-between mb-1">
+          <view class="flex-1 mr-2">
+            <AppText variant="body" weight="500">
+              {{ item.title }}
+            </AppText>
+          </view>
+          <view @click.stop="handleRemove(item)">
+            <AppText variant="caption" tone="danger">
+              移除
+            </AppText>
+          </view>
+        </view>
+        <view class="mb-1">
+          <AppText variant="caption" tone="secondary">
+            {{ item.desc }}
+          </AppText>
+        </view>
+        <AppText variant="caption" tone="muted">
+          {{ item.updatedAt }}
+        </AppText>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.favorites-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.tab-bar {
+  border-radius: 10px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.tab-item {
+  height: 32px;
+  border-radius: 8px;
+}
+
+.tab-active {
+  background-color: var(--ui-bg-card);
+}
+</style>

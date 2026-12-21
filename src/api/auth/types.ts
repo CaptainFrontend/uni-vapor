@@ -35,3 +35,38 @@ export type RefreshTokenResult = {
   refreshToken: string;
   refreshExpiresIn: number;
 };
+
+export type SendCodeQuery = {
+  phone: string;
+  scene: 'register' | 'reset' | 'bind' | 'delete';
+};
+
+export type RegisterQuery = {
+  phone: string;
+  code: string;
+  password: string;
+};
+
+export type ResetPasswordQuery = {
+  phone: string;
+  code: string;
+  newPassword: string;
+};
+
+export type BindPhoneQuery = {
+  phone: string;
+  code: string;
+};
+
+export type AccountSecurityInfo = {
+  boundPhone: string;
+  hasPassword: boolean;
+  wechatBound: boolean;
+  appleBound: boolean;
+  activeDeviceCount: number;
+};
+
+export type DeleteAccountQuery = {
+  reason: string;
+  confirmed: boolean;
+};

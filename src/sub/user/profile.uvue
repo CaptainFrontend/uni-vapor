@@ -1,0 +1,235 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { fetchUserProfileApi, updateUserProfileApi } from '@/src/api/user/user.ts';
+import type { UserProfileForm } from '@/src/api/user/types.ts';
+import { useUserStore } from '@/src/store/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+import { useRouter } from '@/uni_modules/route-bestX/index.uts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '个人资料',
+    navigationStyle: 'custom'
+  }
+});
+
+type GenderOption = {
+  value: 'unknown' | 'male' | 'female';
+  label: string;
+};
+
+const router = useRouter();
+const toast = useToast();
+const userStore = useUserStore();
+
+const nickname = ref<string>('');
+const bio = ref<string>('');
+const avatar = ref<string>('/static/logo.png');
+const gender = ref<'unknown' | 'male' | 'female'>('unknown');
+const saving = ref<boolean>(false);
+
+const genderOptions: Array<GenderOption> = [
+  { value: 'unknown', label: '保密' },
+  { value: 'male', label: '男' },
+  { value: 'female', label: '女' }
+];
+
+const saveText = computed((): string => (saving.value ? '保存中...' : '保存资料'));
+const bioCountText = computed((): string => `${bio.value.length}/120`);
+
+onMounted(() => {
+  fetchUserProfileApi().then((profile: UserProfileForm): void => {
+    const storeName = userStore.state.userInfo.nickname;
+    nickname.value = storeName != '' ? storeName : profile.nickname;
+    avatar.value = userStore.state.userInfo.avatar != '' ? userStore.state.userInfo.avatar : profile.avatar;
+    gender.value = profile.gender;
+    bio.value = profile.bio;
+  });
+});
+
+function selectGender(value: 'unknown' | 'male' | 'female'): void {
+  gender.value = value;
+}
+
+function handlePickAvatar(): void {
+  uni.chooseImage({
+    count: 1,
+    success: (res) => {
+      if (res.tempFilePaths.length > 0) {
+        avatar.value = res.tempFilePaths[0];
+        toast.info('已预览本地头像，正式上线需对接上传接口');
+      }
+    }
+  });
+}
+
+function handleSave(): void {
+  if (saving.value) {
+    return;
+  }
+  saving.value = true;
+  updateUserProfileApi({
+    nickname: nickname.value,
+    gender: gender.value,
+    bio: bio.value,
+    avatar: avatar.value
+  }).then((saved: UserProfileForm): void => {
+    saving.value = false;
+    userStore.setUserInfo({
+      userId: userStore.state.userInfo.userId,
+      username: userStore.state.userInfo.username,
+      nickname: saved.nickname,
+      avatar: saved.avatar,
+      permissions: userStore.state.userInfo.permissions
+    });
+    toast.success('资料保存成功');
+    router.back();
+  }, (err: Error): void => {
+    saving.value = false;
+    toast.error(err.message);
+  });
+}
+</script>
+
+<template>
+  <view class="profile-page p-4 pb-safe">
+    <view class="mb-4 flex flex-col items-center py-4" @click="handlePickAvatar">
+      <image class="avatar-img" :src="avatar" mode="aspectFill" />
+      <view class="mt-2">
+        <AppText variant="caption" tone="link">
+          点击更换头像
+        </AppText>
+      </view>
+    </view>
+
+    <AppCard :padding="16">
+      <view class="mb-4">
+        <AppText variant="caption" tone="secondary">
+          昵称
+        </AppText>
+        <input
+          v-model="nickname"
+          class="form-input mt-2"
+          placeholder-style="color: var(--ui-text-muted);"
+          :maxlength="24"
+          placeholder="请输入昵称"
+        />
+      </view>
+
+      <view class="mb-4">
+        <AppText variant="caption" tone="secondary">
+          性别
+        </AppText>
+        <view class="mt-2 flex flex-row">
+          <view
+            v-for="item in genderOptions"
+            :key="item.value"
+            class="gender-pill mr-2 px-4 flex items-center justify-center"
+            :class="gender == item.value ? 'gender-active' : ''"
+            @click="selectGender(item.value)"
+          >
+            <AppText variant="caption" :tone="gender == item.value ? 'primary' : 'secondary'">
+              {{ item.label }}
+            </AppText>
+          </view>
+        </view>
+      </view>
+
+      <view>
+        <view class="flex flex-row items-center justify-between">
+          <AppText variant="caption" tone="secondary">
+            个人简介
+          </AppText>
+          <AppText variant="caption" tone="secondary">
+            {{ bioCountText }}
+          </AppText>
+        </view>
+        <textarea
+          v-model="bio"
+          class="bio-input mt-2"
+          placeholder-style="color: var(--ui-text-muted);"
+          :maxlength="120"
+          placeholder="一句话介绍一下自己（选填）"
+        />
+      </view>
+    </AppCard>
+
+    <view
+      class="primary-btn mt-6 flex items-center justify-center"
+      :class="saving ? 'btn-disabled' : ''"
+      hover-class="btn-pressed"
+      @click="handleSave"
+    >
+      <AppText variant="body" weight="500" color="#ffffff">
+        {{ saveText }}
+      </AppText>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.profile-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.avatar-img {
+  width: 76px;
+  height: 76px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 38px;
+}
+
+.form-input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 10px;
+  background-color: var(--ui-bg-subtle);
+  color: var(--ui-text-primary);
+  font-size: 14px;
+}
+
+.gender-pill {
+  height: 34px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 8px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.gender-active {
+  border-color: var(--theme-color, #37c2bc);
+}
+
+.bio-input {
+  width: 100%;
+  height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 10px;
+  background-color: var(--ui-bg-subtle);
+  color: var(--ui-text-primary);
+  font-size: 14px;
+}
+
+.primary-btn {
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--theme-color, #37c2bc);
+}
+
+.btn-disabled {
+  opacity: 0.6;
+}
+
+.btn-pressed {
+  opacity: 0.85;
+}
+</style>

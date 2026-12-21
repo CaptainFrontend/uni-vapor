@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useFontStore, useI18nStore, useThemeStore } from '@/src/store/index.ts';
+import AppText from '@/src/components/AppText/AppText.uvue';
+import AppIcon from '@/src/components/base/AppIcon.uvue';
+import AppDivider from '@/src/components/base/AppDivider.uvue';
+import AppCard from '@/src/components/display/AppCard.uvue';
+import { useToast } from '@/src/components/index.ts';
+
+definePage({
+  debug: false,
+  layout: 'navbar',
+  showBack: true,
+  hideNavbar: false,
+  enablePullDownRefresh: false,
+  style: {
+    navigationBarTitleText: '通用设置',
+    navigationStyle: 'custom'
+  }
+});
+
+type ScaleOption = {
+  label: string;
+  value: number;
+};
+
+const toast = useToast();
+const themeStore = useThemeStore();
+const i18nStore = useI18nStore();
+const fontStore = useFontStore();
+
+const scaleOptions: Array<ScaleOption> = [
+  { label: '紧凑', value: 0.9 },
+  { label: '标准', value: 1.0 },
+  { label: '较大', value: 1.15 },
+  { label: '特大', value: 1.3 }
+];
+
+const isDark = computed((): boolean => themeStore.state.isDark);
+const themeLabel = computed((): string => (isDark.value ? '深色模式' : '浅色模式'));
+const localeLabel = computed((): string => (i18nStore.state.locale == 'en-US' ? 'English' : '简体中文'));
+const scaleLabel = computed((): string => `${Math.round(fontStore.state.fontScale * 100)}%`);
+
+function toggleTheme(): void {
+  const next = isDark.value ? 'light' : 'dark';
+  themeStore.setThemeMode(next);
+  toast.success(`已切换为${next == 'dark' ? '深色' : '浅色'}模式`);
+}
+
+function toggleLocale(): void {
+  const next = i18nStore.state.locale == 'en-US' ? 'zh-CN' : 'en-US';
+  i18nStore.setLocale(next);
+  toast.success(next == 'en-US' ? 'Switched to English' : '已切换为简体中文');
+}
+
+function selectScale(value: number): void {
+  fontStore.setFontScale(value);
+  toast.success(`字号已调整为 ${Math.round(value * 100)}%`);
+}
+
+function handleClearCache(): void {
+  uni.showModal({
+    title: '清除缓存',
+    content: '确定清除本地临时缓存数据吗？不会影响账号登录状态。',
+    cancelText: '取消',
+    confirmText: '清除',
+    success: (res) => {
+      if (res.confirm) {
+        toast.success('本地缓存已清理');
+      }
+    }
+  });
+}
+</script>
+
+<template>
+  <view class="general-page p-4 pb-safe">
+    <AppCard :padding="0">
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleTheme">
+        <AppText variant="body">
+          外观主题
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ themeLabel }}
+          </AppText>
+          <view class="ml-2">
+            <AppIcon name="right" size="sm" tone="muted" />
+          </view>
+        </view>
+      </view>
+      <AppDivider :margin-y="0" />
+      <view class="cell-row px-4 flex flex-row items-center justify-between" @click="toggleLocale">
+        <AppText variant="body">
+          界面语言
+        </AppText>
+        <view class="flex flex-row items-center">
+          <AppText variant="caption" tone="secondary">
+            {{ localeLabel }}
+          </AppText>
+          <view class="ml-2">
+            <AppIcon name="right" size="sm" tone="muted" />
+          </view>
+        </view>
+      </view>
+    </AppCard>
+
+    <view class="mt-4">
+      <AppCard :padding="16">
+        <view class="flex flex-row items-center justify-between mb-3">
+          <AppText variant="body">
+            字体大小
+          </AppText>
+          <AppText variant="caption" tone="primary">
+            {{ scaleLabel }}
+          </AppText>
+        </view>
+        <view class="flex flex-row flex-wrap">
+          <view
+            v-for="opt in scaleOptions"
+            :key="opt.label"
+            class="scale-pill mr-2 mb-2 px-3 flex items-center justify-center"
+            :class="Math.abs(fontStore.state.fontScale - opt.value) < 0.02 ? 'scale-active' : ''"
+            @click="selectScale(opt.value)"
+          >
+            <AppText
+              variant="caption"
+              :tone="Math.abs(fontStore.state.fontScale - opt.value) < 0.02 ? 'primary' : 'secondary'"
+            >
+              {{ opt.label }}
+            </AppText>
+          </view>
+        </view>
+      </AppCard>
+    </view>
+
+    <view class="mt-4">
+      <AppCard :padding="0">
+        <view class="cell-row px-4 flex flex-row items-center justify-between" @click="handleClearCache">
+          <AppText variant="body">
+            清除本地缓存
+          </AppText>
+          <AppIcon name="right" size="sm" tone="muted" />
+        </view>
+      </AppCard>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.general-page {
+  min-height: 100%;
+  background-color: var(--ui-bg-page);
+}
+
+.cell-row {
+  min-height: 52px;
+}
+
+.scale-pill {
+  height: 34px;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 8px;
+  background-color: var(--ui-bg-subtle);
+}
+
+.scale-active {
+  border-color: var(--theme-color, #37c2bc);
+}
+</style>
