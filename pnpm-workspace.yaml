@@ -1,0 +1,7 @@
+allowBuilds:
+  '@dcloudio/hbuilderx-cli': true
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: true
+  es5-ext: true
+  esbuild: true

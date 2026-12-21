@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 
 /**
@@ -60,6 +62,16 @@ const CORE_INCLUDES = [
   'tslib'
 ];
 
+function resolveRealPiniaDir(): string | null {
+  try {
+    const req = createRequire(import.meta.url);
+    return dirname(req.resolve('pinia/package.json'));
+  }
+  catch {
+    return null;
+  }
+}
+
 export default function h5OptimizeDepsPlugin(options: H5OptimizeDepsOptions = {}): Plugin {
   const {
     enabled = true,
@@ -111,6 +123,37 @@ export default function h5OptimizeDepsPlugin(options: H5OptimizeDepsOptions = {}
         (optimizeDeps as any).exclude = optimizeDeps.exclude.filter(
           (dep: string) => !includeSet.has(dep)
         );
+      }
+
+      // 5. 修复 pnpm 下 HBuilderX esbuild 预构建 pinia 时无法沿软链定位 @vue/devtools-api 的问题
+      const realPiniaDir = resolveRealPiniaDir();
+      if (realPiniaDir) {
+        const esbuildOptions = (optimizeDeps as any).esbuildOptions || {};
+        const existingPlugins = Array.isArray(esbuildOptions.plugins) ? esbuildOptions.plugins : [];
+        const hasPlugin = existingPlugins.some((p: any) => p?.name === 'resolve-pinia-devtools-api');
+        if (!hasPlugin) {
+          (optimizeDeps as any).esbuildOptions = {
+            ...esbuildOptions,
+            plugins: [
+              ...existingPlugins,
+              {
+                name: 'resolve-pinia-devtools-api',
+                setup(build: any) {
+                  build.onResolve({ filter: /^@vue\/devtools-api$/ }, async (args: any) => {
+                    if (args.pluginData?.fromPiniaRealDir) {
+                      return null;
+                    }
+                    return build.resolve(args.path, {
+                      kind: args.kind,
+                      resolveDir: realPiniaDir,
+                      pluginData: { fromPiniaRealDir: true }
+                    });
+                  });
+                }
+              }
+            ]
+          };
+        }
       }
 
       if (debug) {
