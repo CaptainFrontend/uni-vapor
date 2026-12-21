@@ -88,7 +88,7 @@ pnpm docker:down
 | 变量名 | 默认值（测试 / 生产） | 说明 |
 | :--- | :--- | :--- |
 | `PORT` | `8081` / `8080` | 宿主机映射的 Web 服务端口 |
-| `API_UPSTREAM` | `https://ukw0y1.laf.run` | 后端业务接口代理地址，容器内 `/api/` 会转发至该地址 |
+| `API_UPSTREAM` | `` | 后端业务接口代理地址，容器内 `/api/` 会转发至该地址 |
 
 > **提示**：修改 `.env` 变量后，直接执行 `docker compose -f docker/docker-compose.yml up -d` 即可生效，**无需重新构建镜像**（Nginx 启动时会自动由 `envsubst` 注入）。
 >

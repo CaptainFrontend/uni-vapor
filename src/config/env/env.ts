@@ -55,14 +55,14 @@ export function getGitBranch(): string {
  * 获取接口 BaseURL 地址（全端从 import.meta.env 读取）
  */
 export function getApiBaseUrl(): string {
-  return `${import.meta.env.VITE_SERVER_BASEURL ?? 'https://ukw0y1.laf.run'}`;
+  return `${import.meta.env.VITE_SERVER_BASEURL ?? ''}`;
 }
 
 /**
  * 获取备用接口 BaseURL 地址（全端从 import.meta.env 读取）
  */
 export function getApiSecondaryUrl(): string {
-  return `${import.meta.env.VITE_SERVER_BASEURL_SECONDARY ?? 'https://ukw0y1.laf.run'}`;
+  return `${import.meta.env.VITE_SERVER_BASEURL_SECONDARY ?? ''}`;
 }
 
 /**
