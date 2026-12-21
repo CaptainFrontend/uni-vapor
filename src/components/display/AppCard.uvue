@@ -67,7 +67,7 @@ function handleClick(): void {
 <template>
   <view
     class="flex flex-col w-full rounded-ui-lg border"
-    :class="isInteractive ? 'active:opacity-90' : ''"
+    :hover-class="isInteractive ? 'card-pressed' : 'none'"
     :style="cardStyle"
     @click="handleClick"
   >
@@ -98,3 +98,9 @@ function handleClick(): void {
     </view>
   </view>
 </template>
+
+<style lang="scss" scoped>
+.card-pressed {
+  opacity: 0.86;
+}
+</style>

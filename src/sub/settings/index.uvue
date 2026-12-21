@@ -156,7 +156,7 @@ function handleLogout(): void {
 
     <view class="mt-4">
       <AppCard :padding="0">
-        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/common/feedback')">
+        <view class="cell-row flex flex-row items-center justify-between px-4" hover-class="row-pressed" @click="pushPage('/src/sub/tools/feedback')">
           <AppText variant="body">
             意见反馈
           </AppText>

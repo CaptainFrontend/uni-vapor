@@ -61,14 +61,14 @@ const ME_PAGE_PATH: string = '/src/pages/me/me';
 const quickGridItems: Array<QuickGridItem> = [
   { label: '消息中心', icon: 'chat', path: '/src/sub/user/messages' },
   { label: '收藏历史', icon: 'star', path: '/src/sub/user/favorites' },
-  { label: '全局搜索', icon: 'search', path: '/src/sub/common/search' },
-  { label: '帮助中心', icon: 'help', path: '/src/sub/common/help' }
+  { label: '全局搜索', icon: 'search', path: '/src/sub/tools/search' },
+  { label: '帮助中心', icon: 'help', path: '/src/sub/tools/help' }
 ];
 
 const accountMenuItems: Array<MenuRowItem> = [
   { label: '个人资料', desc: '头像、昵称与简介', icon: 'person', path: '/src/sub/user/profile' },
   { label: '账号与安全', desc: '手机号、密码与注销', icon: 'locked', path: '/src/sub/auth/security' },
-  { label: '意见反馈', desc: '问题上报与建议', icon: 'compose', path: '/src/sub/common/feedback' }
+  { label: '意见反馈', desc: '问题上报与建议', icon: 'compose', path: '/src/sub/tools/feedback' }
 ];
 
 const systemMenuItems: Array<MenuRowItem> = [

@@ -139,14 +139,14 @@ function navigateTo(path: string): void {
 }
 </script>
 
-<template>
+<template root="appRootRef">
   <TabPageHost>
     <view class="flex flex-col w-full px-4 py-4 pb-safe">
       <!-- 1. 快捷搜索入口 -->
       <view
         class="search-trigger mb-4 px-3 flex flex-row items-center"
         hover-class="row-pressed"
-        @click="navigateTo('/src/sub/common/search')"
+        @click="navigateTo('/src/sub/tools/search')"
       >
         <view class="mr-2">
           <AppIcon name="search" size="sm" tone="muted" />
@@ -194,7 +194,7 @@ function navigateTo(path: string): void {
       </AppCard>
 
       <!-- 3. 首次启动引导页预览 -->
-      <AppCard clickable class="mb-4" @click="navigateTo('/src/sub/common/onboarding')">
+      <AppCard clickable class="mb-4" @click="navigateTo('/src/sub/tools/onboarding')">
         <view class="flex flex-row items-center justify-between min-h-[44px]">
           <view class="flex flex-row items-center flex-1 mr-2">
             <view class="mr-3">

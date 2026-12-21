@@ -45,14 +45,14 @@
 | 消息中心 | `/src/sub/user/messages` | P1 | `fetchMessagesApi` / `markMessageReadApi` / `markAllMessagesReadApi` |
 | 收藏与历史 | `/src/sub/user/favorites` | P2 | `fetchFavoritesApi` / `removeFavoriteApi` / `clearFavoritesApi` |
 
-#### `src/sub/common` — 通用工具与服务
+#### `src/sub/tools` — 通用工具与服务
 | 页面 | 路径 | 阶段 | 接口层 |
 | :--- | :--- | :---: | :--- |
-| 意见反馈 | `/src/sub/common/feedback` | P0 | `fetchFeedbackCategoriesApi` / `submitFeedbackApi` |
-| 全局搜索 | `/src/sub/common/search` | P1 | `fetchHotKeywordsApi` / `fetchSearchHistoryApi` / `searchGlobalApi` |
-| 帮助中心 | `/src/sub/common/help` | P1 | `fetchFaqListApi` |
-| 通用结果页 | `/src/sub/common/result` | P1 | 参数驱动 `?status=success\|error\|warning` |
-| 网络异常页 | `/src/sub/common/network-error` | P2 | 参数驱动 `?mode=network\|maintenance` |
+| 意见反馈 | `/src/sub/tools/feedback` | P0 | `fetchFeedbackCategoriesApi` / `submitFeedbackApi` |
+| 全局搜索 | `/src/sub/tools/search` | P1 | `fetchHotKeywordsApi` / `fetchSearchHistoryApi` / `searchGlobalApi` |
+| 帮助中心 | `/src/sub/tools/help` | P1 | `fetchFaqListApi` |
+| 通用结果页 | `/src/sub/tools/result` | P1 | 参数驱动 `?status=success\|error\|warning` |
+| 网络异常页 | `/src/sub/tools/network-error` | P2 | 参数驱动 `?mode=network\|maintenance` |
 
 > 保留原有 `src/sub/privacy`、`src/sub/webview`、`src/sub/examples` 不动，保持 100% 向后兼容。
 
@@ -88,8 +88,8 @@
 ## 三、工程配置与分包预加载
 
 - **`preloadRule`**（`pages.config.json`）：进入 `src/pages/me/me` 时静默预下载 `src/sub/settings` 和 `src/sub/user`。
-- **`vite.config.ts` 自动扫描规则**：已将 `**/common/**/*.*` 收窄为 `src/pages/**/common/**/*.*` 和 `src/sub/*/common/**/*.*`，避免 `uni-pages` 误排除 `src/sub/common/` 分包（修改后需重启一次 dev 服务生效）。
-- **`clean:demo` 边界**：`scripts/clean-demo-pages.mjs` 仅清理 `*Demo` 与 `examples` 目录，`sub/auth`、`sub/user`、`sub/settings`、`sub/common` 作为生产基建永久保留。
+- **`vite.config.ts` 自动扫描规则**：已将 `**/common/**/*.*` 收窄为 `src/pages/**/common/**/*.*` 和 `src/sub/*/common/**/*.*`，避免 `uni-pages` 误排除 `src/sub/tools/` 分包（修改后需重启一次 dev 服务生效）。
+- **`clean:demo` 边界**：`scripts/clean-demo-pages.mjs` 仅清理 `*Demo` 与 `examples` 目录，`sub/auth`、`sub/user`、`sub/settings`、`sub/tools` 作为生产基建永久保留。
 
 ---
 

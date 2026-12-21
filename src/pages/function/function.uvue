@@ -92,11 +92,11 @@ const entryGroups: Array<EntryGroup> = [
       { title: '个人资料', desc: '头像预览、昵称与简介', path: '/src/sub/user/profile', icon: 'person', badge: 'P1' },
       { title: '消息中心', desc: '分类 Tab 与详情弹窗', path: '/src/sub/user/messages', icon: 'chat', badge: 'P1' },
       { title: '收藏与历史', desc: '分类切换、移除与清空', path: '/src/sub/user/favorites', icon: 'star', badge: 'P2' },
-      { title: '全局搜索', desc: '防抖搜索、历史与热搜词', path: '/src/sub/common/search', icon: 'search', badge: 'P1' },
-      { title: '帮助中心', desc: 'FAQ 折叠列表与反馈入口', path: '/src/sub/common/help', icon: 'help', badge: 'P1' },
-      { title: '意见反馈', desc: '分类、描述与截图上传预览', path: '/src/sub/common/feedback', icon: 'compose', badge: 'P0' },
-      { title: '通用结果页', desc: '成功/失败/警告结果态', path: '/src/sub/common/result?status=success&title=操作成功&desc=示例结果态展示', icon: 'checkbox-filled', badge: 'P1' },
-      { title: '网络异常页', desc: '断网与服务维护中页', path: '/src/sub/common/network-error?mode=network', icon: 'info', badge: 'P2' },
+      { title: '全局搜索', desc: '防抖搜索、历史与热搜词', path: '/src/sub/tools/search', icon: 'search', badge: 'P1' },
+      { title: '帮助中心', desc: 'FAQ 折叠列表与反馈入口', path: '/src/sub/tools/help', icon: 'help', badge: 'P1' },
+      { title: '意见反馈', desc: '分类、描述与截图上传预览', path: '/src/sub/tools/feedback', icon: 'compose', badge: 'P0' },
+      { title: '通用结果页', desc: '成功/失败/警告结果态', path: '/src/sub/tools/result?status=success&title=操作成功&desc=示例结果态展示', icon: 'checkbox-filled', badge: 'P1' },
+      { title: '网络异常页', desc: '断网与服务维护中页', path: '/src/sub/tools/network-error?mode=network', icon: 'info', badge: 'P2' },
       { title: 'WebView 容器', desc: '带协议与域名白名单校验', path: '/src/sub/webview/webview', icon: 'paperplane', badge: '安全' }
     ]
   },

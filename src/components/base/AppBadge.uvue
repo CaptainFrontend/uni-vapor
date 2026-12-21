@@ -28,30 +28,30 @@ const badgeStyle = computed((): Record<string, string> => {
   }
   if (props.tone == 'success') {
     return {
-      backgroundColor: SEMANTIC_TOKENS.success.light,
+      backgroundColor: `var(--ui-success-soft, ${SEMANTIC_TOKENS.success.light})`,
       borderColor: SEMANTIC_TOKENS.success.border,
-      color: SEMANTIC_TOKENS.success.base
+      color: `var(--ui-success, ${SEMANTIC_TOKENS.success.base})`
     };
   }
   if (props.tone == 'warning') {
     return {
-      backgroundColor: SEMANTIC_TOKENS.warning.light,
+      backgroundColor: `var(--ui-warning-soft, ${SEMANTIC_TOKENS.warning.light})`,
       borderColor: SEMANTIC_TOKENS.warning.border,
-      color: SEMANTIC_TOKENS.warning.base
+      color: `var(--ui-warning, ${SEMANTIC_TOKENS.warning.base})`
     };
   }
   if (props.tone == 'danger') {
     return {
-      backgroundColor: SEMANTIC_TOKENS.danger.light,
+      backgroundColor: `var(--ui-danger-soft, ${SEMANTIC_TOKENS.danger.light})`,
       borderColor: SEMANTIC_TOKENS.danger.border,
-      color: SEMANTIC_TOKENS.danger.base
+      color: `var(--ui-danger, ${SEMANTIC_TOKENS.danger.base})`
     };
   }
   if (props.tone == 'info') {
     return {
-      backgroundColor: SEMANTIC_TOKENS.info.light,
+      backgroundColor: `var(--ui-info-soft, ${SEMANTIC_TOKENS.info.light})`,
       borderColor: SEMANTIC_TOKENS.info.border,
-      color: SEMANTIC_TOKENS.info.base
+      color: `var(--ui-info, ${SEMANTIC_TOKENS.info.base})`
     };
   }
   return {

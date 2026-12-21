@@ -36,7 +36,7 @@ function toggleFaq(id: string): void {
 }
 
 function goFeedback(): void {
-  router.push('/src/sub/common/feedback');
+  router.push('/src/sub/tools/feedback');
 }
 </script>
 

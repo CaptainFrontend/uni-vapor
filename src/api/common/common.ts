@@ -38,14 +38,14 @@ const SEARCH_INDEX: Array<SearchResultItem> = [
     title: '意见反馈',
     desc: '提交功能异常、体验建议与隐私合规问题',
     category: '服务',
-    path: '/src/sub/common/feedback'
+    path: '/src/sub/tools/feedback'
   },
   {
     id: 's-6',
     title: '帮助中心',
     desc: '常见问题解答与客服支持入口',
     category: '服务',
-    path: '/src/sub/common/help'
+    path: '/src/sub/tools/help'
   },
   {
     id: 's-7',

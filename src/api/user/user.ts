@@ -162,7 +162,7 @@ const BASE_FAVORITES: Array<FavoriteItem> = [
     title: '帮助中心 / 常见问题',
     desc: '查看账号、隐私与使用说明常见问题解答',
     updatedAt: '昨天 16:40',
-    path: '/src/sub/common/help'
+    path: '/src/sub/tools/help'
   },
   {
     id: 'his-1',
