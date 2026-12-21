@@ -109,7 +109,9 @@ const composer = uniHelper({
     // vue SFC 顶级标签顺序：<script> -> <template> -> <style>，保存自动格式化会按此顺序调整
     'vue/block-order': ['error', {
       order: ['script', 'template', 'style']
-    }]
+    }],
+    // 关闭 pnpm/yaml-enforce-settings：避免强制注入 trustPolicy: no-downgrade 触发存量锁文件 ERR_PNPM_TRUST_DOWNGRADE
+    'pnpm/yaml-enforce-settings': 'off'
   },
   formatters: {
     /**
