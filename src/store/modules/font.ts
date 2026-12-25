@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import { defineStore } from 'pinia';
 import { DEFAULT_FONT_SCALE, normalizeFontScale } from '@/src/config/font/font.ts';
 
-/** 字体状态（类型镜像自唯一真源 `../types.uts`） */
+/** 字体状态（类型镜像自唯一真源 `../types.ts`） */
 type IFontState = {
   fontScale: number;
 };

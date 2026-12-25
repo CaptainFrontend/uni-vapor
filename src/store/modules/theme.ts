@@ -14,7 +14,7 @@ import {
 } from '@/src/theme/index.ts';
 
 /**
- * 主题状态（类型镜像自唯一真源 `../types.uts`）
+ * 主题状态（类型镜像自唯一真源 `../types.ts`）
  *
  * ⚠️ 为什么不 `import type` 那个 `.uts`：见 `src/types/uts-shim.d.ts` 说明（会报 TS2709）。
  */

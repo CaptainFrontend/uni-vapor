@@ -15,8 +15,6 @@ let targetTestFile = '';
 if (
   rawArg
   && (rawArg.endsWith('.test.ts')
-    || rawArg.endsWith('.spec.ts')
-    || rawArg.endsWith('.test.ts')
     || rawArg.endsWith('.spec.ts'))
 ) {
   const fullPath = path.resolve(rootDir, rawArg);

@@ -37,7 +37,7 @@ import {
  *
  * 💡 提示：
  * 若不传第三个参数（保持默认），多个业务实例（如 `http`、`secondaryHttp` 等）都统一走
- * `./internal/factory.uts` 中的全局默认配置（包含通用的业务 Token 鉴权注入、
+ * `./internal/factory.ts` 中的全局默认配置（包含通用的业务 Token 鉴权注入、
  * 业务错误码统一 Toast 提示与结果解包等）。当前项目使用单 Token，默认不启用 401 静默刷新；
  * 如后续接入双 Token，可在第三个参数中注入 `refreshToken` 回调。
  *

@@ -52,7 +52,7 @@ function handleCheckUpdate(): void {
 
 function openPolicy(type: string): void {
   router.push({
-    path: '/src/sub/settings/privacy',
+    path: '/src/sub/settings/agreement',
     query: { type }
   });
 }

@@ -3,12 +3,12 @@ import { computed } from 'vue';
 import { SEMANTIC_TOKENS } from '@/src/ui/index.ts';
 
 const props = defineProps({
-  /** 图标名称（uni-icons 图标名，或 source='wot' 时为 wd-icon 名称） */
+  /** 图标名称（uni-icons 图标名；source='wot' 时为 wd-icon 名称；含 ':' 或 source='lime' 时走 lime-icon / Iconify） */
   name: {
     type: String,
     required: true
   },
-  /** 图标来源：uni（默认 uni-icons） | wot（wot-ui-x wd-icon） */
+  /** 图标来源：uni（默认 uni-icons） | wot（wot-ui-x wd-icon） | lime（lime-icon / Iconify，name 含 ':' 时自动命中） */
   source: {
     type: String,
     default: 'uni'
@@ -36,6 +36,7 @@ const props = defineProps({
 });
 
 const isWotSource = computed((): boolean => props.source == 'wot');
+const isLimeSource = computed((): boolean => props.source == 'lime' || (!isWotSource.value && props.name.includes(':')));
 
 const resolvedSize = computed((): number => {
   if (props.customSize > 0) {
@@ -85,6 +86,12 @@ const resolvedColor = computed((): string => {
   <view class="inline-flex items-center justify-center">
     <wd-icon
       v-if="isWotSource"
+      :name="props.name"
+      :size="resolvedSizePx"
+      :color="resolvedColor"
+    />
+    <l-icon
+      v-else-if="isLimeSource"
       :name="props.name"
       :size="resolvedSizePx"
       :color="resolvedColor"

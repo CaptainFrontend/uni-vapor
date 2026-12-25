@@ -12,21 +12,21 @@
 
 ```text
 src/http/
-├── index.uts                     # 精简业务门面：只导出业务实例 (http/secondaryHttp) 与常用错误/枚举
+├── index.ts                     # 精简业务门面：只导出业务实例 (http/secondaryHttp) 与常用错误/枚举
 ├── instances/                    # 业务 HTTP 客户端实例与业务规则层
-│   ├── index.uts                 # 业务实例导出
-│   ├── default.uts               # 默认主业务 http 单例
-│   ├── secondary.uts             # 辅助域名 secondaryHttp 单例
+│   ├── index.ts                 # 业务实例导出
+│   ├── default.ts               # 默认主业务 http 单例
+│   ├── secondary.ts             # 辅助域名 secondaryHttp 单例
 │   └── internal/
-│       ├── factory.uts           # 业务实例配置工厂（注入 Token、可选 401 刷新、统一 Toast、数据解包）
-│       ├── refresh.uts           # 可选：双 Token 静默刷新（默认实例未启用）
-│       ├── enum.uts              # ResultEnum / ShowMessage / IResponse
-│       └── config.uts            # 业务多域名与 H5 代理路径映射
+│       ├── factory.ts           # 业务实例配置工厂（注入 Token、可选 401 刷新、统一 Toast、数据解包）
+│       ├── refresh.ts           # 可选：双 Token 静默刷新（默认实例未启用）
+│       ├── enum.ts              # ResultEnum / ShowMessage / IResponse
+│       └── config.ts            # 业务多域名与 H5 代理路径映射
 └── error/
-    └── error.uts                 # 统一错误归一：AppErrorInfo / BusinessError / resolveErrorMessage
+    └── error.ts                 # 统一错误归一：AppErrorInfo / BusinessError / resolveErrorMessage
 ```
 
-> `index.uts` 只作为公共门面，禁止再 `export *` 转发 `instances/internal/factory.uts`、`refresh.uts` 等内部实现；内部模块之间必须直接引用具体文件，避免循环依赖和无意加载。
+> `index.ts` 只作为公共门面，禁止再 `export *` 转发 `instances/internal/factory.ts`、`refresh.ts` 等内部实现；内部模块之间必须直接引用具体文件，避免循环依赖和无意加载。
 
 ---
 
@@ -35,8 +35,8 @@ src/http/
 ### 1. 发请求（api 层的标准写法）
 
 ```uts
-// src/api/<page>/<page>.uts
-import { http } from '@/src/http/index.uts';
+// src/api/<page>/<page>.ts
+import { http } from '@/src/http/index.ts';
 import type { HttpRequestConfig } from '@/uni_modules/request-bestX/index.uts';
 
 /**
@@ -87,7 +87,7 @@ export function fetchFooList(pageNo: number = 1, pageSize: number = 10, keyword:
 ### 2. 文件上传
 
 ```uts
-import { http } from '@/src/http/index.uts';
+import { http } from '@/src/http/index.ts';
 import type { HttpRequestConfig } from '@/uni_modules/request-bestX/index.uts';
 
 /**
@@ -106,7 +106,7 @@ export function uploadFooFile(filePath: string): Promise<string> {
 ### 3. 文件下载（带进度）
 
 ```uts
-import { http } from '@/src/http/index.uts';
+import { http } from '@/src/http/index.ts';
 import type { DownloadResult, HttpRequestConfig } from '@/uni_modules/request-bestX/index.uts';
 
 export function downloadFooFile(
@@ -154,8 +154,8 @@ import type {
   QueryFunctionContext,
   QueryOptions
 } from '@/uni_modules/request-bestX/index.uts';
-import { createFoo, fetchFooList } from '@/src/api/foo/foo.uts';
-import type { FooItem, PageResult } from '@/src/api/foo/foo.uts';
+import { createFoo, fetchFooList } from '@/src/api/foo/foo.ts';
+import type { FooItem, PageResult } from '@/src/api/foo/foo.ts';
 
 /** 全局查询客户端：读取 / 失效缓存 */
 const queryClient = useQueryClient();
@@ -240,7 +240,7 @@ Vue 模板会自动解包 Hook 返回的 Ref：
 
 ```uts
 import { useQueryClient } from '@/uni_modules/request-bestX/index.uts';
-import type { FooItem, PageResult } from '@/src/api/foo/foo.uts';
+import type { FooItem, PageResult } from '@/src/api/foo/foo.ts';
 
 // 沿用上例中的 page / keyword
 const queryClient = useQueryClient();

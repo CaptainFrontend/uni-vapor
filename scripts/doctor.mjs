@@ -83,16 +83,12 @@ function fileExists(relativePath) {
 // 已知在 uni-app X 中隐式使用的依赖白名单（depcheck 无法扫描 .uvue / .uts 文件引用）
 const DEPCHECK_IGNORE_DEPS = new Set([
   '@dcloudio/uni-app', // uni-app X 核心框架 (页面 / 组件 / API 全隐式依赖)
-  '@dcloudio/uni-components', // uni-app X 内置组件库 (view/text/scroll-view 等)
-  'crypto-js', // src/ 中 .uts 文件加密调用（depcheck 不扫描 .uts）
-  'minimatch', // plugins/ 中内部引用
-  'json5' // plugins/ 中配置解析引用
+  '@dcloudio/uni-components' // uni-app X 内置组件库 (view/text/scroll-view 等)
 ]);
 const DEPCHECK_IGNORE_DEV = new Set([
   '@commitlint/cli', // husky commit-msg hook 调用
   '@commitlint/config-conventional', // commitlint 配置依赖
   '@tailwindcss/postcss', // postcss.config 隐式引用
-  '@types/crypto-js', // crypto-js 类型声明
   '@types/mockjs', // mockjs 类型声明
   '@uni-helper/uni-app-types', // tsconfig types 隐式引用
   '@vue/typescript-plugin', // tsconfig plugins 隐式引用
@@ -112,7 +108,7 @@ const DEPCHECK_IGNORE_DEV = new Set([
 ]);
 
 async function checkDependencies() {
-  console.log('\n🔍 [1/6] 依赖健康检查 (depcheck)');
+  console.log('\n🔍 [1/7] 依赖健康检查 (depcheck)');
 
   const result = runCmd('npx depcheck --json');
   if (!result.output) {
@@ -164,7 +160,7 @@ async function checkDependencies() {
 }
 
 function checkTypeScript() {
-  console.log('\n🔷 [2/6] TypeScript 类型检查');
+  console.log('\n🔷 [2/7] TypeScript 类型检查');
 
   if (isQuick) {
     console.log('  ⏭  快速模式，跳过 typecheck');
@@ -182,7 +178,7 @@ function checkTypeScript() {
 }
 
 function checkEslint() {
-  console.log('\n📐 [3/6] ESLint 代码规范检查');
+  console.log('\n📐 [3/7] ESLint 代码规范检查');
 
   if (isQuick) {
     console.log('  ⏭  快速模式，跳过 eslint');
@@ -211,7 +207,7 @@ function checkEslint() {
 }
 
 function checkTests() {
-  console.log('\n🧪 [4/6] 单元测试套件检查');
+  console.log('\n🧪 [4/7] 单元测试套件检查');
 
   if (isQuick) {
     console.log('  ⏭  快速模式，跳过单元测试');
@@ -234,7 +230,7 @@ function checkTests() {
 }
 
 function checkImageOptimization() {
-  console.log('\n🖼️  [5/6] 静态图片压缩空间检查');
+  console.log('\n🖼️  [5/7] 静态图片压缩空间检查');
 
   const result = runCmd('node scripts/optimize-images.mjs --check');
   if (result.ok || result.output) {

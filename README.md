@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.22.2-green?style=flat-square" alt="Node.js">
   <img src="https://img.shields.io/badge/pnpm-%3E%3D10.0.0-orange?style=flat-square" alt="pnpm">
   <img src="https://img.shields.io/badge/HBuilderX-%3E%3D5.26-blue?style=flat-square" alt="HBuilderX">
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License MIT">
 </p>
 
 ---
@@ -74,6 +75,21 @@ pnpm dev:web
 
 > 运行 App 或小程序前，请先复制 `.env.local.example` 为 `.env.local` 并补充 `VITE_DCLOUD_APPID` 等配置，且确保本机 HBuilderX 已启动。完整步骤见[快速开始](docs/guide/getting-started.md)。
 
+### 新项目启动清单
+
+基于本模板创建新业务项目时，建议依次完成以下步骤：
+
+1. **环境变量**：复制 `.env.local.example` 为 `.env.local`，填写 `VITE_DCLOUD_APPID`、`VITE_WX_APPID` 等标识，并在 `.env.development` / `.env.test` / `.env.production` 中替换真实接口域名 `VITE_SERVER_BASEURL`。
+2. **合规配置**：在 [src/config/privacy/privacy.ts](src/config/privacy/privacy.ts) 填写 `userAgreementUrl`、`privacyPolicyUrl`、`companyName`、`icpNumber`、`supportEmail` 与 `webviewWhitelist`。
+3. **路由策略**：按需调整 [src/router/config.ts](src/router/config.ts) 中的 `LOGIN_STRATEGY`（默认黑名单模式）及黑白名单页面。
+4. **按需清理示例**：运行 `pnpm clean:demo --dry-run` 预览后执行 `pnpm clean:demo` 清理示例分包；不需要 Mock 时执行 `pnpm clean:mock`。
+5. **图标与包体积**：当前工程默认共存 `iconfont.ttf`、`wd-icons.ttf`、`uniicons.ttf` 三套字体图标，正式上线前建议按需收敛并在 HBuilderX 发行构建后执行 `pnpm size:check` 复核主包体积。
+
+> **隐私相关页面分工说明**：
+> - `src/sub/privacy/privacy.uvue`：首启隐私合规闸门与协议版本变更再确认页（`App.onLaunch` 自动调度）。
+> - `src/sub/settings/agreement.uvue`：协议正文查看页（通过 `?type=privacy|terms|children` 区分隐私政策、用户服务协议、儿童保护规则）。
+> - `src/sub/settings/privacy-settings.uvue`：应用内隐私与系统权限开关设置页。
+
 ---
 
 ## 常用命令
@@ -107,7 +123,7 @@ uni-app-vapor/
 │   ├── pages/                # 主包 Tab 页面（index / basic / function / ai / me）
 │   ├── router/               # 路由与全局守卫
 │   ├── store/                # Pinia 状态管理
-│   ├── sub/                  # 分包页面（auth / examples / privacy / webview）
+│   ├── sub/                  # 分包页面（auth / examples / privacy / settings / tools / user / webview）
 │   ├── tabbar/               # TabBar 配置与运行时
 │   ├── theme/                # 主题状态与 Wot UI X 映射
 │   ├── ui/                   # UI 适配层与 Design Tokens
@@ -150,3 +166,20 @@ pnpm typecheck
 pnpm lint:all
 pnpm test
 ```
+
+---
+
+## 开源协议与致谢
+
+本项目采用 [MIT License](LICENSE) 开源，欢迎学习、使用与二次开发。
+
+`uni_modules/` 目录下集成的第三方插件均为免费开源 / DCloud 插件市场免费源码版，版权与许可协议归各自原作者所有，特此致谢：
+
+| 插件 / 生态 | 用途 | 来源 / 仓库 |
+| :--- | :--- | :--- |
+| **Wot UI X** (`wot-ui-x`) | uni-app X Vapor 组件库 | [wot-ui/wot-ui](https://github.com/wot-ui/wot-ui)（MIT） |
+| **z-paging-x** (`z-paging-x`) | 下拉刷新与分页列表 | [SmileZXLee/uni-z-paging-x](https://github.com/SmileZXLee/uni-z-paging-x) |
+| **uni-ui** (`uni-icons` / `uni-scss`) | 官方基础图标与样式变量 | [dcloudio/uni-ui](https://github.com/dcloudio/uni-ui) |
+| **mp-html** (`mp-html`) | 跨端富文本渲染 | [jin-yufeng/mp-html](https://github.com/jin-yufeng/mp-html) |
+| **Lime 系列** (`lime-icon` / `lime-i18n` / `lime-color` / `lime-dayuts` / `lime-shared` / `lime-style`) | Iconify 图标、国际化与工具集 | DCloud 插件市场免费源码版 |
+| **bestX 系列** (`route-bestX` / `request-bestX` / `crypto-bestX` / `rxjs-bestX`) | 路由、网络请求、加解密与响应式流 | DCloud 插件市场免费源码版 |

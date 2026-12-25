@@ -32,7 +32,7 @@
 | 页面 | 路径 | 阶段 | 接口层 |
 | :--- | :--- | :---: | :--- |
 | 设置首页 | `/src/sub/settings/index` | P0 | 联动 store 与路由 |
-| 协议与隐私详情 | `/src/sub/settings/privacy` | P0 | 支持 `?type=privacy\|terms\|children` |
+| 协议与隐私详情 | `/src/sub/settings/agreement` | P0 | 支持 `?type=privacy\|terms\|children` |
 | 隐私与权限管理 | `/src/sub/settings/privacy-settings` | P0 | `fetchPermissionListApi` / `fetchPrivacySettingsApi` / `updatePrivacySettingsApi` |
 | 信息收集与第三方清单 | `/src/sub/settings/data-list` | P0 | `fetchDataCollectionListApi` / `fetchThirdPartySdkListApi` |
 | 关于我们 | `/src/sub/settings/about` | P0 | `fetchAboutInfoApi` + `checkAppUpdate` |

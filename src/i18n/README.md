@@ -10,9 +10,9 @@
 
 ```text
 src/i18n/
-├── index.uts                     # i18n 实例：createI18n + 初始语言解析（持久化恢复）
+├── index.ts                     # i18n 实例：createI18n + 初始语言解析（持久化恢复）
 ├── utils/
-│   └── index.uts                 # ⭐ 业务入口：$t / getI18nText / setNavigationBarTitle / I18nUtils
+│   └── index.ts                 # ⭐ 业务入口：$t / getI18nText / setNavigationBarTitle / I18nUtils
 └── locales/
     ├── zh-CN.json                # 简体中文语言包（唯一真源之一）
     └── en-US.json                # 英语语言包（唯一真源之一，同时是 fallbackLocale）
@@ -21,9 +21,9 @@ src/i18n/
 | 你要做的事 | 去哪个文件 |
 | :--- | :--- |
 | 加 / 改一句文案 | [locales/zh-CN.json](locales/zh-CN.json) + [locales/en-US.json](locales/en-US.json)（**两个文件都要加**） |
-| 页面里取文案、切语言 | [utils/index.uts](utils/index.uts) |
-| 换默认语言、加一门语言 | 默认语言改 `.env` 的 `VITE_DEFAULT_LOCALE`；加语言改 [index.uts](index.uts) 的 `messages` |
-| 页面标题跟随语言 | [utils/index.uts](utils/index.uts) 的 `setNavigationBarTitle()` |
+| 页面里取文案、切语言 | [utils/index.ts](utils/index.ts) |
+| 换默认语言、加一门语言 | 默认语言改 `.env` 的 `VITE_DEFAULT_LOCALE`；加语言改 [index.ts](index.ts) 的 `messages` |
+| 页面标题跟随语言 | [utils/index.ts](utils/index.ts) 的 `setNavigationBarTitle()` |
 
 ---
 
@@ -32,7 +32,7 @@ src/i18n/
 ### 1. 页面 / 组件里取文案
 
 ```uts
-import { $t } from '@/src/i18n/utils/index.uts';
+import { $t } from '@/src/i18n/utils/index.ts';
 
 // 普通文案
 const title = $t('basic.langTitle');
@@ -42,14 +42,14 @@ const hello = $t('message.hello', { msg: 'hi' } as UTSJSONObject);
 ```
 
 > 💡 模板里也可以直接用插件注入的全局 `$t`（lime-i18n 在 `install` 时挂到 `globalProperties`），
-> 但**项目内统一从 `@/src/i18n/utils/index.uts` 具名导入** —— 回退行为与类型口径只有这一处，不易分叉。
+> 但**项目内统一从 `@/src/i18n/utils/index.ts` 具名导入** —— 回退行为与类型口径只有这一处，不易分叉。
 
 ### 2. 切换语言（联动 TabBar / 持久化）
 
 ```uts
-import { $t } from '@/src/i18n/utils/index.uts';
-import { useI18nStore } from '@/src/store/index.uts';
-import { setTabbarItem } from '@/src/tabbar/index.uts';
+import { $t } from '@/src/i18n/utils/index.ts';
+import { useI18nStore } from '@/src/store/index.ts';
+import { setTabbarItem } from '@/src/tabbar/index.ts';
 
 const i18nStore = useI18nStore();
 
@@ -62,7 +62,7 @@ function switchLanguage(lang: string): void {
 ### 3. 让页面标题跟随语言
 
 ```uts
-import { setNavigationBarTitle } from '@/src/i18n/utils/index.uts';
+import { setNavigationBarTitle } from '@/src/i18n/utils/index.ts';
 
 // 传 key（不是翻译后的文本）：内部会翻译，并广播 setNavbarTitle 事件给自定义 navbar
 setNavigationBarTitle('basic.langTitle');
@@ -92,7 +92,7 @@ getI18nText('语言设置');             // → '语言设置'（非 key 形态�
 
 ## 初始语言是怎么定的
 
-[index.uts](index.uts) 的 `getInitialLocale()` 按优先级解析，命中即返回：
+[index.ts](index.ts) 的 `getInitialLocale()` 按优先级解析，命中即返回：
 
 1. `uni.getStorageSync('uVueI18nLocale')` —— lime-i18n 自己的持久化 key；
 2. `uni.getStorageSync('pinia:i18n')` —— i18n store 的持久化快照（取 `state.locale`）；
@@ -105,11 +105,11 @@ getI18nText('语言设置');             // → '语言设置'（非 key 形态�
 ```text
 src/i18n/locales/*.json          ← 你改这里（文案唯一真源）
         │
-        ├──► src/i18n/utils/index.uts      $t / getI18nText / setNavigationBarTitle
-        │        ├─► src/layouts/navbar/utils/i18n.uts   formatNavbarTitle()（依赖 i18nStore.state.locale 建响应式）
-        │        └─► src/tabbar/adapters/i18n.uts        formatTabbarText() / setTabbarItem()
+        ├──► src/i18n/utils/index.ts      $t / getI18nText / setNavigationBarTitle
+        │        ├─► src/layouts/navbar/utils/i18n.ts   formatNavbarTitle()（依赖 i18nStore.state.locale 建响应式）
+        │        └─► src/tabbar/adapters/i18n.ts        formatTabbarText() / setTabbarItem()
         │
-        └──► src/store/*/i18n.uts          useI18nStore()（setLocale 是切语言的唯一入口）
+        └──► src/store/*/i18n.ts          useI18nStore()（setLocale 是切语言的唯一入口）
 ```
 
 ---

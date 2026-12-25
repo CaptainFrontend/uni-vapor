@@ -35,13 +35,6 @@ export function judgeIsWhiteListed(path: string): boolean {
 }
 
 /**
- * @deprecated 兼容历史调用，默认执行黑名单路径判断
- */
-export function judgeIsExcludePath(path: string): boolean {
-  return judgeIsBlackListed(path);
-}
-
-/**
  * 登录拦截规则（纯函数）：裁决本次导航是否放行（登录态 × 黑白名单策略 × definePage.needLogin）
  *
  * 裁决优先级与矩阵：

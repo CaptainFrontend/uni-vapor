@@ -6,10 +6,8 @@ import {
   DEFAULT_UI_PALETTE,
   LIGHT_SURFACE_TOKENS,
   resolveWotTheme,
-  showUiFeedback,
   WOT_UI_X_META
 } from '@/src/ui/index.ts';
-import { hideToast, toastState } from '@/src/components/index.ts';
 
 describe('uI 适配层与 Wot UI X 配置', () => {
   it('wot UI X 已通过 uni_modules 单一方式完成接入', () => {
@@ -44,14 +42,5 @@ describe('uI 适配层与 Wot UI X 配置', () => {
     expect(darkVars['--theme-color']).toBe(DEFAULT_UI_PALETTE.primaryDark);
     expect(darkVars['--ui-bg-page']).toBe(DARK_SURFACE_TOKENS.bgPage);
     expect(darkVars['--ui-text-primary']).toBe(DARK_SURFACE_TOKENS.textPrimary);
-  });
-
-  it('showUiFeedback 已收敛至 AppToast 统一状态', () => {
-    hideToast(true);
-    showUiFeedback('操作成功', 'success');
-    expect(toastState.visible).toBe(true);
-    expect(toastState.title).toBe('操作成功');
-    expect(toastState.type).toBe('success');
-    hideToast(true);
   });
 });

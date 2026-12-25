@@ -58,7 +58,6 @@ type H5OptimizeDepsOptions = {
 const CORE_INCLUDES = [
   'pinia',
   'pinia-plugin-persistedstate',
-  'crypto-js',
   'tslib'
 ];
 

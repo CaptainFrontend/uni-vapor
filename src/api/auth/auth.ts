@@ -1,3 +1,4 @@
+import { getUseMock } from '@/src/config/env/env.ts';
 import { http } from '@/src/http/instances/default.ts';
 import type { HttpRequestConfig } from '@/uni_modules/request-bestX/index.uts';
 import type {
@@ -44,8 +45,8 @@ const MOCK_LOGIN_RESULT: LoginResult = {
 
 /**
  * 用户登录接口
- * 运行 pnpm dev:mock 时发起网络请求并由根目录 mock/auth.ts 拦截响应
- * 离线无服务时平滑降级回退到本地 UTS Mock 数据
+ * - 显式开启 Mock 模式（VITE_USE_MOCK=true）时：发起网络请求并由根目录 mock/ 拦截，离线时平滑回退本地 Mock 数据；
+ * - 正常生产/联调模式下（VITE_USE_MOCK!=true）：严格透传后端响应与错误，禁止静默假登录成功。
  * @param params 登录表单（username / password，两者都不可为空）；
  *               该请求带 `extra.ignoreAuth`，**不注入 token、401 也不会触发刷新**
  */
@@ -62,21 +63,30 @@ export function loginApi(params: LoginQuery): Promise<LoginResult> {
     // 对 any 传类型实参报 TS2347 —— 故用 @ts-expect-error 抑制；UTS 编译不受影响。
     // @ts-expect-error UTS 编译要求显式泛型实参；TS 侧 getArray 为 any 会报 TS2347
     const rawPermissions = rawUser?.getArray<string>('permissions', [] as Array<string>) ?? ([] as Array<string>);
+    const token = data.getString('token') ?? '';
+    const refreshToken = data.getString('refreshToken') ?? '';
+
+    if (!getUseMock() && token == '') {
+      throw new Error('登录响应缺少有效 token');
+    }
 
     return {
-      token: data.getString('token') ?? `mock-token-${Date.now()}`,
+      token: token != '' ? token : `mock-token-${Date.now()}`,
       expiresIn: data.getNumber('expiresIn') ?? 7200,
-      refreshToken: data.getString('refreshToken') ?? `mock-refresh-${Date.now()}`,
+      refreshToken: refreshToken != '' ? refreshToken : (getUseMock() ? `mock-refresh-${Date.now()}` : ''),
       refreshExpiresIn: data.getNumber('refreshExpiresIn') ?? 604800,
       userInfo: {
         userId: rawUser?.getNumber('userId') ?? 1001,
         username: rawUser?.getString('username') ?? params.username,
-        nickname: rawUser?.getString('nickname') ?? (params.username == 'admin' ? '超级管理员' : 'UNIX 开发者'),
+        nickname: rawUser?.getString('nickname') ?? params.username,
         avatar: rawUser?.getString('avatar') ?? '/static/logo.png',
-        permissions: rawPermissions.length > 0 ? rawPermissions : MOCK_USER_INFO.permissions
+        permissions: rawPermissions.length > 0 ? rawPermissions : (getUseMock() ? MOCK_USER_INFO.permissions : ([] as Array<string>))
       } as AuthUserInfo
     } as LoginResult;
-  }, (_err: any): LoginResult => {
+  }, (err: any): Promise<LoginResult> => {
+    if (!getUseMock()) {
+      return Promise.reject(err);
+    }
     const fallback: LoginResult = {
       token: MOCK_LOGIN_RESULT.token,
       expiresIn: MOCK_LOGIN_RESULT.expiresIn,
@@ -90,7 +100,7 @@ export function loginApi(params: LoginQuery): Promise<LoginResult> {
         permissions: MOCK_USER_INFO.permissions
       } as AuthUserInfo
     };
-    return fallback;
+    return Promise.resolve(fallback);
   });
 }
 
@@ -142,14 +152,17 @@ export function refreshAccessTokenApi(params: RefreshTokenQuery): Promise<Refres
       refreshToken: data.getString('refreshToken') ?? params.refreshToken,
       refreshExpiresIn: data.getNumber('refreshExpiresIn') ?? 604800
     } as RefreshTokenResult;
-  }, (_err: any): RefreshTokenResult => {
+  }, (err: any): Promise<RefreshTokenResult> => {
+    if (!getUseMock()) {
+      return Promise.reject(err);
+    }
     const fallback: RefreshTokenResult = {
       accessToken: `mock-token-refreshed-${Date.now()}`,
       accessExpiresIn: 7200,
       refreshToken: params.refreshToken,
       refreshExpiresIn: 604800
     };
-    return fallback;
+    return Promise.resolve(fallback);
   });
 }
 
@@ -303,11 +316,3 @@ export function fetchThirdPartyAccountsApi(): Promise<Array<ThirdPartyAccountIte
 export function toggleThirdPartyBindApi(_provider: 'wechat' | 'apple', nextBound: boolean): Promise<boolean> {
   return Promise.resolve(nextBound);
 }
-
-// ==========================================
-// 4. 向下兼容别名导出（兼顾无 Api 后缀的旧调用与单测契约）
-// ==========================================
-export const login = loginApi;
-export const fetchUserInfo = fetchUserInfoApi;
-export const refreshAccessToken = refreshAccessTokenApi;
-export const logout = logoutApi;

@@ -21,7 +21,7 @@
 ## 字号缩放
 
 ```uts
-import { useFontStore } from '@/src/store/index.uts';
+import { useFontStore } from '@/src/store/index.ts';
 
 const fontStore = useFontStore();
 fontStore.setFontScale(1.15);

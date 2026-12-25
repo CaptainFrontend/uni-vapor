@@ -660,6 +660,22 @@
           }
         },
         {
+          "path": "agreement",
+          "layout": "navbar",
+          "showBack": true,
+          "hideNavbar": false,
+          "enablePullDownRefresh": false,
+          "style": {
+            "navigationBarTitleText": "协议与隐私",
+            "navigationStyle": "custom",
+            "mp-alipay": {
+              "transparentTitle": "always",
+              "titlePenetrate": "YES",
+              "defaultTitle": ""
+            }
+          }
+        },
+        {
           "path": "data-list",
           "layout": "navbar",
           "showBack": true,
@@ -731,22 +747,6 @@
           "enablePullDownRefresh": false,
           "style": {
             "navigationBarTitleText": "隐私与权限管理",
-            "navigationStyle": "custom",
-            "mp-alipay": {
-              "transparentTitle": "always",
-              "titlePenetrate": "YES",
-              "defaultTitle": ""
-            }
-          }
-        },
-        {
-          "path": "privacy",
-          "layout": "navbar",
-          "showBack": true,
-          "hideNavbar": false,
-          "enablePullDownRefresh": false,
-          "style": {
-            "navigationBarTitleText": "协议与隐私",
             "navigationStyle": "custom",
             "mp-alipay": {
               "transparentTitle": "always",

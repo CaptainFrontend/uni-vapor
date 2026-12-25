@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import { defineStore } from 'pinia';
 
 /**
- * 应用底座状态（类型镜像自唯一真源 `../types.uts`）
+ * 应用底座状态（类型镜像自唯一真源 `../types.ts`）
  *
  * ⚠️ 为什么不 `import type` 那个 `.uts`：TS 侧 `.uts` 只有通配 `any` 声明
  * （见 `src/types/uts-shim.d.ts`），具名类型导入会被当作命名空间而报 TS2709，

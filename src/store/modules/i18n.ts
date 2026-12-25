@@ -4,7 +4,7 @@ import i18n from '@/src/i18n/index.ts';
 import { getDefaultLocale } from '@/src/config/env/env.ts';
 
 /**
- * 多语言状态（类型镜像自唯一真源 `../types.uts`）
+ * 多语言状态（类型镜像自唯一真源 `../types.ts`）
  *
  * ⚠️ 为什么不 `import type` 那个 `.uts`：见 `src/types/uts-shim.d.ts` 说明（会报 TS2709）。
  */

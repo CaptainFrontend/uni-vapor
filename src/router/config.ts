@@ -66,7 +66,9 @@ export const NEED_LOGIN_BLACK_LIST: string[] = [
   '/src/sub/auth/bind-phone',
   '/src/sub/auth/devices',
   '/src/sub/auth/third-party',
-  '/src/sub/user/profile'
+  '/src/sub/user/profile',
+  '/src/sub/user/favorites',
+  '/src/sub/user/messages'
 ];
 
 /**
@@ -75,15 +77,14 @@ export const NEED_LOGIN_BLACK_LIST: string[] = [
  * - 仅在名单内的公开页面直接放行，免登录即可访问。
  */
 export const NO_NEED_LOGIN_WHITE_LIST: string[] = [
-  '/src/pages/index/index'
+  '/src/pages/index/index',
+  '/src/sub/privacy/privacy',
+  '/src/sub/settings/agreement',
+  '/src/sub/webview/webview'
 ];
 
 /**
- * 语义化别名与向下兼容导出
+ * 语义化别名导出
  */
 export const BLACK_LIST: string[] = NEED_LOGIN_BLACK_LIST;
 export const WHITE_LIST: string[] = NO_NEED_LOGIN_WHITE_LIST;
-/**
- * @deprecated 建议优先使用语义明确的 NEED_LOGIN_BLACK_LIST 或 NO_NEED_LOGIN_WHITE_LIST
- */
-export const EXCLUDE_LOGIN_PATH_LIST: string[] = NEED_LOGIN_BLACK_LIST;
