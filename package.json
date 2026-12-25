@@ -6,6 +6,14 @@
   "description": "uni-app-vapor - uni-app X Vapor Only + TypeScript 现代化移动端开发模板",
   "author": "yuzhihang",
   "license": "MIT",
+  "homepage": "https://github.com/CaptainFrontend/uni-app-vapor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CaptainFrontend/uni-app-vapor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CaptainFrontend/uni-app-vapor/issues"
+  },
   "keywords": [
     "uni-app-x",
     "uni-app-vapor",
